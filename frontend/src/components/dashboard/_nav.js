@@ -2,7 +2,7 @@ import React from 'react'
 import CIcon from '@coreui/icons-react'
 import {cilStar, cilSpeedometer, cilBuilding, cilShieldAlt,cilGroup, cilBook} from '@coreui/icons';
 import { CNavGroup, CNavItem } from '@coreui/react'
-import Permissions from '../common/Permissions';
+import Roles from '../common/Roles';
 
 const _nav = [
   {
@@ -14,14 +14,17 @@ const _nav = [
       color: 'info',
       text: 'NEW',
     },
+    requiredRoles: [
+      Roles.SUPER_ADMIN,
+    ],
   },
   {
     component: CNavItem,
     name: 'Users',
     to: 'dashboard/users-list',
     icon: <CIcon icon={cilGroup} customClassName="nav-icon" />,
-    requiredPermissions: [
-      Permissions.VIEW_USER,
+    requiredRoles: [
+      Roles.SUPER_ADMIN,
     ],
   },
   {
@@ -29,8 +32,8 @@ const _nav = [
     name: 'Departments',
     to: '/dashboard/department-list',
     icon:<CIcon icon={cilBuilding} customClassName="nav-icon" />,
-    requiredPermissions: [
-      Permissions.VIEW_DEPARTMENT,
+    requiredRoles: [
+      Roles.SUPER_ADMIN,
     ]
   },
   {
@@ -38,8 +41,8 @@ const _nav = [
     name: 'Roles',
     to: '/dashboard/roles-list',
     icon:<CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-    requiredPermissions: [
-      Permissions.VIEW_ROLE,
+    requiredRoles: [
+      Roles.SUPER_ADMIN,
     ],
   },
   {
@@ -47,8 +50,8 @@ const _nav = [
     name: 'Course Categories',
     to: '/dashboard/course-category-list',
     icon:<CIcon icon={cilBook} customClassName="nav-icon" />,
-    requiredPermissions: [
-      Permissions.VIEW_COURSE_CATEGORY,
+    requiredRoles: [
+      Roles.SUPER_ADMIN,
     ],
   },
   {
@@ -56,8 +59,8 @@ const _nav = [
     name: 'Courses',
     to: '/dashboard/course-list',
     icon:<CIcon icon={cilBook} customClassName="nav-icon" />,
-    requiredPermissions: [
-      Permissions.VIEW_COURSE,
+    requiredRoles: [
+      Roles.SUPER_ADMIN,
     ],
   },
 ]

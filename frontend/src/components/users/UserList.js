@@ -21,8 +21,8 @@ import {
 } from "@coreui/react";
 import { CIcon } from "@coreui/icons-react";
 import { cilUserPlus,cilPen,cilTrash } from "@coreui/icons";
-import PermissionWrapper from "../common/PermissionWrapper";
-import Permissions from "../common/Permissions";
+import RoleWrapper from "../common/RoleWrapper";
+import Roles from "../common/Roles";
 
 const UserList = () => {
   const [users, setUsers] = useState([]);
@@ -104,7 +104,7 @@ const UserList = () => {
 
   return (
     <CContainer fluid style={{ padding: "1rem", backgroundColor: "#f8f9fa" }}>
-      <PermissionWrapper requiredPermission={Permissions.ADD_USER}>
+      <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
         <CTooltip content="Add User" placement="top">
           <CButton
             color="primary"
@@ -114,7 +114,7 @@ const UserList = () => {
             <CIcon icon={cilUserPlus} />
           </CButton>
         </CTooltip>
-    </PermissionWrapper>
+    </RoleWrapper>
       {/* User List Table */}
       {loading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: "2rem" }}>
@@ -129,9 +129,9 @@ const UserList = () => {
               <CTableHeaderCell>Email</CTableHeaderCell>
               <CTableHeaderCell>Department</CTableHeaderCell>
               <CTableHeaderCell>Role</CTableHeaderCell>
-              <PermissionWrapper requiredPermission={Permissions.CHANGE_USER}>
+              <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
                 <CTableHeaderCell>Status</CTableHeaderCell>
-              </PermissionWrapper>
+              </RoleWrapper>
               <CTableHeaderCell>Actions</CTableHeaderCell>
             </CTableRow>
           </CTableHead>
@@ -139,7 +139,7 @@ const UserList = () => {
             {users.map((user, index) => (
               <CTableRow key={user.id}>
                 <CTableDataCell>{index + 1}</CTableDataCell>
-              <PermissionWrapper requiredPermission={Permissions.VIEW_USER}>
+              <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
                 <CTableDataCell>
                   <a
                     href="#"
@@ -149,11 +149,11 @@ const UserList = () => {
                     {user.first_name} {user.last_name}
                   </a>
                 </CTableDataCell>
-                </PermissionWrapper>
+                </RoleWrapper>
                 <CTableDataCell>{user.email}</CTableDataCell>
                 <CTableDataCell>{user.department ? user.department.name : "N/A"}</CTableDataCell>
                 <CTableDataCell>{user.role ? user.role.name : "N/A"}</CTableDataCell>
-                <PermissionWrapper requiredPermission={Permissions.CHANGE_USER}>
+                <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
                   <CTableDataCell>
                     <CFormSelect
                       value={user.is_active ? "Active" : "Inactive"}
@@ -172,24 +172,24 @@ const UserList = () => {
                       <option value="Inactive">Inactive</option>
                     </CFormSelect>
                   </CTableDataCell>
-                </PermissionWrapper>
+                </RoleWrapper>
                 <CTableDataCell>
-                  <PermissionWrapper requiredPermission={Permissions.CHANGE_USER}>
+                  <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
                      <CIcon
                       icon={cilPen}
                       onClick={() => handleAction("update", user)}
                       style={{ fontSize: "20px", color: "blue", cursor: "pointer", marginRight: "10px" }}
                       title="Update"
                     />
-                  </PermissionWrapper>
-                  <PermissionWrapper requiredPermission={Permissions.DELETE_USER}>
+                  </RoleWrapper>
+                  <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
                     <CIcon
                       icon={cilTrash}
                       onClick={() => handleAction("delete", user)}
                       style={{ fontSize: "20px", color: "red", cursor: "pointer" }}
                       title="Delete"
                     />
-                  </PermissionWrapper>
+                  </RoleWrapper>
                 </CTableDataCell>
               </CTableRow>
             ))}

@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
-import AuthContext from "../context/AuthContext";
+import AuthContext from '../context/AuthContext';
 
-const PrivateRoute = ({ children, requiredPermission }) => {
+const PrivateRoute = ({ children, requiredRole }) => {
   const { user } = useContext(AuthContext);
 
   // If no user, redirect to login
@@ -10,17 +10,21 @@ const PrivateRoute = ({ children, requiredPermission }) => {
     return <Navigate to="/" />;
   }
 
-  // If requiredPermission is an array, check if the user has any of the permissions
-  const hasPermission = Array.isArray(requiredPermission)
-    ? requiredPermission.some(permission => user.permissions.includes(permission))
-    : user.permissions.includes(requiredPermission);
-
-  // If no permission found, redirect to 404 or Unauthorized page
-  if (requiredPermission && !hasPermission) {
+  // If no role and a role is required, redirect to 404 or unauthorized page
+  if (requiredRole && !user.role) {
     return <Navigate to="/404" replace />;
   }
 
-  // If user and permissions are valid, render children
+  // Check if user has the required role
+  const hasRole = Array.isArray(requiredRole)
+    ? requiredRole.includes(user.role)  // Array check
+    : user.role === requiredRole;       // Single role check
+
+  // If no matching role, redirect to 404 or unauthorized page
+  if (requiredRole && !hasRole) {
+    return <Navigate to="/404" replace />;
+  }
+  // If user and role are valid, render children
   return children;
 };
 

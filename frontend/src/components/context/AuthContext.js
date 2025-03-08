@@ -18,43 +18,29 @@ export const AuthProvider = ({ children }) => {
   };
 
   // States
-  const [authTokens, setAuthTokens] = useState(getStoredTokens());
+  const [authTokens, setAuthTokens] = useState(getStoredTokens);
   const [user, setUser] = useState(() => {
     const tokens = getStoredTokens();
-    if (tokens) {
-      const decoded = jwtDecode(tokens.access);
-      return { ...decoded, permissions: tokens.permissions || [] };
-    }
-    return null;
+    return tokens ? { ...jwtDecode(tokens.access), role: tokens.role } : null;
   });
   const [loading, setLoading] = useState(true);
 
   // Utility: Show notifications
-  const notify = (msg, type = 'success') => {
+  const notify = (msg, type = 'success') =>
     type === 'error' ? toast.error(msg) : toast.success(msg);
-  };
 
   // Login
   const loginUser = async (credentials) => {
     try {
       const response = await axiosInstance.post('api/users/token/', credentials);
-      const { access, refresh, permissions, role, department } = response.data;
+      const { access, refresh, role } = response.data;
       const decodedUser = jwtDecode(access);
-  
-      const updatedUser = {
-        ...decodedUser,
-        permissions: permissions || [],
-        role,
-        department
-      };
-  
-      setAuthTokens({ access, refresh, permissions, role, department });
+
+      const updatedUser = { ...decodedUser, role };
+      setAuthTokens({ access, refresh, role });
       setUser(updatedUser);
-      localStorage.setItem(
-        'authTokens',
-        JSON.stringify({ access, refresh, permissions, role, department })
-      );
-  
+      localStorage.setItem('authTokens', JSON.stringify({ access, refresh, role }));
+
       notify('Logged in successfully.');
       navigate('/dashboard');
     } catch (error) {
@@ -62,7 +48,7 @@ export const AuthProvider = ({ children }) => {
       notify(errorMsg, 'error');
     }
   };
-  
+
   // Logout
   const logoutUser = () => {
     setAuthTokens(null);
@@ -78,15 +64,13 @@ export const AuthProvider = ({ children }) => {
       const response = await axiosInstance.post('/api/users/token/refresh/', {
         refresh: authTokens.refresh,
       });
-      const { access, permissions } = response.data;
+      const { access, role } = response.data;
       const decodedUser = jwtDecode(access);
 
-      setAuthTokens((prev) => ({ ...prev, access, permissions: permissions || [] }));
-      setUser({ ...decodedUser, permissions: permissions || [] });
-      localStorage.setItem(
-        'authTokens',
-        JSON.stringify({ ...authTokens, access, permissions: permissions || [] })
-      );
+      const updatedTokens = { ...authTokens, access, role };
+      setAuthTokens(updatedTokens);
+      setUser({ ...decodedUser, role });
+      localStorage.setItem('authTokens', JSON.stringify(updatedTokens));
     } catch (error) {
       console.error('Token refresh failed:', error);
       logoutUser();
@@ -102,13 +86,12 @@ export const AuthProvider = ({ children }) => {
 
     const scheduleRefresh = () => {
       const decoded = jwtDecode(authTokens.access);
-      const tokenExpirationTime = dayjs.unix(decoded.exp);
-      const timeUntilExpiration = tokenExpirationTime.diff(dayjs(), 'milliseconds');
+      const expirationTime = dayjs.unix(decoded.exp);
+      const timeUntilExpiration = expirationTime.diff(dayjs(), 'milliseconds');
 
       if (timeUntilExpiration > 0) {
-        return setTimeout(refreshToken, timeUntilExpiration - 60 * 1000); // Refresh 1 min before expiration
+        return setTimeout(refreshToken, timeUntilExpiration - 60 * 1000); // Refresh 1 min before
       }
-
       refreshToken();
     };
 
@@ -121,23 +104,22 @@ export const AuthProvider = ({ children }) => {
   // Sync with Local Storage Changes
   useEffect(() => {
     const handleStorageChange = (event) => {
-      if (event.key === 'authTokens') {
-        const newTokens = event.newValue ? JSON.parse(event.newValue) : null;
-        setAuthTokens(newTokens);
+      if (event.key !== 'authTokens') return;
 
-        if (newTokens) {
-          const decodedUser = jwtDecode(newTokens.access);
-          setUser({ ...decodedUser, permissions: newTokens.permissions || [] });
-        } else {
-          setUser(null);
-          notify('Session ended. Please log in again.', 'error');
-          navigate('/');
-        }
+      const newTokens = event.newValue ? JSON.parse(event.newValue) : null;
+      setAuthTokens(newTokens);
+
+      if (newTokens) {
+        const decodedUser = jwtDecode(newTokens.access);
+        setUser({ ...decodedUser, role: newTokens.role });
+      } else {
+        setUser(null);
+        notify('Session ended. Please log in again.', 'error');
+        navigate('/');
       }
     };
 
     window.addEventListener('storage', handleStorageChange);
-
     return () => window.removeEventListener('storage', handleStorageChange);
   }, [navigate]);
 

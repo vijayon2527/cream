@@ -6,7 +6,7 @@ import SimpleBar from 'simplebar-react';
 import 'simplebar-react/dist/simplebar.min.css';
 
 import { CBadge, CNavLink, CSidebarNav } from '@coreui/react';
-import PermissionWrapper from '../common/PermissionWrapper';
+import RoleWrapper from '../common/RoleWrapper';
 
 export const AppSidebarNav = ({ items }) => {
   const navLink = (name, icon, badge, indent = false) => (
@@ -30,11 +30,11 @@ export const AppSidebarNav = ({ items }) => {
   );
 
   const navItem = (item, index, indent = false) => {
-    const { component, name, badge, icon, requiredPermissions, ...rest } = item;
+    const { component, name, badge, icon, requiredRoles, ...rest } = item;
     const Component = component;
 
     return (
-      <PermissionWrapper requiredPermission={requiredPermissions} key={index}>
+      <RoleWrapper requiredRole={requiredRoles} key={index}>
         <Component as="div">
           {rest.to || rest.href ? (
             <CNavLink
@@ -48,22 +48,22 @@ export const AppSidebarNav = ({ items }) => {
             navLink(name, icon, badge, indent)
           )}
         </Component>
-      </PermissionWrapper>
+      </RoleWrapper>
     );
   };
 
   const navGroup = (item, index) => {
-    const { component, name, icon, items, requiredPermissions, ...rest } = item;
+    const { component, name, icon, items, requiredRoles, ...rest } = item;
     const Component = component;
 
     return (
-      <PermissionWrapper requiredPermissions={requiredPermissions} key={index}>
+      <RoleWrapper requiredRoles={requiredRoles} key={index}>
         <Component compact as="div" toggler={navLink(name, icon)} {...rest}>
           {item.items?.map((item, index) =>
             item.items ? navGroup(item, index) : navItem(item, index, true),
           )}
         </Component>
-      </PermissionWrapper>
+      </RoleWrapper>
     );
   };
 

@@ -18,8 +18,8 @@ import {
 } from "@coreui/react";
 import CIcon from "@coreui/icons-react";
 import { cilUserPlus, cilPen, cilTrash } from '@coreui/icons';
-import PermissionWrapper from "../../..../../common/PermissionWrapper";
-import Permissions from "../../..../../common/Permissions";
+import PermissionWrapper from "../../common/RoleWrapper";
+import Permissions from "../../common/Roles";
 import axiosInstance from "../../../utils/axiosInstance";
 
 const CourseList = () => {

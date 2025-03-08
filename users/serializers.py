@@ -7,9 +7,8 @@ from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
-from django.contrib.auth.models import Permission
 
-from .models import Department, Role, User
+from .models import User
 from django.contrib.auth import authenticate
 
 
@@ -17,23 +16,28 @@ from django.contrib.auth import authenticate
 class AGPTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
+        """
+        Customize the token to include the user's role based on user_type.
+        """
         token = super().get_token(user)
 
-        # Ensure user has role and permissions
-        role = getattr(user, 'role', None)
-        department = getattr(user, 'department', None)
+        # Determine role based on user_type
+        role = None
+        if user.user_type == user.UserType.COMPANY and hasattr(user, 'company_user'):
+            role = user.company_user.role
+        elif user.user_type == user.UserType.COLLEGE and hasattr(user, 'college_user'):
+            role = user.college_user.role
+        elif user.user_type == user.UserType.PLATFORM and hasattr(user, 'platform_user'):
+            role = user.platform_user.role
+        # STUDENT and GENERIC have no role, so role remains None
 
-        permissions = []
-        if role and hasattr(role, 'permissions'):
-            permissions = [perm.codename for perm in role.permissions.all()]
-
-        token['permissions'] = permissions
-        token['role'] = role.id if role else None
-        token['department'] = department.id if department else None
-
+        token['role'] = role
         return token
 
     def validate(self, attrs):
+        """
+        Validate credentials and return the user's role in the response.
+        """
         data = super().validate(attrs)
 
         # Authenticate user
@@ -41,53 +45,52 @@ class AGPTokenObtainPairSerializer(TokenObtainPairSerializer):
         if not user:
             raise AuthenticationFailed('Invalid credentials')
 
-        request = self.context.get('request', None)
-        if request:
-            provided_role = request.data.get('role')
-            provided_department = request.data.get('department')
+        # Determine role based on user_type
+        role = None
+        if user.user_type == user.UserType.COMPANY and hasattr(user, 'company_user'):
+            role = user.company_user.role
+        elif user.user_type == user.UserType.COLLEGE and hasattr(user, 'college_user'):
+            role = user.college_user.role
+        elif user.user_type == user.UserType.PLATFORM and hasattr(user, 'platform_user'):
+            role = user.platform_user.role
+        # STUDENT and GENERIC have no role, so role remains None
 
-            # Only check role and department if the user has them
-            user_role_id = str(getattr(user.role, 'id', None))
-            user_department_id = str(getattr(user.department, 'id', None))
-
-            if provided_role and provided_role != user_role_id:
-                raise AuthenticationFailed('Invalid role')
-
-            if provided_department and provided_department != user_department_id:
-                raise AuthenticationFailed('Invalid department')
-
-        # Assign permissions safely
-        role = getattr(user, 'role', None)
-        permissions = []
-        if role and hasattr(role, 'permissions'):
-            permissions = [perm.codename for perm in role.permissions.all()]
-
-        data['permissions'] = permissions
-        data['role'] = role.id if role else None
-        data['department'] = getattr(user.department, 'id', None) if hasattr(user, 'department') else None
-
+        data['role'] = role
         return data
-
 
 class AGPTokenRefreshSerializer(TokenRefreshSerializer):
     def validate(self, attrs):
+        """
+        Validate the refresh token and return a new access token with the user's role.
+        """
         data = super().validate(attrs)
         refresh_token = RefreshToken(attrs['refresh'])
 
         # Extract user_id from the token payload
         user_id = refresh_token['user_id']
+
         try:
             # Fetch the user
             user = User.objects.get(id=user_id)
-            permissions = [perm.codename for perm in user.role.permissions.all()] if hasattr(user, 'role') else []
 
-            # Attach permissions to the new access token
+            # Determine role based on user_type
+            role = None
+            if user.user_type == user.UserType.COMPANY and hasattr(user, 'company_user'):
+                role = user.company_user.role
+            elif user.user_type == user.UserType.COLLEGE and hasattr(user, 'college_user'):
+                role = user.college_user.role
+            elif user.user_type == user.UserType.PLATFORM and hasattr(user, 'platform_user'):
+                role = user.platform_user.role
+            # STUDENT and GENERIC have no role, so role remains None
+
+            # Attach role to the new access token
             access_token = refresh_token.access_token
-            access_token['permissions'] = permissions
+            access_token['role'] = role
 
-            # Return the access token and permissions
+            # Update response data
             data['access'] = str(access_token)
-            data['permissions'] = permissions
+            data['role'] = role
+
         except User.DoesNotExist:
             raise AuthenticationFailed("Invalid user associated with the token.")
 
@@ -180,27 +183,6 @@ class UserRegisterSerializer(serializers.Serializer):
         send_mail(subject, message, from_email, recipient_list)
 
 
-class DepartmentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Department
-        fields = ['id', 'name', 'description']  
-
-
-class RoleSerializer(serializers.ModelSerializer):
-    permissions = serializers.SerializerMethodField()
-    department = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Role
-        fields = ['id', 'name', 'description', 'department', 'permissions']
-
-    def get_permissions(self, obj):
-        return [{"id": p.id, "name": p.name} for p in obj.permissions.all()]
-    
-    def get_department(self, obj):
-        return {"id": obj.department.id, "name": obj.department.name} if obj.department else None
-
-
 class PasswordChangeSerializer(serializers.Serializer):
     current_password = serializers.CharField(write_only=True)
     new_password = serializers.CharField(write_only=True)
@@ -227,122 +209,31 @@ class PasswordChangeSerializer(serializers.Serializer):
         return attrs
     
 
-class CreateDepartmentSerializer(serializers.ModelSerializer):
-    '''This serializers are used for creating departments and roles'''
-    class Meta:
-        model = Department
-        fields = ['id', 'name' , 'description']
-        
-    def validate(self, data):
-        if not data['name']:
-            raise serializers.ValidationError("This Field Is Required!")
-        if Department.objects.filter(name=data.get('name')).exists():
-            raise serializers.ValidationError("Department name already exist in database")
-        return data    
-
-
-class DepartmentUpdateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Department
-        fields = ['id', 'name', 'description']
-
-    def validate_name(self, value):
-        department_instance = self.instance
-        
-        if Department.objects.filter(name=value).exclude(id=department_instance.id).exists():
-            raise serializers.ValidationError("A department with this name already exists.")
-        
-        return value
-    
-
-class CreateRoleSerializer(serializers.ModelSerializer):
-    permissions = serializers.PrimaryKeyRelatedField(
-        queryset=Permission.objects.all(), many=True, required=False
-    )
-
-    class Meta:
-        model = Role
-        fields = ['name', 'description', 'department', 'permissions']
-
-    def create(self, validated_data):
-        permissions = validated_data.pop('permissions', [])
-        role = Role.objects.create(**validated_data)
-        role.permissions.set(permissions)  # Assign permissions to the role
-        return role
-    
-
-class DepartmentListSerializer(serializers.ModelSerializer):
-    '''This serializers are used for doing CRUD '''
-    class Meta:
-        model = Role
-        fields = ['id', 'name', 'description']
-    
-    def validate(self, data):
-        if not data['name']:
-            raise serializers.ValidationError("This Field is Required")
-        return data
-    
-
-class PermissionSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Permission
-        fields = ['id', 'name']
-
-
-class RoleListSerializer(serializers.ModelSerializer):
-    department = DepartmentListSerializer()
-    permissions = PermissionSerializer(many=True, read_only=True)
-    class Meta:
-        model = Role
-        fields = ['id','name', 'description', 'department', 'permissions']
-    
-    def validate(self, data):
-        if not data['name','department']:
-            raise serializers.ValidationError("This Field is Required")
-        return data
-    
 
 class UserSerializer(serializers.ModelSerializer):
-    department = DepartmentSerializer()
-    role = RoleSerializer()
 
     class Meta:
         model = User
-        fields = ['id', 'email', 'first_name', 'last_name', 'department', 'role', 'is_active']
+        fields = ['id', 'email', 'first_name', 'last_name', 'is_active']
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(max_length=255, required=False)
     last_name = serializers.CharField(max_length=255, required=False)
     email = serializers.EmailField(required=False)
-    department_id = serializers.IntegerField(required=False)
-    role_id = serializers.IntegerField(required=False)
 
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'email', 'department_id', 'role_id']
+        fields = ['first_name', 'last_name', 'email']
 
     def validate_email(self, value):
         if User.objects.filter(email=value).exclude(id=self.instance.id).exists():
             raise serializers.ValidationError("This email is already registered.")
         return value
 
-    def validate_department_id(self, value):
-        if not Department.objects.filter(id=value).exists():
-            raise serializers.ValidationError("Department not found.")
-        return value
-
-    def validate_role_id(self, value):
-        if not Role.objects.filter(id=value).exists():
-            raise serializers.ValidationError("Role not found.")
-        return value
+    
 
     def update(self, instance, validated_data):
-        if 'department_id' in validated_data:
-            instance.department = Department.objects.get(id=validated_data.pop('department_id'))
-        if 'role_id' in validated_data:
-            instance.role = Role.objects.get(id=validated_data.pop('role_id'))
-
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
 
@@ -360,16 +251,14 @@ class UserDeleteSerializer(serializers.Serializer):
 
 
 class ProfileSerializer(serializers.ModelSerializer):
-    department = DepartmentSerializer(read_only=True)
-    role = RoleSerializer(read_only=True)
     email = serializers.EmailField(read_only=True)
     profile_pic = serializers.ImageField(read_only=True) 
 
     class Meta:
         model = User
         fields = [
-            'first_name', 'last_name', 'email', 'mobile', 'department',
-            'role', 'date_of_birth', 'address_line_1', 'address_line_2', 'city', 'state',
+            'first_name', 'last_name', 'email', 'mobile',
+            'date_of_birth', 'address_line_1', 'address_line_2', 'city', 'state',
             'country', 'postal_code', 'profile_pic'
         ]
 

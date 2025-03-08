@@ -1,6 +1,6 @@
 // import { element } from 'prop-types'
 import React from 'react'
-import Permissions from '../common/Permissions'
+import Roles from '../common/Roles'
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const DepartmentList =React.lazy(() => import('../users/DepartmentList'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
@@ -16,40 +16,40 @@ const routes = [
     path: '/dashboard/users-list/', 
     name: 'UserList', 
     element: UserList ,
-    requiredPermissions: [
-      Permissions.VIEW_USER,
+    requiredRoles: [
+      Roles.SUPER_ADMIN,
     ] 
   },
   { 
     path: '/dashboard/department-list', 
     name: 'deprtment list', 
     element: DepartmentList, 
-    requiredPermissions: [
-      Permissions.VIEW_DEPARTMENT,
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
     ] 
   },
   { 
     path: '/dashboard/roles-list', 
     name: 'roles list', 
     element: RoleList, 
-    requiredPermissions: [
-      Permissions.VIEW_ROLE,
+    requiredRoles: [
+      Roles.VIEW_ROLE,
     ] 
   },
   { 
     path: '/dashboard/course-category-list', 
     name: 'course category list', 
     element: CourseCategoryList, 
-    requiredPermissions: [
-      Permissions.VIEW_ROLE,
+    requiredRoles: [
+      Roles.VIEW_ROLE,
     ] 
   },
   { 
     path: '/dashboard/course-list', 
     name: 'course list', 
     element: CourseList, 
-    requiredPermissions: [
-      Permissions.VIEW_ROLE,
+    requiredRoles: [
+      Roles.VIEW_ROLE,
     ] 
   }
 ]
