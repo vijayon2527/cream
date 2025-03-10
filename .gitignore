@@ -24,3 +24,4 @@ frontend/.env
 frontend/.env.dev
 frontend/.env.prod
 */scripts
+*/management
