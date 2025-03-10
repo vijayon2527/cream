@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import AccessToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from .models import User
+from .models import *
 from .serializers import (
     AGPTokenObtainPairSerializer,
     AGPTokenRefreshSerializer,
@@ -52,6 +52,22 @@ class VerifyEmailView(APIView):
         except Exception as e:
             raise AuthenticationFailed("Invalid or expired token.")
         
+
+class RoleListView(APIView):
+    def get(self, request, user_type):
+        roles = []
+        if user_type == 'COMPANY':
+            roles = [role[0] for role in CompanyUser.Role.choices]
+        elif user_type == 'COLLEGE':
+            roles = [role[0] for role in CollegeUser.Role.choices]
+        elif user_type == 'PLATFORM':
+            roles = [role[0] for role in PlatformUser.Role.choices]
+        elif user_type == 'STUDENT':
+            roles = [role[0] for role in Student.Role.choices]
+        return Response(roles)
+
+
+
 
 
 class UserListView(APIView):

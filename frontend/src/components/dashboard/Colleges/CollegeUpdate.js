@@ -1,0 +1,191 @@
+import React, { useState, useEffect } from 'react';
+import {
+  CForm,
+  CFormInput,
+  CButton,
+  CFormFeedback,
+  CFormTextarea,
+  CContainer,
+  CSpinner,
+  CFormLabel,
+  CRow,
+  CCol,
+  CFormSelect
+} from '@coreui/react';
+import { toast } from 'react-toastify';
+import axiosInstance from '../../../utils/axiosInstance';
+
+const notify = (message) => toast(message);
+
+const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
+  const [formData, setFormData] = useState({
+    college: '',
+    collegeid: '',
+    collegetype: '',
+    affiliation: '',
+    university: '',
+    startedin: '',
+    logo: null,
+    brief: '',
+    head: '',
+    address: '',
+    city: '',
+    district: '',
+    state: '',
+    phone: '',
+    spocemail: '',
+    date: '',
+    courses: []
+  });
+
+  const [courseList, setCourseList] = useState([]);
+  const [formErrors, setFormErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchCollegeData = async () => {
+      try {
+        const response = await axiosInstance.get(`/api/instutions/colleges/${collegeId}/`);
+        setFormData(response.data);
+      } catch (err) {
+        notify('Error fetching college data.');
+      }
+    };
+
+    const fetchCourses = async () => {
+      try {
+        const response = await axiosInstance.get('/api/courses/courses/');
+        setCourseList(response.data);
+      } catch (err) {
+        notify('Error fetching courses.');
+      }
+    };
+
+    if (collegeId) {
+      fetchCollegeData();
+      fetchCourses();
+    }
+  }, [collegeId]);
+
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
+  };
+
+  const handleFileChange = (event) => {
+    setFormData((prevState) => ({
+      ...prevState,
+      logo: event.target.files[0],
+    }));
+  };
+
+  const handleCourseChange = (event) => {
+    const selectedOptions = Array.from(event.target.selectedOptions, (option) => option.value);
+    setFormData((prevState) => ({
+      ...prevState,
+      courses: selectedOptions,
+    }));
+  };
+
+  const handleFormSubmit = async (event) => {
+    event.preventDefault();
+
+    let isValid = true;
+    const errors = {};
+
+    if (!formData.college.trim()) {
+      errors.college = 'College name is required.';
+      isValid = false;
+    }
+    if (!formData.collegeid.trim()) {
+      errors.collegeid = 'College ID is required.';
+      isValid = false;
+    }
+
+    setFormErrors(errors);
+    if (!isValid) return;
+
+    setIsLoading(true);
+
+    try {
+      const formDataToSend = new FormData();
+      Object.keys(formData).forEach((key) => {
+        if (key === 'courses') {
+          formData[key].forEach((course) => formDataToSend.append('courses', course));
+        } else {
+          formDataToSend.append(key, formData[key]);
+        }
+      });
+
+      const response = await axiosInstance.put(`/api/instutions/colleges/${collegeId}/`, formDataToSend, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      notify('College updated successfully!');
+      if (onCollegeUpdated) onCollegeUpdated(response.data);
+      if (onClose) onClose();
+    } catch (err) {
+      notify('Failed to update college');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <CContainer>
+      <CForm onSubmit={handleFormSubmit} noValidate>
+        <CRow>
+          {Object.keys(formData).map((field) => (
+            field !== 'courses' && (
+              <CCol md="6" key={field} className="mb-3">
+                <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
+                {field === 'brief' || field === 'address' ? (
+                  <CFormTextarea
+                    rows={3}
+                    placeholder={`Enter ${field}`}
+                    name={field}
+                    value={formData[field] || ''}
+                    onChange={handleInputChange}
+                  />
+                ) : field === 'logo' ? (
+                  <CFormInput type="file" name={field} onChange={handleFileChange} />
+                ) : (
+                  <CFormInput
+                    type={field === 'phone' ? 'tel' : field.includes('email') ? 'email' : 'text'}
+                    placeholder={`Enter ${field}`}
+                    name={field}
+                    value={formData[field] || ''}
+                    onChange={handleInputChange}
+                    invalid={!!formErrors[field]}
+                  />
+                )}
+                <CFormFeedback invalid>{formErrors[field]}</CFormFeedback>
+              </CCol>
+            )
+          ))}
+
+          {/* Course Selection */}
+          <CCol md="6" className="mb-3">
+            <CFormLabel>Courses</CFormLabel>
+            <CFormSelect multiple name="courses" value={formData.courses} onChange={handleCourseChange}>
+              {courseList.map((course) => (
+                <option key={course.id} value={course.id}>
+                  {course.name}
+                </option>
+              ))}
+            </CFormSelect>
+          </CCol>
+        </CRow>
+
+        <CButton type="submit" color="info" className="w-100" disabled={isLoading}>
+          {isLoading ? <CSpinner size="sm" /> : 'Update College'}
+        </CButton>
+      </CForm>
+    </CContainer>
+  );
+};
+
+export default CollegeUpdate;

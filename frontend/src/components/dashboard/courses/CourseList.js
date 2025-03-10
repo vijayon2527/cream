@@ -1,172 +1,158 @@
 import React, { useEffect, useState } from "react";
-import MaterialUpdate from "./CourseUpdate";
-import MaterialDeleteConfirm from "./CourseDeleteConfirm";
-import AGPModal from "../../..../../common/AGPModal";
-import CreateCourseCategory from "./CreateCourse";
-import MaterialDetail from "./CourseDetail";
+import $ from "jquery";
+import "datatables.net";
+import "datatables.net-dt/css/dataTables.dataTables.css";
+
 import {
   CContainer,
   CTooltip,
-  CTable,
-  CTableHead,
-  CTableBody,
-  CTableRow,
-  CTableHeaderCell,
-  CTableDataCell,
   CSpinner,
   CButton,
 } from "@coreui/react";
 import CIcon from "@coreui/icons-react";
-import { cilUserPlus, cilPen, cilTrash } from '@coreui/icons';
-import PermissionWrapper from "../../common/RoleWrapper";
-import Permissions from "../../common/Roles";
+import { cilUserPlus, cilPen, cilTrash } from "@coreui/icons";
+import CourseUpdate from "./CourseUpdate";
+import CourseDeleteConfirm from "./CourseDeleteConfirm";
+import CreateCourse from "./CreateCourse";
+import Modal from "../../common/AGPModal";
 import axiosInstance from "../../../utils/axiosInstance";
 
 const CourseList = () => {
-  const [categories, setCategories] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [selectedCourse, setSelectedCourse] = useState(null);
   const [modalAction, setModalAction] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const fetchCategories = async () => {
+    const fetchCourses = async () => {
       setLoading(true);
       try {
-        const response = await axiosInstance.get("/api/course/categories/");
-        setCategories(response.data);
+        const response = await axiosInstance.get("/api/courses/courses/");
+        setCourses(response.data);
       } catch (error) {
-        console.error("Error fetching categories:", error);
+        console.error("Error fetching courses:", error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchCategories();
+    fetchCourses();
   }, []);
 
-  const handleCategoryCreated = (newCategory) => {
-    setCategories((prev) => [newCategory, ...prev]);
+  useEffect(() => {
+    if (courses.length > 0) {
+      const table = $("#courseTable").DataTable();
+      return () => {
+        table.destroy();
+      };
+    }
+  }, [courses]);
+
+  const handleCourseCreated = (newCourse) => {
+    setCourses((prev) => [newCourse, ...prev]);
   };
 
-  const handleCategoryUpdated = (updatedCategory) => {
-    setCategories((prev) =>
-      prev.map((category) => (category.id === updatedCategory.id ? updatedCategory : category))
+  const handleCourseUpdated = (updatedCourse) => {
+    setCourses((prev) =>
+      prev.map((course) => (course.id === updatedCourse.id ? updatedCourse : course))
     );
   };
 
-  const handleCategoryDeleted = (categoryId) => {
-    setCategories((prev) => prev.filter((category) => category.id !== categoryId));
+  const handleCourseDeleted = (courseId) => {
+    setCourses((prev) => prev.filter((course) => course.id !== courseId));
   };
 
-  const openModal = (action, category = null) => {
+  const openModal = (action, course = null) => {
     setModalAction(action);
-    setSelectedCategory(category);
+    setSelectedCourse(course);
   };
 
   const closeModal = () => {
     setModalAction(null);
-    setSelectedCategory(null);
+    setSelectedCourse(null);
   };
 
   return (
     <CContainer fluid className="p-3 bg-light">
-      <PermissionWrapper requiredPermission={Permissions.ADD_COURSE_CATEGORY}>
-        <CTooltip content="Add a Course" placement="top">
-          <CButton color="primary" onClick={() => openModal("create")} className="mb-3 float-end">
-            <CIcon icon={cilUserPlus} />
-          </CButton>
-        </CTooltip>
-      </PermissionWrapper>
-      
+      <CTooltip content="Add a Course" placement="top">
+        <CButton color="primary" onClick={() => openModal("create")} className="mb-3 float-end">
+          <CIcon icon={cilUserPlus} />
+        </CButton>
+      </CTooltip>
+
       {loading ? (
         <div className="d-flex justify-content-center p-4">
           <CSpinner color="primary" />
         </div>
       ) : (
-        <CTable borderColor="dark">
-          <CTableHead>
-            <CTableRow>
-              <CTableHeaderCell>#</CTableHeaderCell>
-              <CTableHeaderCell>Name</CTableHeaderCell>
-              <CTableHeaderCell>Parent</CTableHeaderCell>
-              <CTableHeaderCell>Created At</CTableHeaderCell>
-              <CTableHeaderCell>Actions</CTableHeaderCell>
-            </CTableRow>
-          </CTableHead>
-          <CTableBody>
-            {categories.map((category, index) => (
-              <CTableRow key={category.id}>
-                <CTableDataCell>{index + 1}</CTableDataCell>
-                <PermissionWrapper requiredPermission={Permissions.VIEW_COURSE_CATEGORY}>
-                  <CTableDataCell>
-                    <a
-                      href="#"
-                      onClick={() => openModal("detail", category)}
-                      className="text-primary text-decoration-none"
-                    >
-                      {category.name}
-                    </a>
-                  </CTableDataCell>
-                </PermissionWrapper>
-                <CTableDataCell>{category.parent || "No Parent"}</CTableDataCell>
-                <CTableDataCell>
-                  {category.created_at ? new Date(category.created_at).toLocaleString() : "-"}
-                </CTableDataCell>
-                <CTableDataCell>
-                  <PermissionWrapper requiredPermission={Permissions.CHANGE_COURSE_CATEGORY}>
-                    <CIcon
-                      icon={cilPen}
-                      onClick={() => openModal("update", category)}
-                      className="text-primary cursor-pointer me-2"
-                      title="Update"
-                    />
-                  </PermissionWrapper>
-                  <PermissionWrapper requiredPermission={Permissions.DELETE_COURSE_CATEGORY}>
-                    <CIcon
-                      icon={cilTrash}
-                      onClick={() => openModal("delete", category)}
-                      className="text-danger cursor-pointer"
-                      title="Delete"
-                    />
-                  </PermissionWrapper>
-                </CTableDataCell>
-              </CTableRow>
+        <table id="courseTable" className="display">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Highlights</th>
+              <th>Code</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {courses.map((course, index) => (
+              <tr key={course.id}>
+                <td>{index + 1}</td>
+                <td>{course.name}</td>
+                <td>{course.highlights}</td>
+                <td>{course.code}</td>
+                <td>{course.date ? new Date(course.date).toLocaleDateString() : "-"}</td>
+                <td>
+                  <CIcon
+                    icon={cilPen}
+                    onClick={() => openModal("update", course)}
+                    className="text-primary cursor-pointer me-2"
+                    title="Update"
+                  />
+                  <CIcon
+                    icon={cilTrash}
+                    onClick={() => openModal("delete", course)}
+                    className="text-danger cursor-pointer"
+                    title="Delete"
+                  />
+                </td>
+              </tr>
             ))}
-          </CTableBody>
-        </CTable>
+          </tbody>
+        </table>
       )}
 
-      <AGPModal
+      <Modal
         isOpen={!!modalAction}
         onClose={closeModal}
         title={{
-          create: "Create Course Category",
-          update: "Update Course Category",
-          delete: "Delete Course Category",
-          detail: "Course Category Details",
+          create: "Create Course",
+          update: "Update Course",
+          delete: "Delete Course",
         }[modalAction]}
-        size={["create", "update", "detail"].includes(modalAction) ? "lg" : ""}
+        size={modalAction === "create" || modalAction === "update" ? "lg" : ""}
       >
         {modalAction === "create" && (
-          <CreateCourseCategory onMaterialCreated={handleCategoryCreated} onClose={closeModal} categories={categories} />
+          <CreateCourse onCourseCreated={handleCourseCreated} onClose={closeModal} courses={courses} />
         )}
         {modalAction === "update" && (
-          <MaterialUpdate
-            materialId={selectedCategory?.id}
+          <CourseUpdate
+            courseId={selectedCourse?.id}
             onClose={closeModal}
-            onMaterialUpdated={handleCategoryUpdated}
-            categories={categories}
+            onCourseUpdated={handleCourseUpdated}
+            courses={courses}
           />
         )}
-        {modalAction === "detail" && <MaterialDetail material={selectedCategory} onClose={closeModal} />}
         {modalAction === "delete" && (
-          <MaterialDeleteConfirm
-            courseCategory={selectedCategory}
+          <CourseDeleteConfirm
+            course={selectedCourse}
             onClose={closeModal}
-            removeCourseCategory={handleCategoryDeleted}
+            removeCourse={handleCourseDeleted}
           />
         )}
-      </AGPModal>
+      </Modal>
     </CContainer>
   );
 };
