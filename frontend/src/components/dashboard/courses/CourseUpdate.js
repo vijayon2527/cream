@@ -1,320 +1,178 @@
-import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import React, { useState, useEffect } from 'react';
 import {
-  CContainer,
   CForm,
   CFormInput,
-  CFormSelect,
   CButton,
-  CRow,
-  CCol,
-  CFormCheck,
-  CFormLabel,
+  CFormFeedback,
   CFormTextarea,
-} from "@coreui/react";
+  CContainer,
+  CSpinner,
+  CFormLabel,
+} from '@coreui/react';
 import { toast } from 'react-toastify';
-import axiosInstance from "../../../utils/axiosInstance";
+import axiosInstance from '../../../utils/axiosInstance';
+
 
 const notify = (message) => toast(message);
 
-const CourseCategoryUpdate = ({ materialId, onClose }) => {
-  const { id } = useParams();  // Use the id from URL params
-  const [material, setMaterial] = useState(null);
-  const [categories, setCategories] = useState([]);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [validated, setValidated] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState({});
+const CourseUpdate = ({ onCourseUpdated, courseId, onClose }) => {
+  const [formData, setFormData] = useState({
+    courseName: '',
+    courseCode: '',
+    courseHighlights: '',
+    courseDate: '',
+  });
+
+  const [formErrors, setFormErrors] = useState({
+    courseName: '',
+    courseCode: '',
+  });
+
+  const [isFormValidated, setIsFormValidated] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    // Fetch data only when materialId or id is available
-    const fetchData = async () => {
-      try {
-        // Fetching material details based on the materialId prop or id from URL
-        const materialResponse = await axiosInstance.get(`api/material/materials/${materialId || id}/`);
-        const categoryResponse = await axiosInstance.get("api/material/categories/");
-
-        if (materialResponse.data.material) {
-          setMaterial(materialResponse.data.material);
-        } else {
-          setError("Material not found.");
+    if (courseId) {
+      const fetchCourseData = async () => {
+        try {
+          const response = await axiosInstance.get(`api/courses/courses/${courseId}/`);
+          setFormData({
+            courseName: response.data.name,
+            courseCode: response.data.code,
+            courseHighlights: response.data.highlights,
+            courseDate: response.data.date,
+          });
+        } catch (err) {
+          notify('Error fetching course data.');
         }
-
-        if (categoryResponse.data) {
-          setCategories(categoryResponse.data);
-        }
-      } catch (err) {
-        console.error(err);
-        setError("Failed to fetch material details.");
-      }
-    };
-
-    fetchData();
-  }, [materialId, id]); // Ensure to fetch when materialId or id changes
-
-  const validateFields = () => {
-    const errors = {};
-
-    if (!material.stock_quantity || !/^\d+$/.test(material.stock_quantity)) {
-      errors.stock_quantity = "A valid integer is required for stock quantity.";
+      };
+      fetchCourseData();
     }
-    if (!material.unit_price || isNaN(Number(material.unit_price))) {
-      errors.unit_price = "A valid number is required for unit price.";
-    }
+  }, [courseId]);
 
-    setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
+
+    setFormErrors((prevState) => ({
+      ...prevState,
+      [name]: '',
+    }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
+  const handleFormSubmit = async (event) => {
+    event.preventDefault();
 
-    if (form.checkValidity() === false || !validateFields()) {
-      e.stopPropagation();
-      setValidated(true);
+    let isValid = true;
+    const errors = {};
+
+    if (!formData.courseName.trim()) {
+      errors.courseName = 'Course name is required.';
+      isValid = false;
+    }
+    if (!formData.courseCode.trim()) {
+      errors.courseCode = 'Course code is required.';
+      isValid = false;
+    }
+
+    setFormErrors(errors);
+
+    if (!isValid) {
+      setIsFormValidated(false);
       return;
     }
 
+    setIsFormValidated(true);
+    setIsLoading(true);
+
     try {
-      // Send the correct category_detail with the request
-      const updatedMaterial = {
-        ...material,
-        category_detail: {
-          ...material.category_detail, 
-          id: material.category_detail?.id // Make sure category detail is updated
-        }
-      };
-
-      await axiosInstance.patch(`api/material/materials/${materialId || id}/`, updatedMaterial);
-      setMessage("Material updated successfully!");
-      setError("");
-      setFieldErrors({}); // Clear field errors after success
-      if (onClose) {
-        onClose(); // Close the modal if onClose prop is passed
-      }
-      notify("Material updated successfully!"); // Display notification
+      const response = await axiosInstance.put(`api/courses/courses/${courseId}/`, {
+        name: formData.courseName,
+        code: formData.courseCode,
+        highlights: formData.courseHighlights,
+        date: formData.courseDate,
+      });
+      notify('Course updated successfully!');
+      if (onCourseUpdated) onCourseUpdated(response.data);
+      if (onClose) onClose();
     } catch (err) {
-      console.error(err);
-      setError("Failed to update material.");
-      setMessage("");
+      const errorData = err.response?.data || {};
+      const errors = { ...formErrors };
+      if (errorData.name) {
+        errors.courseName = errorData.name[0];
+        notify(errorData.name[0]);
+      }
+      if (errorData.code) {
+        errors.courseCode = errorData.code[0];
+        notify(errorData.code[0]);
+      }
+      setFormErrors(errors);
+    } finally {
+      setIsLoading(false);
     }
   };
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-
-    if (type === "checkbox") {
-      setMaterial((prev) => ({ ...prev, [name]: checked }));
-    } else if (name === "category_id") {
-      // When category is changed, update the category_detail properly
-      const selectedCategory = categories.find(category => category.id === value);
-      setMaterial((prev) => ({
-        ...prev,
-        category_detail: { id: value, name: selectedCategory ? selectedCategory.name : "" },
-      }));
-    } else {
-      setMaterial((prev) => ({ ...prev, [name]: value }));
-    }
-  };
-
-  if (!material) {
-    return <div>Loading...</div>;
-  }
 
   return (
     <CContainer>
-  <CForm onSubmit={handleSubmit} noValidate validated={validated}>
-    {/* Category and Name - side by side */}
-    <CRow className="mb-3">
-      <CCol md={6}>
-        <CFormLabel>
-          Material Category <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-        </CFormLabel>
-        <CFormSelect
-          name="category_id"
-          value={material.category_detail?.id || ""}
-          onChange={handleChange}
-          invalid={validated && !material.category_detail?.id}
-          feedback="Please select a valid category"
-          required
-        >
-          <option value="">Select a category</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </CFormSelect>
-      </CCol>
-      <CCol md={6}>
-        <CFormLabel>
-          Material Name <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-        </CFormLabel>
-        <CFormInput
-          name="name"
-          value={material.name || ""}
-          onChange={handleChange}
-          invalid={validated && !material.name}
-          feedback="Please enter a valid name"
-          required
-        />
-      </CCol>
-    </CRow>
-    <CRow className="mb-3">
-      <CCol md={6}>
-        <CFormLabel>
-          Description
-        </CFormLabel>
-        <CFormTextarea
-          name="description"
-          value={material.description || ""}
-          onChange={handleChange}
-          required
-        />
-      </CCol>
-      <CCol md={6}>
-        <CFormLabel>
-          Stock Quantity <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-        </CFormLabel>
-        <CFormInput
-          name="stock_quantity"
-          value={material.stock_quantity || ""}
-          onChange={handleChange}
-          invalid={validated && (fieldErrors.stock_quantity || !material.stock_quantity)}
-          feedback="Please enter a valid stock quantity"
-          required
-        />
-      </CCol>
-    </CRow>
-    <CRow className="mb-3">
-      <CCol md={6}>
-        <CFormLabel>
-          Unit Price <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-        </CFormLabel>
-        <CFormInput
-          name="unit_price"
-          value={material.unit_price || ""}
-          onChange={handleChange}
-          invalid={validated && (fieldErrors.unit_price || !material.unit_price)}
-          feedback="Please enter a valid unit price"
-          required
-        />
-      </CCol>
-      <CCol md={6}>
-        <CFormLabel>
-          Unit Of Measure(UOM) <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-        </CFormLabel>
-        <CFormInput
-          name="unit_of_measure"
-          value={material.unit_of_measure || ""}
-          onChange={handleChange}
-          invalid={validated && !material.unit_of_measure}
-          feedback="Please enter a valid unit of measure"
-          required
-        />
-      </CCol>
-    </CRow>
-      <CRow className="mb-3">
-      <CCol md={6}>
-        <CFormLabel>
-          Material Requested Id <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-        </CFormLabel>
-        <CFormInput
-          name="sku"
-          value={material.sku || ""}
-          onChange={handleChange}
-          invalid={validated && !material.sku}
-          feedback="Please enter a valid Material Request Id"
-          required
-        />
-      </CCol>
-      <CCol md={6}>
-        <CFormInput
-          name="brand"
-          label="Brand"
-          value={material.brand || ""}
-          onChange={handleChange}
-        />
-      </CCol>
-    </CRow>
+      <CForm onSubmit={handleFormSubmit} noValidate>
+        <div className="mb-3">
+          <CFormLabel>Course Name *</CFormLabel>
+          <CFormInput
+            type="text"
+            placeholder="Enter course name"
+            name="courseName"
+            value={formData.courseName}
+            onChange={handleInputChange}
+            invalid={!!formErrors.courseName}
+            required
+          />
+          <CFormFeedback invalid>{formErrors.courseName}</CFormFeedback>
+        </div>
 
-    {/* Weight and Manufacturing Date - side by side */}
-    <CRow className="mb-3">
-      <CCol md={6}>
-        <CFormInput
-          name="weight"
-          label="Weight"
-          value={material.weight || ""}
-          onChange={handleChange}
-        />
-      </CCol>
-      <CCol md={6}>
-        <CFormInput
-          name="manufacturing_date"
-          type="date"
-          label="Manufacturing Date"
-          value={material.manufacturing_date || ""}
-          onChange={handleChange}
-        />
-      </CCol>
-    </CRow>
+        <div className="mb-3">
+          <CFormLabel>Course Code *</CFormLabel>
+          <CFormInput
+            type="text"
+            placeholder="Enter course code"
+            name="courseCode"
+            value={formData.courseCode}
+            onChange={handleInputChange}
+            invalid={!!formErrors.courseCode}
+            required
+          />
+          <CFormFeedback invalid>{formErrors.courseCode}</CFormFeedback>
+        </div>
 
-    {/* Expiry Date and Warranty Period - side by side */}
-    <CRow className="mb-3">
-      <CCol md={6}>
-        <CFormInput
-          name="expiry_date"
-          type="date"
-          label="Expiry Date"
-          value={material.expiry_date || ""}
-          onChange={handleChange}
-        />
-      </CCol>
-      <CCol md={6}>
-        <CFormInput
-          name="warranty_period"
-          label="Warranty Period"
-          value={material.warranty_period || ""}
-          onChange={handleChange}
-        />
-      </CCol>
-    </CRow>
+        <div className="mb-3">
+          <CFormLabel>Course Highlights</CFormLabel>
+          <CFormTextarea
+            rows={3}
+            placeholder="Enter course highlights"
+            name="courseHighlights"
+            value={formData.courseHighlights}
+            onChange={handleInputChange}
+          />
+        </div>
 
-    {/* Flammable, Recyclable, and Hazardous checkboxes - side by side */}
-    <CRow className="mb-3">
-      <CCol md={4}>
-        <CFormCheck
-          name="flammable"
-          label="Flammable"
-          checked={material.flammable || false}
-          onChange={handleChange}
-        />
-      </CCol>
-      <CCol md={4}>
-        <CFormCheck
-          name="recyclable"
-          label="Recyclable"
-          checked={material.recyclable || false}
-          onChange={handleChange}
-        />
-      </CCol>
-      <CCol md={4}>
-        <CFormCheck
-          name="hazardous"
-          label="Hazardous"
-          checked={material.hazardous || false}
-          onChange={handleChange}
-        />
-      </CCol>
-    </CRow>
+        <div className="mb-3">
+          <CFormLabel>Course Date</CFormLabel>
+          <CFormInput
+            type="date"
+            name="courseDate"
+            value={formData.courseDate}
+            onChange={handleInputChange}
+          />
+        </div>
 
-    {/* Submit Button */}
-    <CButton type="submit" color="info" className="mt-3 w-100">
-      Update Material
-    </CButton>
-  </CForm>
-</CContainer>
+        <CButton type="submit" color="info" className="w-100" disabled={isLoading}>
+          {isLoading ? <CSpinner size="sm" /> : 'Update Course'}
+        </CButton>
+      </CForm>
+    </CContainer>
   );
 };
 
-export default CourseCategoryUpdate;
+export default CourseUpdate;

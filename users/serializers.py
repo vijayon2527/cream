@@ -8,7 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 
-from .models import User
+from .models import *
 from django.contrib.auth import authenticate
 
 
@@ -105,6 +105,12 @@ class UserRegisterSerializer(serializers.Serializer):
     confirm_password = serializers.CharField(write_only=True)
     department_id = serializers.IntegerField(required=False, allow_null=True)  # Optional
     role_id = serializers.IntegerField(required=False, allow_null=True)  # Optional
+    user_type = serializers.ChoiceField(choices=User.UserType.choices)
+
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'email', 'password', 'confirm_password', 'user_type', 'role']
+
 
     def validate(self, data):
         """Validate password match."""
@@ -155,8 +161,26 @@ class UserRegisterSerializer(serializers.Serializer):
             email=validated_data['email'],
             first_name=validated_data['first_name'],
             last_name=validated_data['last_name'],
-            password=validated_data['password']
+            password=validated_data['password'],
+            user_type=validated_data['user_type'] 
         )
+        #  # Assign role based on user type
+        # role = validated_data.get('role', None)
+        # if role:
+        #     if user.user_type == User.UserType.COMPANY:
+        #         company_user = CompanyUser(user=user, role=role)
+        #         company_user.save()
+        #     elif user.user_type == User.UserType.COLLEGE:
+        #         college_user = CollegeUser(user=user, role=role)
+        #         college_user.save()
+        #     elif user.user_type == User.UserType.PLATFORM:
+        #         platform_user = PlatformUser(user=user, role=role)
+        #         platform_user.save()
+        #     elif user.user_type == User.UserType.STUDENT:
+        #         student_user = Student(user=user)
+        #         student_user.save()
+
+
 
         # Assign department and role only if provided
         if department:
