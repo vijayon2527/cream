@@ -1,7 +1,8 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-
+from companies.models import Company
+from instutions.models import College
 class UserManager(BaseUserManager):
     def _create_user(self, email, password=None, mobile=None, **extra_fields):
         email = self.normalize_email(email) if email else None
@@ -124,76 +125,6 @@ class User(AbstractBaseUser, PermissionsMixin):
         return None
     
 
-class Company(models.Model):
-    company_id = models.CharField(max_length=50, unique=True, null=True, blank=True)
-    company_type = models.CharField(max_length=50, null=True, blank=True)
-    business = models.CharField(_('business type'), max_length=100, null=True, blank=True)
-    name = models.CharField(_('name'), max_length=255)
-    website = models.URLField(_('website'), blank=True, null=True)
-    contact_email = models.EmailField(_('contact email'), blank=True, null=True)
-    contact_phone = models.CharField(_('contact phone'), max_length=15, blank=True, null=True)
-    logo = models.ImageField(upload_to='company_logos/%Y/%m/%d/', null=True, blank=True)
-    description = models.TextField(_('description'), blank=True)
-    established_year = models.PositiveIntegerField(_('established year'), null=True, blank=True)
-    industry = models.CharField(_('industry'), max_length=100, blank=True)
-    employee_count = models.PositiveIntegerField(_('employee count'), null=True, blank=True)
-    address = models.CharField(_('address'), max_length=255, blank=True)
-    revenue = models.DecimalField(_('annual revenue'), max_digits=15, decimal_places=2, null=True, blank=True)
-    created_at = models.DateTimeField(_('created at'), auto_now_add=True)
-    updated_at = models.DateTimeField(_('updated at'), auto_now=True)
-
-    class Meta:
-        verbose_name = _('company')
-        verbose_name_plural = _('companies')
-
-    def __str__(self):
-        return self.name
-
-    def get_employees(self):
-        return self.employees.select_related('user')
-
-
-class College(models.Model):
-    name = models.CharField(_('name'), max_length=255)
-    website = models.URLField(_('website'), blank=True, null=True)
-    contact_email = models.EmailField(_('contact email'), blank=True, null=True)
-    contact_phone = models.CharField(_('contact phone'), max_length=15, blank=True, null=True)
-    logo = models.ImageField(upload_to='college_logos/%Y/%m/%d/', null=True, blank=True)
-    courses = models.ManyToManyField('Course', related_name='colleges')
-    description = models.TextField(_('description'), blank=True)
-    established_year = models.PositiveIntegerField(_('established year'), null=True, blank=True)
-    accreditation = models.CharField(_('accreditation'), max_length=100, blank=True)
-    total_students = models.PositiveIntegerField(_('total students'), null=True, blank=True)
-    faculty_count = models.PositiveIntegerField(_('faculty count'), null=True, blank=True)
-    main_campus_address = models.CharField(_('main campus address'), max_length=255, blank=True)
-    created_at = models.DateTimeField(_('created at'), auto_now_add=True)
-    updated_at = models.DateTimeField(_('updated at'), auto_now=True)
-
-    class Meta:
-        verbose_name = _('college')
-        verbose_name_plural = _('colleges')
-
-    def __str__(self):
-        return self.name
-    
-    def get_staff(self):
-        return self.staff.select_related('user')
-
-    def get_students(self):
-        return self.students.select_related('user')
-
-    def get_courses(self):
-        return self.courses.all()
-
-
-class Course(models.Model):
-    name = models.CharField(_('Name'), max_length=100)
-    code = models.CharField(_('Code'), max_length=20, unique=True)
-    description = models.TextField(_('Description'), blank=True)
-    created_at = models.DateField(_('Created At'), auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.name} ({self.code})"
 
 
 class CompanyUser(models.Model):
@@ -287,29 +218,3 @@ class PlatformUser(models.Model):
         super().save(*args, **kwargs)
 
 
-class Student(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, related_name='student')
-    college = models.ForeignKey(College, on_delete=models.CASCADE, related_name='students')
-    student_id_number = models.CharField(_('student ID'), max_length=20, unique=True)
-    college_id_number = models.CharField(_('college ID'), max_length=20, unique=True)
-    qualification = models.CharField(_('qualification'), max_length=100, null=True, blank=True)
-    specialization = models.CharField(_('specialization'), max_length=100, null=True, blank=True)
-    aadhar_card_number = models.CharField(_('Aadhar card number'), max_length=14, null=True, blank=True)
-    course = models.ForeignKey(Course, on_delete=models.SET_NULL, null=True, blank=True)
-    created_at = models.DateTimeField(_('created at'), auto_now_add=True)
-    updated_at = models.DateTimeField(_('updated at'), auto_now=True)
-
-    class Meta:
-        verbose_name = _('student')
-        verbose_name_plural = _('students')
-
-    def __str__(self):
-        return f"{self.user} - {self.college}"
-
-    def save(self, *args, **kwargs):
-        self.user.user_type = User.UserType.STUDENT
-        self.user.save(update_fields=['user_type'])
-        super().save(*args, **kwargs)
-
-    def get_college_details(self):
-        return self.college

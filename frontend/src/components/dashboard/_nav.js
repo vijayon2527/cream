@@ -1,68 +1,71 @@
-import React from 'react'
-import CIcon from '@coreui/icons-react'
-import {cilStar, cilSpeedometer, cilBuilding, cilShieldAlt,cilGroup, cilBook} from '@coreui/icons';
-import { CNavGroup, CNavItem } from '@coreui/react'
+import React from 'react';
+import CIcon from '@coreui/icons-react';
+import { cilStar, cilSpeedometer, cilBuilding, cilShieldAlt, cilGroup, cilBook } from '@coreui/icons';
+import { CNavItem } from '@coreui/react';
 import Roles from '../common/Roles';
 
-const _nav = [
+// Define a mapping for dashboard names based on roles
+const dashboardNames = {
+  [Roles.SUPER_ADMIN]: 'Admin Dashboard',
+  [Roles.PLACEMENT_OFFICER]: 'TPO Dashboard',
+  [Roles.RECRUITER]: 'Recruiter Dashboard',
+  [Roles.DEAN]: 'College Dashboard',
+  [Roles.STUDENT]: 'Student Dashboard',
+  [Roles.HR_MANAGER]: 'Company Dashboard',
+};
+
+const _nav = (userRole) => [
   {
     component: CNavItem,
-    name: 'Dashboard',
+    name: dashboardNames[userRole] || 'Dashboard', // Dynamic dashboard name
     to: '/dashboard',
     icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
-    badge: {
-      color: 'info',
-      text: 'NEW',
-    },
-    requiredRoles: [
-      Roles.SUPER_ADMIN,
-    ],
+    requiredRoles: [Roles.PLACEMENT_OFFICER, Roles.SUPER_ADMIN, Roles.RECRUITER, Roles.COLLEGE, Roles.STUDENT, Roles.HR_MANAGER],
   },
+  
   {
     component: CNavItem,
-    name: 'Users',
-    to: 'dashboard/users-list',
-    icon: <CIcon icon={cilGroup} customClassName="nav-icon" />,
-    requiredRoles: [
-      Roles.SUPER_ADMIN,
-    ],
+    name: 'CollegeProfile',
+    to: '/dashboard/college-profile',
+    icon: <CIcon icon={cilBuilding} customClassName="nav-icon" />,
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
+  
   {
     component: CNavItem,
-    name: 'Departments',
-    to: '/dashboard/department-list',
-    icon:<CIcon icon={cilBuilding} customClassName="nav-icon" />,
-    requiredRoles: [
-      Roles.SUPER_ADMIN,
-    ]
-  },
-  {
-    component: CNavItem,
-    name: 'Roles',
-    to: '/dashboard/roles-list',
-    icon:<CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-    requiredRoles: [
-      Roles.SUPER_ADMIN,
-    ],
-  },
-  {
-    component: CNavItem,
-    name: 'Course Categories',
-    to: '/dashboard/course-category-list',
-    icon:<CIcon icon={cilBook} customClassName="nav-icon" />,
-    requiredRoles: [
-      Roles.SUPER_ADMIN,
-    ],
+    name: 'Colleges',
+    to: '/dashboard/colleges-list',
+    icon: <CIcon icon={cilBook} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN, Roles.COLLEGE],
   },
   {
     component: CNavItem,
     name: 'Courses',
     to: '/dashboard/course-list',
-    icon:<CIcon icon={cilBook} customClassName="nav-icon" />,
-    requiredRoles: [
-      Roles.SUPER_ADMIN,
-    ],
+    icon: <CIcon icon={cilBook} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN, Roles.PLACEMENT_OFFICER],
   },
-]
+  {
+    component: CNavItem,
+    name: 'Companies',
+    to: '/dashboard/companies-list',
+    icon: <CIcon icon={cilBook} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN],
+  },
+  {
+    component: CNavItem,
+    name: 'Users',
+    to: '/dashboard/users-list',
+    icon: <CIcon icon={cilGroup} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN],
+  },
+  {
+    component: CNavItem,
+    name: 'Students',
+    to: '/dashboard/Student-list',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN, Roles.PLACEMENT_OFFICER],
+  },
+].filter(item => item.requiredRoles.includes(userRole)); // Filter based on user role
 
-export default _nav
+export default _nav;

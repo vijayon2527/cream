@@ -6,7 +6,7 @@ const DepartmentList =React.lazy(() => import('../users/DepartmentList'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
 
-const CourseCategoryList = React.lazy(() => import('./courses/categories/CourseCategoryList'));
+const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
 
 const routes = [
@@ -37,9 +37,9 @@ const routes = [
     ] 
   },
   { 
-    path: '/dashboard/course-category-list', 
+    path: '/dashboard/colleges-list', 
     name: 'course category list', 
-    element: CourseCategoryList, 
+    element:CollegeList, 
     requiredRoles: [
       Roles.VIEW_ROLE,
     ] 

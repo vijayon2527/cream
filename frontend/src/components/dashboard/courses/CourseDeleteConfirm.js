@@ -3,7 +3,7 @@ import { CButton } from '@coreui/react';
 import { toast } from 'react-toastify';
 import axiosInstance from '../../../utils/axiosInstance';
 
-const CourseCategoryDeleteConfirm = ({ courseCategory, onClose, removeCourseCategory }) => {
+const CourseDeleteConfirm = ({ course, onClose, removeCourse }) => {
   // Function to show notifications
   const notify = (msg) => toast(msg);
 
@@ -11,17 +11,17 @@ const CourseCategoryDeleteConfirm = ({ courseCategory, onClose, removeCourseCate
   const handleDelete = async () => {
     try {
       // Send delete request to API
-      await axiosInstance.delete(`api/material/materials/${courseCategory.id}/`);
+      await axiosInstance.delete(`api/courses/courses/${course.id}/`);
       notify("Course deleted successfully!");
 
-      // Call the function passed from parent to update the material list
-      removeCourseCategory(courseCategory.id); // Remove the material from the list
+      // Call the function passed from parent to update the course list
+      removeCourse(course.id); // Remove the course from the list
 
       // Close the modal
       onClose();
     } catch (err) {
-      console.error("Error deleting Course:", err);
-      notify("Failed to delete Course.");
+      console.error("Error deleting course:", err);
+      notify("Failed to delete course.");
     } finally {
       console.log('Delete action completed');
     }
@@ -31,7 +31,7 @@ const CourseCategoryDeleteConfirm = ({ courseCategory, onClose, removeCourseCate
     <div>
       {/* Confirmation message */}
       <p>
-        Are you sure you want to delete the material <b>"{courseCategory.name}"</b>?
+        Are you sure you want to delete the course <b>"{course.name}"</b>?
       </p>
       
       {/* Action buttons */}
@@ -47,4 +47,4 @@ const CourseCategoryDeleteConfirm = ({ courseCategory, onClose, removeCourseCate
   );
 };
 
-export default CourseCategoryDeleteConfirm;
+export default CourseDeleteConfirm;
