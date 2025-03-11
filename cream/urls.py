@@ -6,6 +6,10 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/users/', include('users.urls')),
+    path('api/courses/', include('courses.urls')),
+    path('api/instutions/', include('instutions.urls')),
+    path('api/companies/', include('companies.urls')),
+    # path('api/students/', include('students.urls')),
 ]
 #  urlpatterns += [re_path(r'^.*', TemplateView.as_view(template_name='index.html'))]
 if settings.DEBUG:

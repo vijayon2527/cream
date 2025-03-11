@@ -16,4 +16,5 @@ urlpatterns = [
     path('activate-deactivate/<int:pk>/', views.UserActivateDeactivateView.as_view(), name='user-activate-deactivate'),
     path('profile/', views.UserProfileView.as_view(), name='user_profile'),
     path('profile_pic/',views.ProfilePictureView.as_view(),name='user_profilepic'),
+    path('role-list/<str:user_type>/', views.RoleListView.as_view(), name='role-list'),
 ]
