@@ -14,36 +14,28 @@ const dashboardNames = {
   [Roles.HR_MANAGER]: 'Company Dashboard',
 };
 
-const _nav = (userRole) => [
+// Define navigation items grouped by role
+const adminNavItems = [
   {
     component: CNavItem,
-    name: dashboardNames[userRole] || 'Dashboard', // Dynamic dashboard name
+    name: 'Dashboard',
     to: '/dashboard',
     icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
-    requiredRoles: [Roles.PLACEMENT_OFFICER, Roles.SUPER_ADMIN, Roles.RECRUITER, Roles.COLLEGE, Roles.STUDENT, Roles.HR_MANAGER],
+    requiredRoles: [Roles.SUPER_ADMIN],
   },
-  
-  {
-    component: CNavItem,
-    name: 'CollegeProfile',
-    to: '/dashboard/college-profile',
-    icon: <CIcon icon={cilBuilding} customClassName="nav-icon" />,
-    requiredRoles: [Roles.PLACEMENT_OFFICER],
-  },
-  
   {
     component: CNavItem,
     name: 'Colleges',
     to: '/dashboard/colleges-list',
     icon: <CIcon icon={cilBook} customClassName="nav-icon" />,
-    requiredRoles: [Roles.SUPER_ADMIN, Roles.COLLEGE],
+    requiredRoles: [Roles.SUPER_ADMIN],
   },
   {
     component: CNavItem,
     name: 'Courses',
     to: '/dashboard/course-list',
     icon: <CIcon icon={cilBook} customClassName="nav-icon" />,
-    requiredRoles: [Roles.SUPER_ADMIN, Roles.PLACEMENT_OFFICER],
+    requiredRoles: [Roles.SUPER_ADMIN],
   },
   {
     component: CNavItem,
@@ -59,13 +51,48 @@ const _nav = (userRole) => [
     icon: <CIcon icon={cilGroup} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
+];
+
+const placementOfficerNavItems = [
+  {
+    component: CNavItem,
+    name: 'CollegeProfile',
+    to: '/dashboard/college-profile',
+    icon: <CIcon icon={cilBuilding} customClassName="nav-icon" />,
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
+  },
+  {
+    component: CNavItem,
+    name: 'Courses',
+    to: '/dashboard/colleges/course-list',
+    icon: <CIcon icon={cilBook} customClassName="nav-icon" />,
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
+  },
   {
     component: CNavItem,
     name: 'Students',
-    to: '/dashboard/Student-list',
+    to: '/dashboard/student-list',
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-    requiredRoles: [Roles.SUPER_ADMIN, Roles.PLACEMENT_OFFICER],
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
-].filter(item => item.requiredRoles.includes(userRole)); // Filter based on user role
+];
+
+// Combine nav items based on user role
+const _nav = (userRole) => {
+  const navItems = [
+    // Dynamic dashboard name based on user role
+    {
+      component: CNavItem,
+      name: dashboardNames[userRole] || 'Dashboard',
+      to: '/dashboard',
+      icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
+      requiredRoles: [Roles.PLACEMENT_OFFICER, Roles.SUPER_ADMIN, Roles.RECRUITER, Roles.COLLEGE, Roles.STUDENT, Roles.HR_MANAGER],
+    },
+    ...adminNavItems.filter(item => item.requiredRoles.includes(userRole)),
+    ...placementOfficerNavItems.filter(item => item.requiredRoles.includes(userRole)),
+  ];
+
+  return navItems;
+};
 
 export default _nav;

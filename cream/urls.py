@@ -2,8 +2,9 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-
+# from instutions.views import CollegeProfile
 urlpatterns = [
+    # path('profile/', CollegeProfile.as_view()),
     path('admin/', admin.site.urls),
     path('api/users/', include('users.urls')),
     path('api/courses/', include('courses.urls')),

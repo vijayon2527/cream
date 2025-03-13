@@ -44,7 +44,17 @@ const Login = () => {
     if (!validateForm()) return;
     setLoading(true);
     try {
-      await loginUser(formData);
+      const response = await loginUser(formData);
+      const { user, access, refresh, college } = response; // Ensure your API response includes `college`
+  
+      localStorage.setItem("access_token", access);
+      localStorage.setItem("refresh_token", refresh);
+      localStorage.setItem("user", JSON.stringify(user));
+  
+      if (college) {
+        localStorage.setItem("college", JSON.stringify(college));
+      }
+  
       navigate('/dashboard');
     } catch (err) {
       console.error('Login error:', err.response?.data || err.message);

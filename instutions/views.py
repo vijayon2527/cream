@@ -1,12 +1,3 @@
-# from rest_framework import viewsets
-# from .models import College
-# from .serializers import CollegeSerializer
-
-# class CollegeViewSet(viewsets.ModelViewSet):
-#     queryset = College.objects.all()
-#     serializer_class = CollegeSerializer
-
-
 from rest_framework import viewsets
 from .models import College
 from .serializers import CollegeSerializer, CollegeListSerializer
@@ -20,3 +11,23 @@ class CollegeViewSet(viewsets.ModelViewSet):
             return CollegeListSerializer
         return CollegeSerializer  # For create/update/delete
 
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from users.models import CollegeUser
+from .serializers import CollegeSerializer
+
+class CollegeProfileView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            college_user = CollegeUser.objects.get(user=request.user)
+            college_data = CollegeSerializer(college_user.college).data
+            return Response(college_data, status=200)
+        except CollegeUser.DoesNotExist:
+            return Response({"error": "User is not associated with any college."}, status=404)
+
+
+        

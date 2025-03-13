@@ -21,5 +21,5 @@ class College(models.Model):
     spocemail = models.EmailField(max_length=60)
     date = models.DateField(auto_now_add=True)
 
-    def _str_(self):
+    def __str__(self):
         return self.college
