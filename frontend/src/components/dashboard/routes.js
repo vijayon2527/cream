@@ -1,7 +1,7 @@
 // import { element } from 'prop-types'
 import React from 'react'
 import Roles from '../common/Roles'
-
+import StudentList from './Students/StudentList';
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
@@ -52,7 +52,15 @@ const routes = [
     requiredRoles: [
       Roles.VIEW_ROLE,
     ] 
-  }
+  },
+  { 
+    path: '/dashboard/Students-list', 
+    name: 'students list', 
+    element: StudentList, 
+    requiredRoles: [
+      Roles.VIEW_ROLE,
+    ] 
+  },
 ]
 
 export default routes

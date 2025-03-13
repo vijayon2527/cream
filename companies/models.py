@@ -18,7 +18,7 @@ class Company(models.Model):
 
 
     def __str__(self):
-        return self.name
+        return self.company
 
     def get_employees(self):
         return self.employees.select_related('user')

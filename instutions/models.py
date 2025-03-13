@@ -3,7 +3,6 @@ from courses.models import Course
 
 class College(models.Model):
     courses = models.ManyToManyField(Course, related_name="colleges")
-    id = models.AutoField(primary_key=True)
     college = models.CharField(max_length=90)
     collegeid = models.CharField(max_length=20, unique=True)
     collegetype = models.CharField(max_length=20)
