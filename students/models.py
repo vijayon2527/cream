@@ -68,7 +68,6 @@ class Student(models.Model):
 
 
 class StudentRecord(models.Model):
-    id = models.AutoField(primary_key=True)
     regnumber = models.CharField(max_length=20, unique=True, blank=True, null=True)
     firstname = models.CharField(max_length=40, blank=True, null=True)
     lastname = models.CharField(max_length=40, null=True, blank=True)
