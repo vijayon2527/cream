@@ -6,7 +6,7 @@ from instutions.models import College
 class UserManager(BaseUserManager):
     def _create_user(self, email, password=None, mobile=None, **extra_fields):
         email = self.normalize_email(email) if email else None
-        if not email:  # Only email is required now
+        if not email: 
             raise ValueError(_('Email must be provided'))
         user = self.model(email=email, mobile=mobile, **extra_fields)
         if password:
