@@ -30,3 +30,26 @@ class Student(models.Model):
 
     def get_college_details(self):
         return self.college
+    
+
+
+class StudentRecord(models.Model):
+    regnumber = models.CharField(max_length=20, unique=True, blank=True, null=True)
+    first_name = models.CharField(max_length=40, blank=True, null=True)
+    last_name = models.CharField(max_length=40, null=True, blank=True)
+    date_of_birth = models.CharField(max_length=20, null=True, blank=True)
+    gender = models.CharField(max_length=10, blank=True, null=True)
+    qualification = models.CharField(max_length=20, null=True, blank=True)
+    specialization = models.CharField(max_length=10, blank=True, null=True)
+    aadhaar = models.CharField(max_length=15, unique=True, blank=True, null=True)
+    mobile = models.CharField(max_length=15, unique=True, blank=True, null=True)
+    email = models.EmailField(max_length=60, unique=True, blank=True, null=True)
+    
+    # FIXED related_name CONFLICT
+    college = models.ForeignKey(College, on_delete=models.CASCADE, related_name="student_records")  
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="student_records")  
+    
+    date = models.DateField(auto_now_add=True, blank=True, null=True)
+
+    def _str_(self):
+        return f"{self.first_name} {self.last_name} ({self.regnumber})"

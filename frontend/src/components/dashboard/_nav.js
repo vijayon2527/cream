@@ -18,13 +18,6 @@ const dashboardNames = {
 const adminNavItems = [
   {
     component: CNavItem,
-    name: 'Dashboard',
-    to: '/dashboard',
-    icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
-    requiredRoles: [Roles.SUPER_ADMIN],
-  },
-  {
-    component: CNavItem,
     name: 'Colleges',
     to: '/dashboard/colleges-list',
     icon: <CIcon icon={cilBook} customClassName="nav-icon" />,

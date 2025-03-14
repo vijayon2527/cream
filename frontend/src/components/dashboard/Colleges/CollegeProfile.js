@@ -155,7 +155,7 @@ const CollegeProfile = () => {
         </CCardHeader>
         <CCardBody>
           <div className="text-center mb-4">
-            <h3>{formData.collee || 'College Name'}</h3>
+            <h3>{formData.college || 'College Name'}</h3>
             <div style={{ display: 'inline-block', position: 'relative' }}>
               {logoPreview ? (
                 <img
