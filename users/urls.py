@@ -1,6 +1,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenVerifyView
-from  .import  views
+from  .import  views 
+from .views import get_logged_in_user
 
 urlpatterns = [
     path('token/', views.AGPTokenObtainPairView.as_view(), name='token_obtain_pair'),
@@ -17,4 +18,7 @@ urlpatterns = [
     path('profile/', views.UserProfileView.as_view(), name='user_profile'),
     path('profile_pic/',views.ProfilePictureView.as_view(),name='user_profilepic'),
     path('role-list/<str:user_type>/', views.RoleListView.as_view(), name='role-list'),
+
+
+    path('me/', get_logged_in_user, name='user-me'),
 ]

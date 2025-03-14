@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from .models import College
 from courses.models import Course
+from users.models import CollegeUser
+
 
 
 
@@ -24,3 +26,20 @@ class CollegeListSerializer(serializers.ModelSerializer):
     class Meta:
         model = College
         fields = '__all__'
+
+class CollegeUserSerializer(serializers.ModelSerializer):
+    college = CollegeSerializer()  # Nested serializer to include college details
+
+    class Meta:
+        model = CollegeUser
+        fields = ['user', 'college']
+
+
+
+class AssignCourseSerializer(serializers.Serializer):
+    courses = serializers.ListField(child=serializers.IntegerField(), write_only=True)
+
+    def update(self, instance, validated_data):
+        courses = validated_data.get('courses', [])
+        instance.courses.set(courses)  # Assign courses to college
+        return instance

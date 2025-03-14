@@ -19,8 +19,8 @@ import {
   CFormSelect,
   CButton,
 } from "@coreui/react";
-import { CIcon } from "@coreui/icons-react";
-import { cilUserPlus,cilPen,cilTrash } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
+import { cilUserPlus, cilPen, cilTrash } from "@coreui/icons";
 import RoleWrapper from "../common/RoleWrapper";
 import Roles from "../common/Roles";
 
@@ -114,7 +114,8 @@ const UserList = () => {
             <CIcon icon={cilUserPlus} />
           </CButton>
         </CTooltip>
-    </RoleWrapper>
+      </RoleWrapper>
+      
       {/* User List Table */}
       {loading ? (
         <div style={{ display: "flex", justifyContent: "center", padding: "2rem" }}>
@@ -127,7 +128,7 @@ const UserList = () => {
               <CTableHeaderCell>#</CTableHeaderCell>
               <CTableHeaderCell>Name</CTableHeaderCell>
               <CTableHeaderCell>Email</CTableHeaderCell>
-              <CTableHeaderCell>Department</CTableHeaderCell>
+              <CTableHeaderCell>User Type</CTableHeaderCell>
               <CTableHeaderCell>Role</CTableHeaderCell>
               <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
                 <CTableHeaderCell>Status</CTableHeaderCell>
@@ -139,7 +140,6 @@ const UserList = () => {
             {users.map((user, index) => (
               <CTableRow key={user.id}>
                 <CTableDataCell>{index + 1}</CTableDataCell>
-              <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
                 <CTableDataCell>
                   <a
                     href="#"
@@ -149,10 +149,9 @@ const UserList = () => {
                     {user.first_name} {user.last_name}
                   </a>
                 </CTableDataCell>
-                </RoleWrapper>
                 <CTableDataCell>{user.email}</CTableDataCell>
-                <CTableDataCell>{user.department ? user.department.name : "N/A"}</CTableDataCell>
-                <CTableDataCell>{user.role ? user.role.name : "N/A"}</CTableDataCell>
+                <CTableDataCell>{user.user_type ? user.user_type : "N/A"}</CTableDataCell>
+                <CTableDataCell>{user.role ? user.role : "N/A"}</CTableDataCell>
                 <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
                   <CTableDataCell>
                     <CFormSelect
@@ -175,7 +174,7 @@ const UserList = () => {
                 </RoleWrapper>
                 <CTableDataCell>
                   <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
-                     <CIcon
+                    <CIcon
                       icon={cilPen}
                       onClick={() => handleAction("update", user)}
                       style={{ fontSize: "20px", color: "blue", cursor: "pointer", marginRight: "10px" }}
@@ -216,7 +215,6 @@ const UserList = () => {
         {modalAction === "create" && (
           <Register onUserCreated={handleUserCreated} onClose={closeModal} />
         )}
-
         {modalAction === "update" && (
           <UserUpdate
             userId={currentUser?.id}
@@ -224,11 +222,7 @@ const UserList = () => {
             onUserUpdated={handleUpdateUser}
           />
         )}
-
-        {modalAction === "detail" && (
-          <UserDetail userId={currentUser?.id} />
-        )}
-
+        {modalAction === "detail" && <UserDetail userId={currentUser?.id} />}
         {modalAction === "delete" && (
           <UserDeleteConfirm
             user={currentUser}

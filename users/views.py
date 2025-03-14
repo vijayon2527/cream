@@ -62,10 +62,21 @@ class RoleListView(APIView):
             roles = [role[0] for role in CollegeUser.Role.choices]
         elif user_type == 'PLATFORM':
             roles = [role[0] for role in PlatformUser.Role.choices]
-        elif user_type == 'STUDENT':
-            roles = [role[0] for role in Student.Role.choices]
+        # elif user_type == 'STUDENT':
+        #     roles = [role[0] for role in Student.Role.choices]
         return Response(roles)
 
+from rest_framework.response import Response
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from .serializers import UserSerializer
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_logged_in_user(request):
+    user = request.user
+    serializer = UserSerializer(user)
+    return Response(serializer.data)
 
 
 

@@ -103,20 +103,28 @@ class UserRegisterSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
     confirm_password = serializers.CharField(write_only=True)
-    department_id = serializers.IntegerField(required=False, allow_null=True)  # Optional
-    role_id = serializers.IntegerField(required=False, allow_null=True)  # Optional
     user_type = serializers.ChoiceField(choices=User.UserType.choices)
+    college = serializers.PrimaryKeyRelatedField(queryset=College.objects.all(), required=False, allow_null=True)
+    role = serializers.ChoiceField(choices=CollegeUser.Role.choices, required=False, allow_null=True)
 
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'email', 'password', 'confirm_password', 'user_type', 'role']
+        fields = ['first_name', 'last_name', 'email', 'password', 'confirm_password', 'user_type', 'college', 'role']
 
 
     def validate(self, data):
-        """Validate password match."""
-        if data['password'] != data['confirm_password']:
-            raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
-        return data
+            """Validate password match and required fields for College Users."""
+            if data['password'] != data['confirm_password']:
+                raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
+
+            # Validate college and role only if user_type is 'COLLEGE'
+            if data.get('user_type') == User.UserType.COLLEGE:
+                if not data.get('college'):
+                    raise serializers.ValidationError({"college": "College selection is required for College users."})
+                if not data.get('role'):
+                    raise serializers.ValidationError({"role": "Role selection is required for College users."})
+
+            return data
 
     def validate_email(self, value):
         """Check if email already exists."""
@@ -124,70 +132,35 @@ class UserRegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError("This email is already registered.")
         return value
 
-    def validate_password(self, value):
-        """Validate password complexity."""
-        if len(value) < 6:
-            raise serializers.ValidationError("Password length should be at least 6 characters.")
-        if not any(char.isdigit() for char in value):
-            raise serializers.ValidationError("Password must include at least one number.")
-        if not any(char.isupper() for char in value):
-            raise serializers.ValidationError("Password must include at least one uppercase letter.")
-        if not any(char.islower() for char in value):
-            raise serializers.ValidationError("Password must include at least one lowercase letter.")
-        if not any(char in "!@#$%^&*()-_=+<>?" for char in value):
-            raise serializers.ValidationError("Password must include at least one special character.")
-        return value
+    # def validate_password(self, value):
+    #     """Validate password complexity."""
+    #     if len(value) < 6:
+    #         raise serializers.ValidationError("Password length should be at least 6 characters.")
+    #     if not any(char.isdigit() for char in value):
+    #         raise serializers.ValidationError("Password must include at least one number.")
+    #     if not any(char.isupper() for char in value):
+    #         raise serializers.ValidationError("Password must include at least one uppercase letter.")
+    #     if not any(char.islower() for char in value):
+    #         raise serializers.ValidationError("Password must include at least one lowercase letter.")
+    #     if not any(char in "!@#$%^&*()-_=+<>?" for char in value):
+    #         raise serializers.ValidationError("Password must include at least one special character.")
+    #     return value
 
     def create(self, validated_data):
-        department = None
-        role = None
-
-        # Get department if provided
-        if validated_data.get('department_id'):
-            try:
-                department = Department.objects.get(id=validated_data['department_id'])
-            except Department.DoesNotExist:
-                raise serializers.ValidationError({"department_id": "Department not found."})
-
-        # Get role if provided
-        if validated_data.get('role_id'):
-            try:
-                role = Role.objects.get(id=validated_data['role_id'])
-            except Role.DoesNotExist:
-                raise serializers.ValidationError({"role_id": "Role not found."})
-
-        # Create user without department/role if they are not provided
         user = User.objects.create_user(
             email=validated_data['email'],
             first_name=validated_data['first_name'],
             last_name=validated_data['last_name'],
             password=validated_data['password'],
-            user_type=validated_data['user_type'] 
+            user_type=validated_data['user_type']
         )
-        #  # Assign role based on user type
-        # role = validated_data.get('role', None)
-        # if role:
-        #     if user.user_type == User.UserType.COMPANY:
-        #         company_user = CompanyUser(user=user, role=role)
-        #         company_user.save()
-        #     elif user.user_type == User.UserType.COLLEGE:
-        #         college_user = CollegeUser(user=user, role=role)
-        #         college_user.save()
-        #     elif user.user_type == User.UserType.PLATFORM:
-        #         platform_user = PlatformUser(user=user, role=role)
-        #         platform_user.save()
-        #     elif user.user_type == User.UserType.STUDENT:
-        #         student_user = Student(user=user)
-        #         student_user.save()
 
-
-
-        # Assign department and role only if provided
-        if department:
-            user.department = department
-        if role:
-            user.role = role
-        user.save()
+        if user.user_type == User.UserType.COLLEGE:
+            CollegeUser.objects.create(
+                user=user,
+                college=validated_data['college'],
+                role=validated_data['role']
+            )
 
         # Generate JWT Token
         refresh = RefreshToken.for_user(user)
@@ -233,12 +206,32 @@ class PasswordChangeSerializer(serializers.Serializer):
         return attrs
     
 
+from instutions.serializers import CollegeSerializer
+from rest_framework import serializers
+from .models import User, CollegeUser, College
 
 class UserSerializer(serializers.ModelSerializer):
+    college = CollegeSerializer(read_only=True)  # Fetch associated college details
+    role = serializers.SerializerMethodField()  # Custom method to fetch role
 
     class Meta:
         model = User
-        fields = ['id', 'email', 'first_name', 'last_name', 'is_active']
+        fields = ['id', 'email', 'first_name', 'last_name', 'is_active', 'user_type', 'college', 'role']
+
+    def get_role(self, obj):
+        """Fetch the role dynamically based on the user type"""
+        if obj.user_type == User.UserType.COLLEGE and hasattr(obj, 'college_user') and obj.college_user:
+            return obj.college_user.role
+        elif obj.user_type == User.UserType.COMPANY and hasattr(obj, 'company_user') and obj.company_user:
+            return obj.company_user.role
+        elif obj.user_type == User.UserType.PLATFORM and hasattr(obj, 'platform_user') and obj.platform_user:
+            return obj.platform_user.role
+        elif obj.user_type == User.UserType.STUDENT and hasattr(obj, 'student_user') and obj.student_user:
+            return obj.student_user.role
+        elif obj.user_type == User.UserType.GENERIC and hasattr(obj, 'generic_user') and obj.generic_user:
+            return obj.generic_user.role
+        return None  # If no role is assigned
+
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
