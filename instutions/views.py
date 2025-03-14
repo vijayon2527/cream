@@ -20,3 +20,14 @@ class CollegeViewSet(viewsets.ModelViewSet):
             return CollegeListSerializer
         return CollegeSerializer  # For create/update/delete
 
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        data = serializer.data
+        
+        # ✅ Include available courses in response
+        data["available_courses"] = [
+            {"id": course.id, "name": course.name} for course in instance.courses.all()
+        ]
+
+        return Response(data)
