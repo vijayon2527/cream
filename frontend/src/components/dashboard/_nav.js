@@ -4,6 +4,8 @@ import {
   cilSpeedometer, 
   cilBuilding, 
   cilSchool, 
+  cilBook,
+  cilShieldAlt,
   cilEducation, 
   cilIndustry, 
   cilUser,
