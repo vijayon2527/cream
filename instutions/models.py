@@ -3,7 +3,6 @@ from courses.models import Course
 
 class College(models.Model):
     courses = models.ManyToManyField(Course, related_name="colleges")
-    id = models.AutoField(primary_key=True)
     college = models.CharField(max_length=90)
     collegeid = models.CharField(max_length=20, unique=True)
     collegetype = models.CharField(max_length=20)
@@ -21,5 +20,5 @@ class College(models.Model):
     spocemail = models.EmailField(max_length=60)
     date = models.DateField(auto_now_add=True)
 
-    def _str_(self):
+    def __str__(self):
         return self.college
