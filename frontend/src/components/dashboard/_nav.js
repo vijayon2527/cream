@@ -1,6 +1,14 @@
 import React from 'react';
 import CIcon from '@coreui/icons-react';
-import { cilStar, cilSpeedometer, cilBuilding, cilShieldAlt, cilGroup, cilBook } from '@coreui/icons';
+import { 
+  cilSpeedometer, 
+  cilBuilding, 
+  cilSchool, 
+  cilEducation, 
+  cilIndustry, 
+  cilUser,
+  cilUserFollow, 
+} from '@coreui/icons';
 import { CNavItem } from '@coreui/react';
 import Roles from '../common/Roles';
 
@@ -34,14 +42,14 @@ const adminNavItems = [
     component: CNavItem,
     name: 'Companies',
     to: '/dashboard/companies-list',
-    icon: <CIcon icon={cilBook} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilIndustry} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
   {
     component: CNavItem,
     name: 'Users',
     to: '/dashboard/users-list',
-    icon: <CIcon icon={cilGroup} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
 ];

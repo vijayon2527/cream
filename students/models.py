@@ -1,11 +1,12 @@
 from django.db import models
-from users .models import User
-from instutions .models import College
-from courses .models import Course
+from users.models import User
+from instutions.models import College
+from courses.models import Course
 from django.utils.translation import gettext_lazy as _
 
+
 class Student(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, related_name='student')
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='student', null=True, blank=True)
     college = models.ForeignKey(College, on_delete=models.CASCADE, related_name='students')
     student_id_number = models.CharField(_('student ID'), max_length=20, unique=True)
     college_id_number = models.CharField(_('college ID'), max_length=20, unique=True)
@@ -13,8 +14,8 @@ class Student(models.Model):
     specialization = models.CharField(_('specialization'), max_length=100, null=True, blank=True)
     aadhar_card_number = models.CharField(_('Aadhar card number'), max_length=14, null=True, blank=True)
     course = models.ForeignKey(Course, on_delete=models.SET_NULL, null=True, blank=True)
-    created_at = models.DateTimeField(_('created at'), auto_now_add=True)
-    updated_at = models.DateTimeField(_('updated at'), auto_now=True)
+    created_at = models.DateTimeField(_('created at'), auto_now_add=True,blank=True,null=True)
+    updated_at = models.DateTimeField(_('updated at'), auto_now=True,null=True,blank=True)
 
     class Meta:
         verbose_name = _('student')
