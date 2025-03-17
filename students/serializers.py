@@ -1,82 +1,42 @@
 from rest_framework import serializers
-from .models import StudentRecord, Course,College
+from .models import StudentRecord, Course, College
+
+class CourseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Course
+        fields = ['id', 'name']
 
 class StudentRecordSerializer(serializers.ModelSerializer):
     course = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), required=True)  
-    college = serializers.PrimaryKeyRelatedField(read_only=True)  # Make it read-only
+    college = serializers.PrimaryKeyRelatedField(read_only=True)  
+    available_courses = serializers.SerializerMethodField()  # Fetch only available courses
 
     class Meta:
         model = StudentRecord
-        fields = '__all__'
+        fields = '__all__'  # Include available_courses in API response
 
     def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            request = self.context.get('request')
-            if request and request.user.is_authenticated:
-                if hasattr(request.user, 'college'):  # Assuming the user has a 'college' field
-                    self.fields['course'].queryset = Course.objects.filter(college=request.user.college)
+        super().__init__(*args, **kwargs)
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            if hasattr(request.user, 'college_user'):  
+                college = request.user.college_user.college
+                self.fields['course'].queryset = Course.objects.filter(colleges=college)  # ✅ Fix: ManyToMany filter
 
-
-# from rest_framework import serializers
-# import csv
-# import io
-# from .models import StudentRecord, Course
-# from django.db import transaction
-    
-# class StudentCSVUploadSerializer(serializers.Serializer):
-#     file = serializers.FileField()
-    
-
-#     def validate_file(self, file):
-#         """Ensure the uploaded file is a CSV."""
-#         if not file.name.endswith('.csv'):
-#             raise serializers.ValidationError("Only CSV files are allowed.")
-#         return file
-
-#     #     return {"message": f"{len(students)} students uploaded successfully!"}
-#     def create(self, validated_data):
-#         """Read CSV file and create student records efficiently."""
-#         file = validated_data['file']
-#         decoded_file = file.read().decode('utf-8')
-#         reader = csv.DictReader(io.StringIO(decoded_file))
-
-#         students = []
-#         errors = []
-#         for row in reader:
-#             try:
-
-#                 regnumber = row.get("regnumber")
-#                 first_name = row.get("firstname")
-#                 courseid = row.get("courseid")
-
-#                 if not regnumber or not first_name or not courseid:
-#                     raise ValueError("Missing required fields.")
-
-#                 students.append(StudentRecord(
-#                     regnumber=regnumber,
-#                     first_name=first_name,
-#                     last_name=row.get("lastname"),
-#                     date_of_birth=row.get("birthdate"),
-#                     gender=row.get("gender"),
-#                     aadhar=row.get("aadhar"),
-#                     mobile=row.get("mobile"),
-#                     email=row.get("email"),
-#                     collegeid=row.get("collegeid"),
-#                     courseid=courseid,
-#                     date=row.get("date"),
-#                 ))
-#             except Exception as e:
-
-#                 errors.append({"row": row, "error": str(e)})
-
-#         if errors:
-#             raise serializers.ValidationError({"errors": errors})
-
-#         with transaction.atomic():
-#             StudentRecord.objects.bulk_create(students)
-
-#         return {"message": f"{len(students)} students uploaded successfully!"}
-
+    def get_available_courses(self, obj):
+        """Return courses linked to the logged-in user's college."""
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            if hasattr(request.user, 'college_user'):  
+                college = request.user.college_user.college
+                courses = Course.objects.filter(colleges=college)  # ✅ Fix: ManyToMany filter
+                return CourseSerializer(courses, many=True).data
+        return []
+        # super().__init__(*args, **kwargs)
+        # request = self.context.get('request')
+        # if request and request.user.is_authenticated:
+        #     if hasattr(request.user, 'college'):  # Assuming the user has a 'college' field
+        #         self.fields['course'].queryset = Course.objects.filter(college=request.user.college)
 
 
 from rest_framework import serializers

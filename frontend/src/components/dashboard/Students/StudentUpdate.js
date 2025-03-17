@@ -19,8 +19,8 @@ const notify = (message) => toast(message);
 const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
   const [formData, setFormData] = useState({
     regnumber: "",
-    firstname: "",
-    lastname: "",
+    first_name: "",
+    last_name: "",
     birthdate: "",
     gender: "",
     qualification: "",

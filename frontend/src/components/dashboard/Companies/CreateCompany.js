@@ -17,14 +17,14 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
   const [company, setCompany] = useState({
     company: "",
     companyid: "",
-    companytype: "",
+    company_type: "",
     business: "",
     address: "",
     city: "",
     state: "",
     recruiter: "",
     mobile: "",
-    recruiteremail: "",
+    recruiter_email: "",
     date: "",
     logo: null,
   });
@@ -86,14 +86,14 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
       setCompany({
         company: "",
         companyid: "",
-        companytype: "",
+        company_type: "",
         business: "",
         address: "",
         city: "",
         state: "",
         recruiter: "",
         mobile: "",
-        recruiteremail: "",
+        recruiter_email: "",
         date: "",
         logo: null,
       });
@@ -117,13 +117,14 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
       <CForm onSubmit={handleSubmit} noValidate validated={validated}>
         <CRow>
           <CCol md={6}>
-            {["company", "companyid", "companytype", "business", "address", "city"].map((field) => (
+            {["company", "companyid", "company_type", "business", "address", "city"].map((field) => (
               <div className="mb-3" key={field}>
                 <CFormInput
                   type="text"
                   name={field}
                   value={company[field]}
                   onChange={handleChange}
+                  placeholder={`Enter ${field.replace(/([a-z])([A-Z])/g, "$1 $2").toUpperCase()}`}
                   required
                   feedbackInvalid={`Please provide a valid ${field}.`}
                   invalid={validated && !!errors[field]}
@@ -133,13 +134,14 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
             ))}
           </CCol>
           <CCol md={6}>
-            {["state", "recruiter", "mobile", "recruiteremail", "date"].map((field) => (
+            {["state", "recruiter", "mobile", "recruiter_email", "date"].map((field) => (
               <div className="mb-3" key={field}>
                 <CFormInput
                   type={field === "date" ? "date" : field === "mobile" ? "tel" : field === "recruiteremail" ? "email" : "text"}
                   name={field}
                   value={company[field]}
                   onChange={handleChange}
+                  placeholder={`Enter ${field.replace(/([a-z])([A-Z])/g, "$1 $2").toUpperCase()}`}
                   required
                   feedbackInvalid={`Please provide a valid ${field}.`}
                   invalid={validated && !!errors[field]}
