@@ -98,9 +98,9 @@ const StudentList = () => {
               <tr key={student.id}>
                 <td>{index + 1}</td>
                 <td>{student.regnumber}</td>
-                <td>{student.firstname}</td>
-                <td>{student.lastname}</td>
-                <td>{student.birthdate}</td>
+                <td>{student.first_name}</td>
+                <td>{student.last_name}</td>
+                <td>{student.date_of_birth}</td>
                 <td>{student.gender}</td>
                 <td>{student.email}</td>
                 <td>{student.mobile}</td>

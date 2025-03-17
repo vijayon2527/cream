@@ -8,7 +8,7 @@ const CompanyDeleteConfirm = ({ company, onClose, removeCompany }) => {
     if (!company) return;
     setLoading(true);
     try {
-      await axiosInstance.delete(`/api/company/companies/${company.id}/`);
+      await axiosInstance.delete(`/api/companies/${company.id}/`);
       removeCompany(company.id);
       onClose();
     } catch (error) {
