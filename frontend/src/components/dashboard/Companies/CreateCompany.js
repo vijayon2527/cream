@@ -10,6 +10,7 @@ import {
 } from "@coreui/react";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../utils/axiosInstance";
+
 const notify = (message) => toast.success(message);
 
 const CreateCompany = ({ onCompanyCreated, onClose }) => {
@@ -29,13 +30,18 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
   });
 
   const [errors, setErrors] = useState({});
+  const [validated, setValidated] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setCompany({ ...company, [name]: value });
-    setErrors((prevErrors) => ({ ...prevErrors, [name]: value ? "" : prevErrors[name] }));
+
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: value ? "" : prevErrors[name],
+    }));
   };
 
   const handleFileChange = (e) => {
@@ -49,7 +55,9 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
         newErrors[key] = "This field is required";
       }
     });
+
     setErrors(newErrors);
+    setValidated(true);
     return Object.keys(newErrors).length === 0;
   };
 
@@ -64,6 +72,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
           formData.append(key, company[key]);
         }
       });
+
       setError("");
       const response = await axiosInstance.post("/api/companies/", formData, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -88,10 +97,14 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
         date: "",
         logo: null,
       });
+
+      setValidated(false);
     } catch (err) {
       const errorData = err.response?.data;
       setError(
-        typeof errorData === "object" ? Object.values(errorData).flat().join(", ") : "Failed to create company."
+        typeof errorData === "object"
+          ? Object.values(errorData).flat().join(", ")
+          : "Failed to create company."
       );
       setMessage("");
     }
@@ -101,21 +114,21 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
     <CCardBody>
       {message && <CAlert color="success">{message}</CAlert>}
       {error && <CAlert color="danger">{error}</CAlert>}
-      <CForm onSubmit={handleSubmit} noValidate>
+      <CForm onSubmit={handleSubmit} noValidate validated={validated}>
         <CRow>
           <CCol md={6}>
             {["company", "companyid", "companytype", "business", "address", "city"].map((field) => (
               <div className="mb-3" key={field}>
                 <CFormInput
                   type="text"
-                  placeholder={field.replace(/([a-z])([A-Z])/g, "$1 $2").toUpperCase()}
                   name={field}
                   value={company[field]}
                   onChange={handleChange}
                   required
-                  className={errors[field] ? "border-danger" : ""}
+                  feedbackInvalid={`Please provide a valid ${field}.`}
+                  invalid={validated && !!errors[field]}
+                  label={field.replace(/([a-z])([A-Z])/g, "$1 $2").toUpperCase()}
                 />
-                {errors[field] && <small className="text-danger">{errors[field]}</small>}
               </div>
             ))}
           </CCol>
@@ -124,14 +137,14 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
               <div className="mb-3" key={field}>
                 <CFormInput
                   type={field === "date" ? "date" : field === "mobile" ? "tel" : field === "recruiteremail" ? "email" : "text"}
-                  placeholder={field.replace(/([a-z])([A-Z])/g, "$1 $2").toUpperCase()}
                   name={field}
                   value={company[field]}
                   onChange={handleChange}
                   required
-                  className={errors[field] ? "border-danger" : ""}
+                  feedbackInvalid={`Please provide a valid ${field}.`}
+                  invalid={validated && !!errors[field]}
+                  label={field.replace(/([a-z])([A-Z])/g, "$1 $2").toUpperCase()}
                 />
-                {errors[field] && <small className="text-danger">{errors[field]}</small>}
               </div>
             ))}
             <div className="mb-3">
