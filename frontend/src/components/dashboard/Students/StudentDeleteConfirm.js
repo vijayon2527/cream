@@ -9,7 +9,7 @@ const StudentDeleteConfirm = ({ student, onClose, removeStudent }) => {
     if (!student) return;
     setLoading(true);
     try {
-      await axiosInstance.delete(`/api/students/${student.id}/`);
+      await axiosInstance.delete(`/api/students/students/${student.id}/`);
       removeStudent(student.id);
       onClose();
     } catch (error) {

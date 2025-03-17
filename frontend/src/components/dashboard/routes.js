@@ -2,12 +2,13 @@
 import React from 'react'
 import Roles from '../common/Roles'
 import CollegeProfile from './Colleges/CollegeProfile'
-import StudentList from './Students/StudentList';
+// import StudentList from './Students/StudentList';
 import StudentsList from './Students/StudentsList';
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
 const CollegeCourses = React.lazy(() => import('./Colleges/CollegeCourses'));
+const StudentList = React.lazy(() => import('./Students/StudentList'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));

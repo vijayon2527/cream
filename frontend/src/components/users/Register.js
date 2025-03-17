@@ -162,8 +162,9 @@ const RegistrationForm = () => {
           value={formData.first_name}
           onChange={handleInputChange}
           required
+          invalid={!!errors.first_name}
+          feedbackInvalid="please provide a valid first name."
         />
-        {errors.first_name && <span className="text-danger">{errors.first_name}</span>}
 
         <CFormLabel>Last Name *</CFormLabel>
         <CFormInput
@@ -172,8 +173,9 @@ const RegistrationForm = () => {
           value={formData.last_name}
           onChange={handleInputChange}
           required
+          invalid={!!errors.last_name}
+          feedbackInvalid="please provide a valid last name ."
         />
-        {errors.last_name && <span className="text-danger">{errors.last_name}</span>}
 
         <CFormLabel>Email *</CFormLabel>
         <CFormInput
@@ -182,8 +184,9 @@ const RegistrationForm = () => {
           value={formData.email}
           onChange={handleInputChange}
           required
+          invalid={!!errors.email}
+          feedbackInvalid="please provide a valid email."
         />
-        {errors.email && <span className="text-danger">{errors.email}</span>}
 
         <CFormLabel>Password *</CFormLabel>
         <CFormInput
@@ -192,8 +195,9 @@ const RegistrationForm = () => {
           value={formData.password}
           onChange={handleInputChange}
           required
+          invalid={!!errors.password}
+          feedbackInvalid="please provide a valid password."
         />
-        {errors.password && <span className="text-danger">{errors.password}</span>}
 
         <CFormLabel>Confirm Password *</CFormLabel>
         <CFormInput
@@ -202,8 +206,9 @@ const RegistrationForm = () => {
           value={formData.confirm_password}
           onChange={handleInputChange}
           required
+          invalid={!!errors.confirm_password}
+          feedbackInvalid="please provide a confirm password."
         />
-        {errors.confirm_password && <span className="text-danger">{errors.confirm_password}</span>}
 
         <CFormLabel>User Type *</CFormLabel>
         <CFormSelect
@@ -211,13 +216,14 @@ const RegistrationForm = () => {
           value={formData.user_type}
           onChange={handleInputChange}
           required
+          invalid={!!errors.user_type}
+          feedbackInvalid="please select a valid user type."
         >
           <option value="">Select User Type</option>
           <option value="COMPANY">Company</option>
           <option value="COLLEGE">College</option>
           <option value="PLATFORM">Platform</option>
         </CFormSelect>
-        {errors.user_type && <span className="text-danger">{errors.user_type}</span>}
 
         {formData.user_type === "COLLEGE" && (
           <>
@@ -227,6 +233,8 @@ const RegistrationForm = () => {
               value={formData.college}
               onChange={handleInputChange}
               required
+              invalid={!!errors.college}
+              feedbackInvalid="please select a valid college ."
             >
               <option value="">Select College</option>
               {colleges.map((college) => (
@@ -235,7 +243,6 @@ const RegistrationForm = () => {
                 </option>
               ))}
             </CFormSelect>
-            {errors.college && <span className="text-danger">{errors.college}</span>}
           </>
         )}
 
@@ -249,6 +256,8 @@ const RegistrationForm = () => {
               value={formData.role}
               onChange={handleInputChange}
               required
+              invalid={!!errors.role}
+              feedbackInvalid="please provide a valid role."
             >
               <option value="">Select Role</option>
               {filteredRoles.map((role) => (
@@ -257,7 +266,6 @@ const RegistrationForm = () => {
                 </option>
               ))}
             </CFormSelect>
-            {errors.role && <span className="text-danger">{errors.role}</span>}
           </>
         )}
 

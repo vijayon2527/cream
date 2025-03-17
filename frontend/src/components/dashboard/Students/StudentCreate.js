@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Select from "react-select";
+import Papa from "papaparse";
 import {
   CCardBody,
   CForm,
@@ -15,31 +16,27 @@ import { cilCloudUpload } from "@coreui/icons";
 import CIcon from "@coreui/icons-react";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../utils/axiosInstance";
-import Papa from "papaparse";
 
 const notify = (message) => toast(message);
 
-const CreateStudent = ({ onStudentCreated, onClose }) => {
+const FileUpload = () => {
   const [courses, setCourses] = useState([]);
   const [loadingCourses, setLoadingCourses] = useState(false);
+  const [file, setFile] = useState(null);
+  const [selectedCourse, setSelectedCourse] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [csvFile, setCsvFile] = useState(null);
+  const [duplicates, setDuplicates] = useState([]);
 
   useEffect(() => {
     const fetchCollegeCourses = async () => {
       setLoadingCourses(true);
       try {
         const response = await axiosInstance.get("/api/instutions/college/courses/");
-        console.log("Fetched Courses:", response.data); // Debugging
-
         if (response.data.courses) {
-          setCourses(response.data.courses.map(course => ({ value: course.id, label: course.name })));
-        } else {
-          setCourses([]);
+          setCourses(response.data.courses.map((course) => ({ value: course.id, label: course.name })));
         }
       } catch (err) {
-        console.error("Error fetching courses:", err);
         setError("Failed to load courses.");
       } finally {
         setLoadingCourses(false);
@@ -49,48 +46,112 @@ const CreateStudent = ({ onStudentCreated, onClose }) => {
     fetchCollegeCourses();
   }, []);
 
-  const handleCsvUpload = async () => {
-    if (!csvFile) {
-      setError("Please select a CSV file first.");
-      return;
-    }
-    Papa.parse(csvFile, {
-      complete: async (results) => {
-        try {
-          await axiosInstance.post("/api/students/students/bulk-upload/", { students: results.data });
-          notify("Bulk upload successful!");
-          setMessage("Bulk upload successful!");
+  const handleFileChange = (e) => {
+    const uploadedFile = e.target.files[0];
+    if (!uploadedFile) return;
+
+    Papa.parse(uploadedFile, {
+      complete: (result) => {
+        const data = result.data;
+        const seen = new Set();
+        const duplicateRows = [];
+
+        data.forEach((row, index) => {
+          const key = `${row.regnumber}-${row.email}-${row.phone_number}-${row.aadhar_number}`;
+          if (seen.has(key)) {
+            duplicateRows.push(`Duplicate found at row ${index + 1}`);
+          } else {
+            seen.add(key);
+          }
+        });
+
+        if (duplicateRows.length > 0) {
+          setError("Duplicate records found. Please correct them before uploading.");
+          setDuplicates(duplicateRows);
+        } else {
+          setFile(uploadedFile);
           setError("");
-        } catch (err) {
-          setError("Bulk upload failed. Please try again.");
+          setDuplicates([]);
         }
       },
       header: true,
     });
   };
 
+  const handleFileUpload = async () => {
+    if (!file) {
+      setError("Please select a file first.");
+      return;
+    }
+    if (!selectedCourse) {
+      setError("Please select a course first.");
+      return;
+    }
+    if (duplicates.length > 0) {
+      setError("Fix duplicate records before uploading.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("course_code", selectedCourse.value);
+
+    try {
+      await axiosInstance.post("/api/students/students/bulk_upload_students/", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      notify("File uploaded successfully!");
+      setMessage("File uploaded successfully!");
+      setError("");
+    } catch (err) {
+      setError("File upload failed. Please try again.");
+    }
+  };
+
   return (
     <CCardBody>
       {message && <CAlert color="success">{message}</CAlert>}
       {error && <CAlert color="danger">{error}</CAlert>}
+      {duplicates.length > 0 && (
+        <CAlert color="warning">
+          <strong>Duplicate Entries Found:</strong>
+          <ul>
+            {duplicates.map((dup, index) => (
+              <li key={index}>{dup}</li>
+            ))}
+          </ul>
+        </CAlert>
+      )}
       <CForm>
         <CRow>
           <CCol md={6}>
-            <Select options={courses} placeholder="Select Course" isLoading={loadingCourses} className="mb-3" />
+            <Select 
+              options={courses} 
+              placeholder="Select Course" 
+              isLoading={loadingCourses} 
+              className="mb-3" 
+              onChange={setSelectedCourse} 
+            />
           </CCol>
         </CRow>
       </CForm>
-      <CRow className="mt-3">
-        <CCol md={6}>
-          <CInputGroup>
-            <CInputGroupText><CIcon icon={cilCloudUpload} /></CInputGroupText>
-            <CFormInput type="file" accept=".csv" onChange={(e) => setCsvFile(e.target.files[0])} />
-          </CInputGroup>
-          <CButton color="success" className="mt-2" onClick={handleCsvUpload}>Upload CSV</CButton>
-        </CCol>
-      </CRow>
+      <CForm>
+        <CRow className="mt-3">
+          <CCol md={6}>
+            <CInputGroup>
+              <CInputGroupText>
+                <CIcon icon={cilCloudUpload} />
+              </CInputGroupText>
+              <CFormInput type="file" accept=".csv" onChange={handleFileChange} />
+            </CInputGroup>
+            <CButton color="success" className="mt-2" onClick={handleFileUpload}>
+              Upload File
+            </CButton>
+          </CCol>
+        </CRow>
+      </CForm>
     </CCardBody>
   );
 };
 
-export default CreateStudent;
+export default FileUpload;

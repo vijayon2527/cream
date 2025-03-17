@@ -20,7 +20,6 @@ const notify = (message) => toast(message);
 const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
   const [formData, setFormData] = useState({
     college: '',
-    collegeid: '',
     collegetype: '',
     affiliation: '',
     university: '',
@@ -34,7 +33,6 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     state: '',
     phone: '',
     spocemail: '',
-    date: '',
     courses: []
   });
 
@@ -46,7 +44,8 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     const fetchCollegeData = async () => {
       try {
         const response = await axiosInstance.get(`/api/instutions/colleges/${collegeId}/`);
-        setFormData(response.data);
+        const { id, date, ...filteredData } = response.data;
+        setFormData(filteredData);
       } catch (err) {
         notify('Error fetching college data.');
       }
@@ -96,14 +95,12 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     let isValid = true;
     const errors = {};
 
-    if (!formData.college.trim()) {
-      errors.college = 'College name is required.';
-      isValid = false;
-    }
-    if (!formData.collegeid.trim()) {
-      errors.collegeid = 'College ID is required.';
-      isValid = false;
-    }
+    Object.keys(formData).forEach((field) => {
+      if (!formData[field] || (typeof formData[field] === 'string' && !formData[field].trim())) {
+        errors[field] = `Please provide a valid ${field}.`;
+        isValid = false;
+      }
+    });
 
     setFormErrors(errors);
     if (!isValid) return;
@@ -149,6 +146,7 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
                     name={field}
                     value={formData[field] || ''}
                     onChange={handleInputChange}
+                    invalid={!!formErrors[field]}
                   />
                 ) : field === 'logo' ? (
                   <CFormInput type="file" name={field} onChange={handleFileChange} />
@@ -160,6 +158,7 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
                     value={formData[field] || ''}
                     onChange={handleInputChange}
                     invalid={!!formErrors[field]}
+                    required
                   />
                 )}
                 <CFormFeedback invalid>{formErrors[field]}</CFormFeedback>
@@ -170,7 +169,7 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
           {/* Course Selection */}
           <CCol md="6" className="mb-3">
             <CFormLabel>Courses</CFormLabel>
-            <CFormSelect multiple name="courses" value={formData.courses} onChange={handleCourseChange}>
+            <CFormSelect multiple name="courses" value={formData.courses} onChange={handleCourseChange} required>
               {courseList.map((course) => (
                 <option key={course.id} value={course.id}>
                   {course.name}

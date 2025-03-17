@@ -12,7 +12,6 @@ import {
   CFormSelect,
 } from "@coreui/react";
 import { toast } from "react-toastify";
-import Select from "react-select";
 import axiosInstance from "../../../utils/axiosInstance";
 
 const notify = (message) => toast(message);
@@ -26,15 +25,12 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
     gender: "",
     qualification: "",
     specialization: "",
-    adhaar: "",
+    aadhaar: "",
     mobile: "",
     email: "",
-    college: "",
-    course: "",
+    courseid: "",
   });
 
-  const [colleges, setColleges] = useState([]);
-  const [courses, setCourses] = useState([]);
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
 
@@ -42,34 +38,14 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
     const fetchStudentData = async () => {
       try {
         const response = await axiosInstance.get(`/api/students/students/${studentId}/`);
-        setFormData(response.data);
+        setFormData(response.data || {});
       } catch (err) {
         notify("Error fetching student data.");
       }
     };
 
-    const fetchColleges = async () => {
-      try {
-        const response = await axiosInstance.get("/api/instutions/colleges/");
-        setColleges(response.data);
-      } catch (err) {
-        notify("Error fetching colleges.");
-      }
-    };
-
-    const fetchCourses = async () => {
-      try {
-        const response = await axiosInstance.get("/api/courses/courses/");
-        setCourses(response.data);
-      } catch (err) {
-        notify("Error fetching courses.");
-      }
-    };
-
     if (studentId) {
       fetchStudentData();
-      fetchColleges();
-      fetchCourses();
     }
   }, [studentId]);
 
@@ -81,32 +57,25 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
     }));
   };
 
-  const handleSelectChange = (selectedOption, actionMeta) => {
-    setFormData((prevState) => ({
-      ...prevState,
-      [actionMeta.name]: selectedOption ? selectedOption.value : "",
-    }));
-  };
-
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
     let isValid = true;
     const errors = {};
 
-    if (!formData.firstname.trim()) {
+    if (!formData?.firstname?.trim()) {
       errors.firstname = "First name is required.";
       isValid = false;
     }
-    if (!formData.lastname.trim()) {
+    if (!formData?.lastname?.trim()) {
       errors.lastname = "Last name is required.";
       isValid = false;
     }
-    if (!formData.email.trim()) {
+    if (!formData?.email?.trim()) {
       errors.email = "Email is required.";
       isValid = false;
     }
-    if (!formData.mobile.trim()) {
+    if (!formData?.mobile?.trim()) {
       errors.mobile = "Mobile number is required.";
       isValid = false;
     }
@@ -117,7 +86,10 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
     setIsLoading(true);
 
     try {
-      const response = await axiosInstance.put(`/api/students/students/${studentId}/`, formData);
+      const response = await axiosInstance.put(
+        `/api/students/students/${studentId}/`,
+        formData,
+      );
       notify("Student updated successfully!");
       if (onStudentUpdated) onStudentUpdated(response.data);
       if (onClose) onClose();
@@ -132,18 +104,7 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
     <CContainer>
       <CForm onSubmit={handleFormSubmit} noValidate>
         <CRow>
-          {[
-            "regnumber",
-            "first_name",
-            "last_name",
-            "date_of_birth",
-            "gender",
-            "qualification",
-            "specialization",
-            "aadhaar",
-            "mobile",
-            "email",
-          ].map((field) => (
+          {["regnumber", "firstname", "lastname", "date_of_birth", "gender","adhaar", "mobile", "email", "courseid"].map((field) => (
             <CCol md="6" key={field} className="mb-3">
               <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
               <CFormInput
@@ -157,47 +118,6 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
               <CFormFeedback invalid>{formErrors[field]}</CFormFeedback>
             </CCol>
           ))}
-
-          {/* Gender Selection */}
-          <CCol md="6" className="mb-3">
-            <CFormLabel>Gender</CFormLabel>
-            <CFormSelect name="gender" value={formData.gender} onChange={handleInputChange}>
-              <option value="">Select Gender</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-            </CFormSelect>
-          </CCol>
-
-          {/* College Selection */}
-          <CCol md="6" className="mb-3">
-            <CFormLabel>College</CFormLabel>
-            <Select
-              name="college"
-              options={colleges.map((college) => ({
-                value: college.id,
-                label: college.college,
-              }))}
-              value={colleges.find((college) => college === formData.college)}
-              onChange={handleSelectChange}
-              placeholder="Select College"
-            />
-          </CCol>
-
-          {/* Course Selection */}
-          <CCol md="6" className="mb-3">
-            <CFormLabel>Course</CFormLabel>
-            <Select
-              name="course"
-              options={courses.map((course) => ({
-                value: course.id,
-                label: course.name,
-              }))}
-              value={courses.find((course) => course === formData.course)}
-              onChange={handleSelectChange}
-              placeholder="Select Course"
-            />
-          </CCol>
         </CRow>
 
         <CButton type="submit" color="info" className="w-100" disabled={isLoading}>

@@ -7,6 +7,7 @@ import {
   CRow,
   CCol,
   CFormLabel,
+  CFormFeedback,
 } from "@coreui/react";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -14,6 +15,7 @@ import axiosInstance from "../../../utils/axiosInstance";
 
 const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
   const [company, setCompany] = useState({
+    companyId: "",
     company: "",
     companytype: "",
     business: "",
@@ -22,8 +24,6 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
     state: "",
     recruiter: "",
     mobile: "",
-    recruiteremail: "",
-    date: "",
     logo: null,
   });
 
@@ -98,27 +98,17 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
     <CCardBody>
       <CForm onSubmit={handleSubmit} noValidate>
         <CRow className="mb-3">
-          {[
-            "company",
-            "companytype",
-            "business",
-            "address",
-            "city",
-            "state",
-            "recruiter",
-            "mobile",
-            "recruiteremail",
-          ].map((field, index) => (
+          {["companyId", "company", "companytype", "business", "address", "city", "state", "recruiter", "mobile"].map((field, index) => (
             <CCol md={6} key={index} className="mb-3">
               <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
               <CFormInput
-                type={field === "mobile" ? "tel" : field === "recruiteremail" ? "email" : "text"}
+                type={field === "mobile" ? "tel" : "text"}
                 name={field}
                 value={company[field]}
                 onChange={handleChange}
-                className={errors[field] ? "border-danger" : ""}
+                invalid={!!errors[field]}
               />
-              {errors[field] && <small className="text-danger">{errors[field]}</small>}
+              <CFormFeedback invalid>{errors[field]}</CFormFeedback>
             </CCol>
           ))}
           <CCol md={6} className="mb-3">

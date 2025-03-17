@@ -3,6 +3,8 @@ import os
 from rest_framework import status
 from rest_framework import viewsets
 from .serializers import StudentRecordSerializer
+from .models import StudentRecord
+from .serializers import StudentRecordSerializer, StudentCSVUploadSerializer
 import csv
 from rest_framework.parsers import MultiPartParser
 from django.shortcuts import render
@@ -13,17 +15,21 @@ from rest_framework.permissions import IsAuthenticated
 from .models import StudentRecord, College, Course
 from rest_framework.views import APIView
 
+from rest_framework.decorators import action
+from io import StringIO
 
 class StudentRecordViewSet(viewsets.ModelViewSet):
+    parser_classes = [MultiPartParser]  # Allows file uploads
     serializer_class = StudentRecordSerializer
-    queryset = StudentRecord.objects.all()
-    parser_classes = [MultiPartParser]
     permission_classes = [IsAuthenticated]
 
+    queryset = StudentRecord.objects.all()  # Required for DRF router
     def get_queryset(self):
         user = self.request.user
+        college = user.get_company_or_college()
         if hasattr(user, 'college_user'):
-            return StudentRecord.objects.filter(college=user.college_user.college)  # ✅ Filter by college
+            # return StudentRecord.objects.filter(college=user.college_user.college)  # ✅ Filter by college
+            return StudentRecord.objects.filter(collegeid=college.collegeid)
         return StudentRecord.objects.none()
 
     def get_serializer_context(self):
@@ -31,11 +37,34 @@ class StudentRecordViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         """Ensure the logged-in user's college is assigned to the student record."""
+        """Override instance creation to automatically set the logged-in user's college."""
+        
         user = self.request.user
+        college = user.get_company_or_college()
         if hasattr(user, 'college_user'):
-            serializer.save(college=user.college_user.college)  
+            # serializer.save(college=user.college_user.college)  
+            serializer.save(college=college)
         else:
             return Response({"error": "User does not have an associated college."}, status=400)
+        
+    @action(detail=False, methods=['POST'])
+    def bulk_upload_students(self, request):
+        """Handles bulk student upload via CSV."""
+        file = request.data.get("file")
+        
+        if not file:
+            return Response({"error": "No file uploaded"}, status=status.HTTP_400_BAD_REQUEST)
+
+        serializer = StudentCSVUploadSerializer(data=request.data)
+        if serializer.is_valid():
+            try:
+                validated_data = serializer.save()  # Calls `create()` in serializer
+                return Response(validated_data, status=status.HTTP_201_CREATED)
+            except Exception as e:
+                return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 
 
@@ -67,68 +96,4 @@ class StudentListView(APIView):
         return Response(serializer.data)
 
         
-
-@api_view(["POST"])
-@permission_classes([IsAuthenticated])
-def bulk_upload_students(request):
-    """API endpoint to upload students in bulk using a CSV file."""
-    
-    # Check if file is provided
-    if "file" not in request.FILES:
-        return Response({"error": "CSV file is required"}, status=status.HTTP_400_BAD_REQUEST)
-
-    csv_file = request.FILES["file"]
-
-    # Validate file format
-    if not csv_file.name.endswith(".csv"):
-        return Response({"error": "Invalid file format. Please upload a CSV file."}, status=status.HTTP_400_BAD_REQUEST)
-
-    try:
-        data_set = csv_file.read().decode("utf-8")  # Decode CSV file
-        io_string = io.StringIO(data_set)
-        reader = csv.DictReader(io_string)
-
-        # Validate CSV headers
-        required_fields = [
-            "regnumber", "first_name", "last_name", "date_of_birth", "gender",
-            "qualification", "specialization", "aadhaar", "mobile", "email",
-            "college_id", "course_id"
-        ]
-        
-        missing_fields = [field for field in required_fields if field not in reader.fieldnames]
-        if missing_fields:
-            return Response({"error": f"Missing required columns: {', '.join(missing_fields)}"}, status=status.HTTP_400_BAD_REQUEST)
-
-        students_to_create = []
-
-        # Process each row in the CSV
-        for row in reader:
-            try:
-                college = get_object_or_404(College, id=row["college_id"])
-                course = get_object_or_404(Course, id=row["course_id"])
-
-                student = StudentRecord(
-                    regnumber=row["regnumber"],
-                    first_name=row["first_name"],
-                    last_name=row["last_name"],
-                    date_of_birth=row["date_of_birth"],
-                    gender=row["gender"],
-                    qualification=row["qualification"],
-                    specialization=row["specialization"],
-                    aadhaar=row["aadhaar"],
-                    mobile=row["mobile"],
-                    email=row["email"],
-                    college=college,
-                    course=course,
-                )
-                students_to_create.append(student)
-            except Exception as e:
-                return Response({"error": f"Invalid data in CSV: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
-
-        # Bulk insert students
-        StudentRecord.objects.bulk_create(students_to_create)
-
-        return Response({"message": "Students uploaded successfully!"}, status=status.HTTP_201_CREATED)
-    
-    except Exception as e:
-        return Response({"error": f"Error processing file: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
+   

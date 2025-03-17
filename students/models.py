@@ -42,13 +42,14 @@ class StudentRecord(models.Model):
     gender = models.CharField(max_length=10, blank=True, null=True)
     qualification = models.CharField(max_length=20, null=True, blank=True)
     specialization = models.CharField(max_length=10, blank=True, null=True)
-    aadhaar = models.CharField(max_length=15, unique=True, blank=True, null=True)
+    aadhar = models.CharField(max_length=15, unique=True, blank=True, null=True)
     mobile = models.CharField(max_length=15, unique=True, blank=True, null=True)
     email = models.EmailField(max_length=60, unique=True, blank=True, null=True)
-    
+    collegeid=models.CharField(max_length=50, blank=True, null=True)
+    courseid=models.CharField(max_length=50, blank=True, null=True)
     # FIXED related_name CONFLICT
-    college = models.ForeignKey(College, on_delete=models.CASCADE, related_name="student_records")  
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="student_records")  
+    college = models.ForeignKey(College, on_delete=models.CASCADE, related_name="student_records", null=True, blank=True)  
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="student_records", null=True, blank=True)  
     
     date = models.DateField(auto_now_add=True, blank=True, null=True)
 
