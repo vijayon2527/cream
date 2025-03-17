@@ -18,29 +18,35 @@ const UserUpdate = ({ userId, onUserUpdated, onClose }) => {
     first_name: "",
     last_name: "",
     email: "",
-    department_id: "",
-    role_id: "",
+    role: "",
     is_active: true,
+    user_type: "",
   });
   const [loading, setLoading] = useState(false);
-  const [departments, setDepartments] = useState([]);
   const [roles, setRoles] = useState([]);
   const [error, setError] = useState(null);
   const [validated, setValidated] = useState(false);
 
+  // Fetch User Data
   useEffect(() => {
     const fetchUserData = async () => {
       setLoading(true);
       try {
-        const userResponse = await axiosInstance.get(`/api/users/detail/${userId}/`);
+        const { data: fetchedUser } = await axiosInstance.get(`/api/users/detail/${userId}/`);
+
         setUserData({
-          first_name: userResponse.data.first_name,
-          last_name: userResponse.data.last_name,
-          email: userResponse.data.email,
-          department_id: userResponse.data.department?.id || "",
-          role_id: userResponse.data.role?.id || "",
-          is_active: userResponse.data.is_active,
+          first_name: fetchedUser.first_name || "",
+          last_name: fetchedUser.last_name || "",
+          email: fetchedUser.email || "",
+          role: fetchedUser.role || "", // Ensure role is set correctly
+          is_active: fetchedUser.is_active, // Boolean value
+          user_type: fetchedUser.user_type || "",
         });
+
+        // Fetch roles based on user type
+        if (fetchedUser.user_type) {
+          fetchRoles(fetchedUser.user_type);
+        }
       } catch (err) {
         setError("Error fetching user data.");
         toast.error("Error fetching user data.");
@@ -48,63 +54,67 @@ const UserUpdate = ({ userId, onUserUpdated, onClose }) => {
       setLoading(false);
     };
 
-    const fetchDepartments = async () => {
-      try {
-        const response = await axiosInstance.get("/api/users/departments/");
-        setDepartments(response.data);
-      } catch (err) {
-        setError("Error fetching departments.");
-        toast.error("Error fetching departments."); 
-      }
-    };
-
     fetchUserData();
-    fetchDepartments();
   }, [userId]);
 
-  useEffect(() => {
-    if (userData.department_id) {
-      const fetchRoles = async () => {
-        try {
-          const response = await axiosInstance.get(`/api/users/departments/${userData.department_id}/roles/`);
-          setRoles(response.data);
-        } catch (err) {
-          setError("Error fetching roles.");
-          toast.error("Error fetching roles."); 
-        }
-      };
-      fetchRoles();
-    }
-  }, [userData.department_id]);
+  // Fetch Roles based on user type
+  const fetchRoles = async (userType) => {
+    if (!userType) return;
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setUserData((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
+    try {
+      const { data } = await axiosInstance.get(`/api/users/role-list/${userType}/`);
+      setRoles(data); // Expecting [{ id: 1, name: 'Admin' }, ...]
+    } catch (err) {
+      setError("Error fetching roles.");
+      toast.error("Error fetching roles.");
+    }
   };
 
+  // Handle input changes
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+
+    setUserData((prevState) => ({
+      ...prevState,
+      [name]: name === "is_active" ? value === "true" : value,
+    }));
+
+    if (name === "user_type") {
+      fetchRoles(value);
+    }
+  };
+
+  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    if (form.checkValidity() === false) {
-      e.stopPropagation();
-    } else {
-      setLoading(true);
-      try {
-        const response = await axiosInstance.put(`/api/users/update/${userId}/`, userData);
-        onUserUpdated(response.data); 
-        onClose(); 
-        toast.success("User updated successfully!"); 
-      } catch (err) {
-        setError("Error updating user details.");
-        toast.error("Error updating user details."); 
-      } finally {
-        setLoading(false);
-      }
-    }
     setValidated(true);
+
+    const payload = {
+      first_name: userData.first_name,
+      last_name: userData.last_name,
+      email: userData.email,
+      role: userData.role ? parseInt(userData.role, 10) : null, // Ensure role is an integer
+      is_active: userData.is_active,
+      user_type: userData.user_type,
+    };
+
+    console.log("Sending payload:", payload); // Debugging
+
+    setLoading(true);
+    try {
+      const response = await axiosInstance.put(`/api/users/update/${userId}/`, payload);
+      console.log("Response:", response.data);
+
+      onUserUpdated(response.data);
+      onClose();
+      toast.success("User updated successfully!");
+    } catch (err) {
+      console.error("Error updating user:", err.response?.data || err.message);
+      setError(err.response?.data?.message || "Error updating user details.");
+      toast.error("Error updating user details.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (loading) {
@@ -118,100 +128,50 @@ const UserUpdate = ({ userId, onUserUpdated, onClose }) => {
   return (
     <CContainer fluid>
       {error && <CAlert color="danger">{error}</CAlert>}
-      <CForm
-        className="row g-3 needs-validation"
-        noValidate
-        validated={validated}
-        onSubmit={handleSubmit}
-      >
-        <CCol md={16}>
-          <CFormLabel>
-            First Name <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-          </CFormLabel>
-          <CFormInput
-            type="text"
-            name="first_name"
-            value={userData.first_name}
-            onChange={handleInputChange}
-            required
-            feedbackInvalid="First name is required."
-          />
+      <CForm className="row g-3 needs-validation" noValidate validated={validated} onSubmit={handleSubmit}>
+        <CCol md={12}>
+          <CFormLabel>First Name *</CFormLabel>
+          <CFormInput type="text" name="first_name" value={userData.first_name} onChange={handleInputChange} required />
         </CCol>
-        <CCol md={16}>
-          <CFormLabel>
-            Last Name <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-          </CFormLabel>
-          <CFormInput
-            type="text"
-            name="last_name"
-            value={userData.last_name}
-            onChange={handleInputChange}
-            required
-            feedbackInvalid="Last name is required."
-          />
+        <CCol md={12}>
+          <CFormLabel>Last Name *</CFormLabel>
+          <CFormInput type="text" name="last_name" value={userData.last_name} onChange={handleInputChange} required />
         </CCol>
-        <CCol md={16}>
-          <CFormLabel>
-            Email(User Name) <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-          </CFormLabel>
-          <CFormInput
-            type="email"
-            name="email"
-            value={userData.email}
-            onChange={handleInputChange}
-            required
-            feedbackInvalid="Please provide a valid email."
-          />
+        <CCol md={12}>
+          <CFormLabel>Email (User Name) *</CFormLabel>
+          <CFormInput type="email" name="email" value={userData.email} onChange={handleInputChange} required />
         </CCol>
-        <CCol md={16}>
-          <CFormLabel>
-            Department <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-          </CFormLabel>
-          <CFormSelect
-            name="department_id"
-            value={userData.department_id}
-            onChange={handleInputChange}
-            required
-            feedbackInvalid="Please select a department."
-          >
-            <option value="">Select Department</option>
-            {departments.length > 0 ? (
-              departments.map((department) => (
-                <option key={department.id} value={department.id}>
-                  {department.name}
-                </option>
-              ))
-            ) : (
-              <option disabled>No departments available</option>
-            )}
+        <CCol md={12}>
+          <CFormLabel>User Type *</CFormLabel>
+          <CFormSelect name="user_type" value={userData.user_type} onChange={handleInputChange} required>
+            <option value="">Select User Type</option>
+            <option value="COMPANY">Company</option>
+            <option value="COLLEGE">College</option>
+            <option value="PLATFORM">Platform</option>
           </CFormSelect>
         </CCol>
-        {userData.department_id && roles.length > 0 && (
-          <CCol md={16}>
-            <CFormLabel>
-              Role <span style={{ color: "red", fontSize: "1.5rem" }}>*</span>
-            </CFormLabel>
-            <CFormSelect
-              name="role_id"
-              value={userData.role_id}
-              onChange={handleInputChange}
-              required
-              feedbackInvalid="Please select a role."
-            >
-              <option value="">Select Role</option>
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </CFormSelect>
-          </CCol>
-        )}
+        <CCol md={12}>
+          <CFormLabel>Role *</CFormLabel>
+          <CFormSelect name="role" value={userData.role} onChange={handleInputChange} required>
+            <option value="">Select Role</option>
+            {roles.map((role) => (
+              <option key={role} value={role}>
+                {role}
+              </option>
+            ))}
+          </CFormSelect>
+        </CCol>
+        {/* <CCol md={12}>
+          <CFormLabel>Status</CFormLabel>
+          <CFormSelect name="is_active" value={userData.is_active} onChange={handleInputChange}>
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </CFormSelect>
+        </CCol> */}
 
         <CButton color="primary" type="submit" className="mt-3">
-          Save Changes
+          Update Changes
         </CButton>
-        
       </CForm>
     </CContainer>
   );

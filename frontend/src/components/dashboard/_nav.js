@@ -9,7 +9,7 @@ import {
   cilEducation, 
   cilIndustry, 
   cilUser,
-  cilUserFollow, 
+  cilUserFollow
 } from '@coreui/icons';
 import { CNavItem } from '@coreui/react';
 import Roles from '../common/Roles';
@@ -54,6 +54,13 @@ const adminNavItems = [
     icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
+  {
+    component: CNavItem,
+    name: 'StudentsList',
+    to: '/dashboard/students-list',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN],
+  },
 ];
 
 const placementOfficerNavItems = [
@@ -67,7 +74,7 @@ const placementOfficerNavItems = [
   {
     component: CNavItem,
     name: 'Courses',
-    to: '/dashboard/colleges/course-list',
+    to: '/dashboard/colleges/college-courses',
     icon: <CIcon icon={cilBook} customClassName="nav-icon" />,
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },

@@ -190,6 +190,18 @@ const CollegeProfile = () => {
               />
             </div>
           </div>
+          {/* Visible Logo Upload Field */}
+          <CRow className="mb-3">
+            <CCol md="4" className="mx-auto text-center">
+              <CFormLabel htmlFor="logoUpload"><strong>Upload Logo</strong></CFormLabel>
+              <CFormInput
+                type="file"
+                id="logoUpload"
+                accept="image/*"
+                onChange={handleFileChange}
+              />
+            </CCol>
+          </CRow>
 
           <CForm onSubmit={handleFormSubmit} noValidate>
             <CRow>

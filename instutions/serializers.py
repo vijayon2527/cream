@@ -9,7 +9,7 @@ from users.models import CollegeUser
 class CourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
-        fields = ["id", "name"]  # ✅ Include both ID & name
+        fields = '__all__'
 
 
 class CollegeSerializer(serializers.ModelSerializer):

@@ -20,8 +20,8 @@ const notify = (message) => toast(message);
 const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
   const [formData, setFormData] = useState({
     regnumber: "",
-    firstname: "",
-    lastname: "",
+    first_name: "",
+    last_name: "",
     birthdate: "",
     gender: "",
     qualification: "",
@@ -134,13 +134,13 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
         <CRow>
           {[
             "regnumber",
-            "firstname",
-            "lastname",
-            "birthdate",
+            "first_name",
+            "last_name",
+            "date_of_birth",
             "gender",
             "qualification",
             "specialization",
-            "adhaar",
+            "aadhaar",
             "mobile",
             "email",
           ].map((field) => (
@@ -178,7 +178,7 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
                 value: college.id,
                 label: college.college,
               }))}
-              value={colleges.find((college) => college.id === formData.college)}
+              value={colleges.find((college) => college === formData.college)}
               onChange={handleSelectChange}
               placeholder="Select College"
             />
@@ -193,7 +193,7 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
                 value: course.id,
                 label: course.name,
               }))}
-              value={courses.find((course) => course.id === formData.course)}
+              value={courses.find((course) => course === formData.course)}
               onChange={handleSelectChange}
               placeholder="Select Course"
             />

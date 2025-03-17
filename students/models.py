@@ -52,5 +52,5 @@ class StudentRecord(models.Model):
     
     date = models.DateField(auto_now_add=True, blank=True, null=True)
 
-    def _str_(self):
+    def __str__(self):
         return f"{self.first_name} {self.last_name} ({self.regnumber})"
