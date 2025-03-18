@@ -15,14 +15,15 @@ import axiosInstance from "../../../utils/axiosInstance";
 
 const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
   const [company, setCompany] = useState({
-    companyId: "",
+    companyid: "",
     company: "",
-    companytype: "",
+    company_type: "",
     business: "",
     address: "",
     city: "",
     state: "",
     recruiter: "",
+    recruiter_email:"",
     mobile: "",
     logo: null,
   });
@@ -98,7 +99,7 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
     <CCardBody>
       <CForm onSubmit={handleSubmit} noValidate>
         <CRow className="mb-3">
-          {["companyId", "company", "companytype", "business", "address", "city", "state", "recruiter", "mobile"].map((field, index) => (
+          {["companyid", "company", "company_type", "business", "address", "city","recruiter_email", "state", "recruiter", "mobile"].map((field, index) => (
             <CCol md={6} key={index} className="mb-3">
               <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
               <CFormInput
