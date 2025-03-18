@@ -502,6 +502,7 @@ const CreateCollege = ({ onCollegeCreated, onClose }) => {
               value={college.college}
               onChange={handleChange}
               required
+              feedbackInvalid="Please enter a valid college name."
             />
           </CInputGroup>
         </div>
@@ -517,6 +518,7 @@ const CreateCollege = ({ onCollegeCreated, onClose }) => {
               value={college.collegeid}
               onChange={handleChange}
               required
+              feedbackInvalid="Please enter a valid college ID."
             />
           </CInputGroup>
         </div>
@@ -562,6 +564,7 @@ const CreateCollege = ({ onCollegeCreated, onClose }) => {
               value={college.university}
               onChange={handleChange}
               required
+              feedbackInvalid="Please enter a valid university name."
             />
           </CInputGroup>
         </div>
@@ -576,6 +579,8 @@ const CreateCollege = ({ onCollegeCreated, onClose }) => {
               name="startedin"
               value={college.startedin}
               onChange={handleChange}
+              required
+              feedbackInvalid="Please enter a valid starting year."
             />
           </CInputGroup>
         </div>
@@ -633,6 +638,7 @@ const CreateCollege = ({ onCollegeCreated, onClose }) => {
                   value={college[field]}
                   onChange={handleChange}
                   required
+                  feedbackInvalid={`Please enter a valid ${field}.`}
                 />
               </CInputGroup>
             </div>

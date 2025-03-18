@@ -6,7 +6,7 @@ from .serializers import StudentRecordSerializer
 from .models import StudentRecord
 from .serializers import StudentRecordSerializer, StudentCSVUploadSerializer
 import csv
-from rest_framework.parsers import MultiPartParser
+from rest_framework.parsers import MultiPartParser,JSONParser,FormParser
 from django.shortcuts import render
 import io
 from django.shortcuts import get_object_or_404
@@ -19,7 +19,7 @@ from rest_framework.decorators import action
 from io import StringIO
 
 class StudentRecordViewSet(viewsets.ModelViewSet):
-    parser_classes = [MultiPartParser]  # Allows file uploads
+    parser_classes = [JSONParser, MultiPartParser, FormParser]  # Allows file uploads
     serializer_class = StudentRecordSerializer
     permission_classes = [IsAuthenticated]
 
