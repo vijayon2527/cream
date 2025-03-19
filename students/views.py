@@ -6,7 +6,7 @@ from .serializers import StudentRecordSerializer
 from .models import StudentRecord
 from .serializers import StudentRecordSerializer, StudentCSVUploadSerializer
 import csv
-from rest_framework.parsers import MultiPartParser
+from rest_framework.parsers import MultiPartParser,JSONParser,FormParser
 from django.shortcuts import render
 import io
 from django.shortcuts import get_object_or_404
@@ -14,12 +14,13 @@ from rest_framework.decorators import api_view, permission_classes,action
 from rest_framework.permissions import IsAuthenticated
 from .models import StudentRecord, College, Course
 from rest_framework.views import APIView
-
+from users.models import CollegeUser
+from students.models import StudentRecord
 from rest_framework.decorators import action
 from io import StringIO
 
 class StudentRecordViewSet(viewsets.ModelViewSet):
-    parser_classes = [MultiPartParser]  # Allows file uploads
+    parser_classes = [JSONParser, MultiPartParser, FormParser] # Allows file uploads
     serializer_class = StudentRecordSerializer
     permission_classes = [IsAuthenticated]
 
@@ -67,6 +68,27 @@ class StudentRecordViewSet(viewsets.ModelViewSet):
 
 
 
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+class StudentsByCompanyView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, course_id):
+        """Fetch students assigned to a specific course"""
+        try:
+            course = Course.objects.get(id=course_id)
+            logger.info(f"Course found: {course.name}")
+            students = StudentRecord.objects.filter(course=course)
+            student_data = StudentRecordSerializer(students, many=True).data
+            logger.info(f"Found {len(student_data)} students for course {course.name}")
+            return Response({"course": course.name, "students": student_data}, status=200)
+        except Course.DoesNotExist:
+            logger.error(f"Course with id {course_id} not found")
+            return Response({"error": "Course not found."}, status=404)
+
 
 class StudentsByCourseView(APIView):
     permission_classes = [IsAuthenticated]
@@ -74,12 +96,25 @@ class StudentsByCourseView(APIView):
     def get(self, request, course_id):
         """Fetch students assigned to a specific course"""
         try:
+            college_user = CollegeUser.objects.get(user=request.user)
+            college = college_user.college
             course = Course.objects.get(id=course_id)
-            students = StudentRecord.objects.filter(course=course)
+            students = StudentRecord.objects.filter(collegeid=college.collegeid, courseid=course.code)           
             student_data = StudentRecordSerializer(students, many=True).data
             return Response({"course": course.name, "students": student_data}, status=200)
         except Course.DoesNotExist:
+            logger.error(f"Course with id {course_id} not found")
             return Response({"error": "Course not found."}, status=404)
+
+
+
+
+
+
+
+
+
+
 
 
 class StudentListView(APIView):

@@ -2,12 +2,12 @@ import React from 'react';
 import CIcon from '@coreui/icons-react';
 import { 
   cilSpeedometer, 
-  cilBuilding, 
-  cilSchool, 
+  cilBuilding,
+  cilSchool,
   cilBook,
   cilShieldAlt,
   cilEducation, 
-  cilIndustry, 
+  cilIndustry,
   cilUser,
   cilUserFollow
 } from '@coreui/icons';
@@ -24,7 +24,7 @@ const dashboardNames = {
   [Roles.HR_MANAGER]: 'Company Dashboard',
 };
 
-// Define navigation items grouped by role
+// Define navigation items for different roles
 const adminNavItems = [
   {
     component: CNavItem,
@@ -66,7 +66,7 @@ const adminNavItems = [
 const placementOfficerNavItems = [
   {
     component: CNavItem,
-    name: 'CollegeProfile',
+    name: 'College Profile',
     to: '/dashboard/college-profile',
     icon: <CIcon icon={cilBuilding} customClassName="nav-icon" />,
     requiredRoles: [Roles.PLACEMENT_OFFICER],
@@ -87,6 +87,31 @@ const placementOfficerNavItems = [
   },
 ];
 
+// Define recruiter-specific navigation items
+const recruiterNavItems = [
+  {
+    component: CNavItem,
+    name: 'Company Profile',
+    to: '/dashboard/companies-profile',
+    icon: <CIcon icon={cilIndustry} customClassName="nav-icon" />,
+    requiredRoles: [Roles.RECRUITER],
+  },
+  {
+    component: CNavItem,
+    name: 'Colleges',
+    to: '/dashboard/company-colleges',
+    icon: <CIcon icon={cilBuilding} customClassName="nav-icon" />,
+    requiredRoles: [Roles.RECRUITER],
+  },
+  {
+    component: CNavItem,
+    name: 'Assessment',
+    to: '/dashboard/job-applications',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.RECRUITER],
+  },
+];
+
 // Combine nav items based on user role
 const _nav = (userRole) => {
   const navItems = [
@@ -96,10 +121,11 @@ const _nav = (userRole) => {
       name: dashboardNames[userRole] || 'Dashboard',
       to: '/dashboard',
       icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
-      requiredRoles: [Roles.PLACEMENT_OFFICER, Roles.SUPER_ADMIN, Roles.RECRUITER, Roles.COLLEGE, Roles.STUDENT, Roles.HR_MANAGER],
+      requiredRoles: [Roles.PLACEMENT_OFFICER, Roles.SUPER_ADMIN, Roles.RECRUITER, Roles.DEAN, Roles.STUDENT, Roles.HR_MANAGER],
     },
     ...adminNavItems.filter(item => item.requiredRoles.includes(userRole)),
     ...placementOfficerNavItems.filter(item => item.requiredRoles.includes(userRole)),
+    ...recruiterNavItems.filter(item => item.requiredRoles.includes(userRole)), // Corrected array name
   ];
 
   return navItems;

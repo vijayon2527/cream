@@ -2,6 +2,9 @@ from rest_framework import viewsets, status
 from rest_framework.response import Response
 from .models import Company
 from .serializers import CompanySerializer
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
+from users.models import *
 
 class CompanyViewSet(viewsets.ModelViewSet):
     queryset = Company.objects.all()

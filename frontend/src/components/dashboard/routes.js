@@ -1,14 +1,15 @@
 // import { element } from 'prop-types'
 import React from 'react'
 import Roles from '../common/Roles'
-import CollegeProfile from './Colleges/CollegeProfile'
 // import StudentList from './Students/StudentList';
 import StudentsList from './Students/StudentsList';
+import CompanyCollegeList from './Companies/CompanyCollegeList';
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
 const CollegeCourses = React.lazy(() => import('./Colleges/CollegeCourses'));
 const StudentList = React.lazy(() => import('./Students/StudentList'));
+const CollegeProfile = React.lazy(() => import('./Colleges/CollegeProfile'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -29,6 +30,15 @@ const routes = [
     path: '/dashboard/companies-list', 
     name: 'companies list', 
     element: CompanyList, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  
+  { 
+    path: '/dashboard/company-colleges', 
+    name: 'company companies', 
+    element: CompanyCollegeList, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 

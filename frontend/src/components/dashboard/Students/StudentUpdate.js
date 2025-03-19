@@ -20,12 +20,12 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
   const [formData, setFormData] = useState({
     regnumber: "",
     first_name: "",
-    last_name: "",
-    birthdate: "",
+    last_name : "",
+    date_of_birth: "",
     gender: "",
     qualification: "",
     specialization: "",
-    aadhaar: "",
+    aadhar: "",
     mobile: "",
     email: "",
     courseid: "",
@@ -59,16 +59,16 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
 
   const handleFormSubmit = async (event) => {
     event.preventDefault();
-
+  
     let isValid = true;
     const errors = {};
-
-    if (!formData?.firstname?.trim()) {
-      errors.firstname = "First name is required.";
+  
+    if (!formData?.first_name?.trim()) {
+      errors.first_name = "First name is required.";
       isValid = false;
     }
-    if (!formData?.lastname?.trim()) {
-      errors.lastname = "Last name is required.";
+    if (!formData?.last_name?.trim()) {
+      errors.last_name = "Last name is required.";
       isValid = false;
     }
     if (!formData?.email?.trim()) {
@@ -79,17 +79,46 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
       errors.mobile = "Mobile number is required.";
       isValid = false;
     }
-
+    if (!formData?.mobile?.trim()) {
+      errors.mobile = "gender is required.";
+      isValid = false;
+    }
+    if (!formData?.mobile?.trim()) {
+      errors.mobile = "aadhar number is required.";
+      isValid = false;
+    }
+    if (!formData?.mobile?.trim()) {
+      errors.mobile = "courseid is required.";
+      isValid = false;
+    }
+    if (!formData?.mobile?.trim()) {
+      errors.mobile = "date of birth is required.";
+      isValid = false;
+    }
+    if (!formData?.mobile?.trim()) {
+      errors.mobile = "regnumber is required.";
+      isValid = false;
+    }
+  
     setFormErrors(errors);
     if (!isValid) return;
-
+  
     setIsLoading(true);
-
+  
     try {
+      const formDataToSend = new FormData();
+      Object.keys(formData).forEach((key) => {
+        formDataToSend.append(key, formData[key]);
+      });
+  
       const response = await axiosInstance.put(
         `/api/students/students/${studentId}/`,
-        formData,
+        formDataToSend,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
       );
+  
       notify("Student updated successfully!");
       if (onStudentUpdated) onStudentUpdated(response.data);
       if (onClose) onClose();
@@ -98,13 +127,13 @@ const StudentUpdate = ({ onStudentUpdated, studentId, onClose }) => {
     } finally {
       setIsLoading(false);
     }
-  };
+  };  
 
   return (
     <CContainer>
       <CForm onSubmit={handleFormSubmit} noValidate>
         <CRow>
-          {["regnumber", "firstname", "lastname", "date_of_birth", "gender","adhaar", "mobile", "email", "courseid"].map((field) => (
+          {["regnumber", "first_name", "last_name", "date_of_birth", "gender","aadhar", "mobile", "email", "courseid"].map((field) => (
             <CCol md="6" key={field} className="mb-3">
               <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
               <CFormInput

@@ -56,3 +56,21 @@ class CollegeCoursesView(APIView):
         except CollegeUser.DoesNotExist:
             return Response({"error": "User is not associated with any college."}, status=404)
 
+
+
+class CompanyCourses(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, college_id):
+        try:
+            # Fetch the college based on the provided college_id
+            college = College.objects.get(id=college_id)
+
+            # Retrieve courses associated with this college
+            courses = college.courses.all()
+            course_data = CourseSerializer(courses, many=True).data
+
+            return Response({"college": college.college, "courses": course_data}, status=200)
+
+        except College.DoesNotExist:
+            return Response({"error": "College not found."}, status=404)

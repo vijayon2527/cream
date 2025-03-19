@@ -104,47 +104,44 @@ class UserRegisterSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
     confirm_password = serializers.CharField(write_only=True)
     user_type = serializers.ChoiceField(choices=User.UserType.choices)
+    
+    # College & Company selections
     college = serializers.PrimaryKeyRelatedField(queryset=College.objects.all(), required=False, allow_null=True)
-    role = serializers.ChoiceField(choices=CollegeUser.Role.choices, required=False, allow_null=True)
+    company = serializers.PrimaryKeyRelatedField(queryset=Company.objects.all(), required=False, allow_null=True)
+    
+    # Role selection for College & Company users
+    role = serializers.CharField(required=False, allow_null=True)
 
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'email', 'password', 'confirm_password', 'user_type', 'college', 'role']
-
+        fields = ['first_name', 'last_name', 'email', 'password', 'confirm_password', 'user_type', 'college', 'company', 'role']
 
     def validate(self, data):
-            """Validate password match and required fields for College Users."""
-            if data['password'] != data['confirm_password']:
-                raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
+        """Validate password match and required fields for College & Company Users."""
+        if data['password'] != data['confirm_password']:
+            raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
 
-            # Validate college and role only if user_type is 'COLLEGE'
-            if data.get('user_type') == User.UserType.COLLEGE:
-                if not data.get('college'):
-                    raise serializers.ValidationError({"college": "College selection is required for College users."})
-                if not data.get('role'):
-                    raise serializers.ValidationError({"role": "Role selection is required for College users."})
+        # Validate College User
+        if data.get('user_type') == User.UserType.COLLEGE:
+            if not data.get('college'):
+                raise serializers.ValidationError({"college": "College selection is required for College users."})
+            if not data.get('role'):
+                raise serializers.ValidationError({"role": "Role selection is required for College users."})
 
-            return data
+        # Validate Company User
+        if data.get('user_type') == User.UserType.COMPANY:
+            if not data.get('company'):
+                raise serializers.ValidationError({"company": "Company selection is required for Company users."})
+            if not data.get('role'):
+                raise serializers.ValidationError({"role": "Role selection is required for Company users."})
+
+        return data
 
     def validate_email(self, value):
         """Check if email already exists."""
         if User.objects.filter(email=value).exists():
             raise serializers.ValidationError("This email is already registered.")
         return value
-
-    # def validate_password(self, value):
-    #     """Validate password complexity."""
-    #     if len(value) < 6:
-    #         raise serializers.ValidationError("Password length should be at least 6 characters.")
-    #     if not any(char.isdigit() for char in value):
-    #         raise serializers.ValidationError("Password must include at least one number.")
-    #     if not any(char.isupper() for char in value):
-    #         raise serializers.ValidationError("Password must include at least one uppercase letter.")
-    #     if not any(char.islower() for char in value):
-    #         raise serializers.ValidationError("Password must include at least one lowercase letter.")
-    #     if not any(char in "!@#$%^&*()-_=+<>?" for char in value):
-    #         raise serializers.ValidationError("Password must include at least one special character.")
-    #     return value
 
     def create(self, validated_data):
         user = User.objects.create_user(
@@ -162,11 +159,15 @@ class UserRegisterSerializer(serializers.Serializer):
                 role=validated_data['role']
             )
 
-        # Generate JWT Token
-        refresh = RefreshToken.for_user(user)
-        access_token = str(refresh.access_token)
+        elif user.user_type == User.UserType.COMPANY:
+            CompanyUser.objects.create(
+                user=user,
+                company=validated_data['company'],
+                role=validated_data['role']
+            )
 
         return user
+
 
     @staticmethod
     def send_verification_email(email, token):
@@ -209,14 +210,20 @@ class PasswordChangeSerializer(serializers.Serializer):
 from instutions.serializers import CollegeSerializer
 from rest_framework import serializers
 from .models import User, CollegeUser, College
+class CompanySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Company
+        fields = ['id', 'name']
+
 
 class UserSerializer(serializers.ModelSerializer):
-    college = CollegeSerializer(read_only=True)  # Fetch associated college details
-    role = serializers.SerializerMethodField()  # Custom method to fetch role
+    college = CollegeSerializer(read_only=True)  
+    company = CompanySerializer(read_only=True)  # Fetch associated company details
+    role = serializers.SerializerMethodField()  
 
     class Meta:
         model = User
-        fields = ['id', 'email', 'first_name', 'last_name', 'is_active', 'user_type', 'college', 'role']
+        fields = ['id', 'email', 'first_name', 'last_name', 'is_active', 'user_type', 'college', 'company', 'role']
 
     def get_role(self, obj):
         """Fetch the role dynamically based on the user type"""
@@ -230,7 +237,8 @@ class UserSerializer(serializers.ModelSerializer):
             return obj.student_user.role
         elif obj.user_type == User.UserType.GENERIC and hasattr(obj, 'generic_user') and obj.generic_user:
             return obj.generic_user.role
-        return None  # If no role is assigned
+        return None
+
 
 
 

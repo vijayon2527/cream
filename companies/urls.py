@@ -1,10 +1,12 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import CompanyViewSet
+from .views import CompanyViewSet,CompanyProfileView
 
 router = DefaultRouter()
 router.register(r'', CompanyViewSet)  # Register at root
 
 urlpatterns = [
+    path('profile/', CompanyProfileView.as_view(), name='company-profile'),  # Correct path
     path('', include(router.urls)),
+
 ]
