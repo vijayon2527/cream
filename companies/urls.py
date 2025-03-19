@@ -6,7 +6,7 @@ router = DefaultRouter()
 router.register(r'', CompanyViewSet)  # Register at root
 
 urlpatterns = [
-    path('profile/', CompanyProfileView.as_view(), name='company-profile'),  # Correct path
     path('', include(router.urls)),
+    path('companies/profile/', CompanyProfileView.as_view(), name='company-profile'),  # Correct path
 
 ]

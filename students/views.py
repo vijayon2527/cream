@@ -17,10 +17,11 @@ from rest_framework.views import APIView
 from users.models import CollegeUser
 from students.models import StudentRecord
 from rest_framework.decorators import action
-from io import StringIO
+import logging
+logger = logging.getLogger(__name__)
 
 class StudentRecordViewSet(viewsets.ModelViewSet):
-    parser_classes = [JSONParser, MultiPartParser, FormParser] # Allows file uploads
+    parser_classes = [JSONParser, MultiPartParser, FormParser]  # Allows file uploads
     serializer_class = StudentRecordSerializer
     permission_classes = [IsAuthenticated]
 
@@ -67,12 +68,6 @@ class StudentRecordViewSet(viewsets.ModelViewSet):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-
-import logging
-
-logger = logging.getLogger(__name__)
-
-
 class StudentsByCompanyView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -105,16 +100,6 @@ class StudentsByCourseView(APIView):
         except Course.DoesNotExist:
             logger.error(f"Course with id {course_id} not found")
             return Response({"error": "Course not found."}, status=404)
-
-
-
-
-
-
-
-
-
-
 
 
 class StudentListView(APIView):

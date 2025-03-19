@@ -10,7 +10,7 @@ const CollegeDeleteConfirm = ({ college, onClose, removeCollege }) => {
   const handleDelete = async () => {
     try {
       // Send delete request to API
-      await axiosInstance.delete(`/api/college/colleges/${college.id}/`);
+      await axiosInstance.delete(`/api/instutions/colleges/${college.id}/`);
       notify("College deleted successfully!");
 
       // Call the function passed from parent to update the college list
