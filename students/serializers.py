@@ -32,11 +32,11 @@ class StudentRecordSerializer(serializers.ModelSerializer):
                 courses = Course.objects.filter(colleges=college)  # ✅ Fix: ManyToMany filter
                 return CourseSerializer(courses, many=True).data
         return []
-        # super().__init__(*args, **kwargs)
-        # request = self.context.get('request')
-        # if request and request.user.is_authenticated:
-        #     if hasattr(request.user, 'college'):  # Assuming the user has a 'college' field
-        #         self.fields['course'].queryset = Course.objects.filter(college=request.user.college)
+        super().__init__(*args, **kwargs)
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            if hasattr(request.user, 'college'):  # Assuming the user has a 'college' field
+                self.fields['course'].queryset = Course.objects.filter(college=request.user.college)
 
 
 from rest_framework import serializers

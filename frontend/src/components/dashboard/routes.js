@@ -3,6 +3,7 @@ import React from 'react'
 import Roles from '../common/Roles'
 import CollegeProfile from './Colleges/CollegeProfile'
 import StudentsList from './Students/StudentsList';
+import CompanyCollegeList from './Companies/CompanyCollegeList';
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
@@ -29,6 +30,15 @@ const routes = [
     path: '/dashboard/companies-list', 
     name: 'companies list', 
     element: CompanyList, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  
+  { 
+    path: '/dashboard/company-colleges', 
+    name: 'company companies', 
+    element: CompanyCollegeList, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 

@@ -2,12 +2,12 @@ import React from 'react';
 import CIcon from '@coreui/icons-react';
 import { 
   cilSpeedometer, 
-  cilBuilding, 
-  cilSchool, 
+  cilBuilding,
+  cilSchool,
   cilBook,
   cilShieldAlt,
   cilEducation, 
-  cilIndustry, 
+  cilIndustry,
   cilUser,
   cilUserFollow
 } from '@coreui/icons';
@@ -109,6 +109,31 @@ const recruiterNavItems = [
     to: '/dashboard/job-applications',
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.HR_MANAGER],
+  },
+];
+
+// Define recruiter-specific navigation items
+const recruiterNavItems = [
+  {
+    component: CNavItem,
+    name: 'Company Profile',
+    to: '/dashboard/companies-profile',
+    icon: <CIcon icon={cilIndustry} customClassName="nav-icon" />,
+    requiredRoles: [Roles.RECRUITER],
+  },
+  {
+    component: CNavItem,
+    name: 'Colleges',
+    to: '/dashboard/company-colleges',
+    icon: <CIcon icon={cilBuilding} customClassName="nav-icon" />,
+    requiredRoles: [Roles.RECRUITER],
+  },
+  {
+    component: CNavItem,
+    name: 'Assessment',
+    to: '/dashboard/job-applications',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.RECRUITER],
   },
 ];
 
