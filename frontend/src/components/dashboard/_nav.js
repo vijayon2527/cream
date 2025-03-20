@@ -83,32 +83,7 @@ const placementOfficerNavItems = [
     name: 'Students',
     to: '/dashboard/student-list',
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-    requiredRoles: [Roles.PLACEMENT_OFFICER,Roles.RECRUITER],
-  },
-];
-
-// Define recruiter-specific navigation items
-const recruiterNavItems = [
-  {
-    component: CNavItem,
-    name: 'Company profile',
-    to: '/dashboard/companies-profile',
-    icon: <CIcon icon={cilUserFollow} customClassName="nav-icon" />,
-    requiredRoles: [Roles.HR_MANAGER],
-  },
-  {
-    component: CNavItem,
-    name: 'colleges list',
-    to: '/dashboard/job-applications',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-    requiredRoles: [Roles.HR_MANAGER],
-  },
-  {
-    component: CNavItem,
-    name: 'Assessment',
-    to: '/dashboard/job-applications',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-    requiredRoles: [Roles.HR_MANAGER],
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
 ];
 
