@@ -11,6 +11,10 @@ from django.core.mail import send_mail
 from .models import *
 from django.contrib.auth import authenticate
 
+from instutions.serializers import CollegeSerializer
+from rest_framework import serializers
+from .models import User, CollegeUser, College
+
 
 
 class AGPTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -207,9 +211,7 @@ class PasswordChangeSerializer(serializers.Serializer):
         return attrs
     
 
-from instutions.serializers import CollegeSerializer
-from rest_framework import serializers
-from .models import User, CollegeUser, College
+
 class CompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Company
@@ -246,10 +248,13 @@ class UserUpdateSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(max_length=255, required=False)
     last_name = serializers.CharField(max_length=255, required=False)
     email = serializers.EmailField(required=False)
+    user_type = serializers.ChoiceField(choices=User.UserType.choices)
+    role = serializers.CharField(required=False, allow_null=True)
+
 
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'email']
+        fields = ['first_name', 'last_name', 'email','user_type','role']
 
     def validate_email(self, value):
         if User.objects.filter(email=value).exclude(id=self.instance.id).exists():

@@ -108,8 +108,8 @@ class UserUpdateView(APIView):
                     "email": user.email,
                     "first_name": user.first_name,
                     "last_name": user.last_name,
-                    "department": user.department.name,
-                    "role": user.role.name
+                    "user_type":user.user_type,
+                    "role": user.role
                 }
             }, status=status.HTTP_200_OK)
         
@@ -131,8 +131,8 @@ class UserUpdateView(APIView):
                     "email": user.email,
                     "first_name": user.first_name,
                     "last_name": user.last_name,
-                    "department": user.department.name,
-                    "role": user.role.name
+                    "user_type":user.user_type,
+                    "role": user.role
                 }
             }, status=status.HTTP_200_OK)
 

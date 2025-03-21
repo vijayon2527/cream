@@ -160,9 +160,11 @@ const CompanyCollegeList = () => {
             <thead className="thead-dark">
               <tr>
                 <th>ID</th>
+                <th>Registration Number</th>
                 <th>Name</th>
                 <th>Email</th>
-                <th>Registration Number</th>
+                <th>Gender</th>
+                <th>Date Of Birth</th>
               </tr>
             </thead>
             <tbody>
@@ -170,9 +172,11 @@ const CompanyCollegeList = () => {
                 students.map((student) => (
                   <tr key={student.id}>
                     <td>{student.id}</td>
-                    <td>{student.first_name}</td>
-                    <td>{student.email}</td>
                     <td>{student.regnumber}</td>
+                    <td>{student.first_name} {student.last_name}</td>
+                    <td>{student.email}</td>
+                    <td>{student.gender}</td>
+                    <td>{student.date_of_birth}</td>
                   </tr>
                 ))
               ) : (

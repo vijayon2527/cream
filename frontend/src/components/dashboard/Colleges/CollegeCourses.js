@@ -2,84 +2,53 @@ import React, { useEffect, useState } from 'react';
 import $ from 'jquery';
 import 'datatables.net';
 import 'datatables.net-dt/css/dataTables.dataTables.css';
-import {
-  CContainer,
-  CSpinner,
-  CAlert,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-} from '@coreui/react';
+import { CContainer, CTooltip, CSpinner, CButton } from '@coreui/react';
+import CIcon from '@coreui/icons-react';
+import { cilUserPlus, cilPen, cilTrash } from '@coreui/icons';
 import axiosInstance from '../../../utils/axiosInstance';
-import { toast } from 'react-toastify';
-
-const notify = (message, type = 'error') => toast[type](message);
 
 const CollegeCourses = () => {
   const [courses, setCourses] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [students, setStudents] = useState([]);
   const [selectedCourse, setSelectedCourse] = useState(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchCollegeCourses = async () => {
       try {
         const response = await axiosInstance.get('/api/instutions/college/courses/');
-        if (response.data) {
-          setCourses(response.data.courses);
-        }
-      } catch (err) {
-        setError('Error fetching available courses.');
-        notify('Error fetching available courses.');
+        setCourses(response.data.courses);
+      } catch (error) {
+        console.error('Error fetching courses:', error);
       } finally {
         setIsLoading(false);
       }
     };
-
     fetchCollegeCourses();
   }, []);
 
   useEffect(() => {
     if (courses.length > 0) {
-      const table = $('#collegeCourseTable').DataTable({
-        destroy: true,
-        retrieve: true,
-      });
-      return () => {
-        table.destroy();
-      };
+      $('#collegeCourseTable').DataTable();
     }
   }, [courses]);
 
-  // Function to fetch students by course ID and open modal
   const fetchStudentsByCourse = async (course) => {
     setSelectedCourse(course);
-    setStudents([]); // Clear previous data
-    setModalOpen(true); // Open the modal
-
+    setStudents([]);
     try {
       const response = await axiosInstance.get(`/api/students/courses/${course.id}/`);
-      if (response.data) {
-        setStudents(response.data.students);
-      }
+      setStudents(response.data.students);
     } catch (error) {
-      notify('Error fetching students for this course.');
+      console.error('Error fetching students:', error);
     }
   };
-
-  if (isLoading) return <CSpinner color="primary" />;
 
   return (
     <CContainer fluid className="p-3 bg-light">
       <h4 className="mb-3">College Courses</h4>
-
-      {error ? (
-        <CAlert color="danger">{error}</CAlert>
+      {isLoading ? (
+        <CSpinner color="primary" />
       ) : (
         <table id="collegeCourseTable" className="display">
           <thead>
@@ -92,59 +61,37 @@ const CollegeCourses = () => {
             </tr>
           </thead>
           <tbody>
-            {courses.length > 0 ? (
-              courses.map((course, index) => (
-                <tr key={course.id}>
-                  <td>{index + 1}</td>
-                  {/* 🔗 Clickable Course Name */}
-                  <td>
-                    <a
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        fetchStudentsByCourse(course);
-                      }}
-                      className="text-primary"
-                      style={{ textDecoration: 'none', cursor: 'pointer' }} // Updated style here
-                    >
-                      {course.name || '-'}
-                    </a>
-                  </td>
-                  <td>{course.code || '-'}</td>
-                  <td>{course.highlights || '-'}</td>
-                  <td>{course.date ? new Date(course.date).toLocaleDateString() : '-'}</td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="5" className="text-center">No courses available</td>
+            {courses.map((course, index) => (
+              <tr key={course.id} onClick={() => fetchStudentsByCourse(course)} style={{ cursor: 'pointer' }}>
+                <td>{index + 1}</td>
+                <td className="text-primary">{course.name || '-'}</td>
+                <td>{course.code || '-'}</td>
+                <td>{course.highlights || '-'}</td>
+                <td>{course.date ? new Date(course.date).toLocaleDateString() : '-'}</td>
               </tr>
-            )}
+            ))}
           </tbody>
         </table>
       )}
 
-      {/* Student List Modal */}
-      <CModal visible={modalOpen} onClose={() => setModalOpen(false)} size="lg">
-        <CModalHeader>
-          <CModalTitle>Students Enrolled in {selectedCourse?.name}</CModalTitle>
-        </CModalHeader>
-        <CModalBody>
-          {students.length === 0 ? (
-            <p>No students enrolled.</p>
-          ) : (
-            <table className="table table-bordered">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Reg Number</th>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Mobile</th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.map((student, index) => (
+      {selectedCourse && (
+        <div className="mt-4">
+          <h5>Students Enrolled in {selectedCourse.name}</h5>
+          <table className="table table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Reg Number</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Mobile</th>
+              </tr>
+            </thead>
+            <tbody>
+              {students.length === 0 ? (
+                <tr><td colSpan="5" className="text-center">No students enrolled.</td></tr>
+              ) : (
+                students.map((student, index) => (
                   <tr key={student.id}>
                     <td>{index + 1}</td>
                     <td>{student.regnumber || '-'}</td>
@@ -152,15 +99,12 @@ const CollegeCourses = () => {
                     <td>{student.email || '-'}</td>
                     <td>{student.mobile || '-'}</td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </CModalBody>
-        <CModalFooter>
-          <CButton color="secondary" onClick={() => setModalOpen(false)}>Close</CButton>
-        </CModalFooter>
-      </CModal>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
     </CContainer>
   );
 };
