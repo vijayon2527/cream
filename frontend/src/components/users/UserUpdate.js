@@ -161,14 +161,6 @@ const UserUpdate = ({ userId, onUserUpdated, onClose }) => {
             ))}
           </CFormSelect>
         </CCol>
-        {/* <CCol md={12}>
-          <CFormLabel>Status</CFormLabel>
-          <CFormSelect name="is_active" value={userData.is_active} onChange={handleInputChange}>
-            <option value="true">Active</option>
-            <option value="false">Inactive</option>
-          </CFormSelect>
-        </CCol> */}
-
         <CButton color="primary" type="submit" className="mt-3">
           Update Changes
         </CButton>

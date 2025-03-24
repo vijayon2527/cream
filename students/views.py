@@ -76,7 +76,7 @@ class StudentsByCompanyView(APIView):
         try:
             course = Course.objects.get(id=course_id)
             logger.info(f"Course found: {course.name}")
-            students = StudentRecord.objects.filter(course=course)
+            students = StudentRecord.objects.filter(courseid=course.code)
             student_data = StudentRecordSerializer(students, many=True).data
             logger.info(f"Found {len(student_data)} students for course {course.name}")
             return Response({"course": course.name, "students": student_data}, status=200)

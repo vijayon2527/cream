@@ -106,10 +106,24 @@ const recruiterNavItems = [
   {
     component: CNavItem,
     name: 'Assessment',
-    to: '/dashboard/job-applications',
+    to: '/dashboard/assessment',
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.RECRUITER],
   },
+  {
+    component: CNavItem,
+    name: 'QuestionPaper',
+    to: '/dashboard/questionspaper',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.RECRUITER],
+  },
+  {
+  component: CNavItem,
+  name: 'Results',
+  to: '/dashboard/results',
+  icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+  requiredRoles: [Roles.RECRUITER],
+},
 ];
 
 // Combine nav items based on user role

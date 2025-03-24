@@ -1,22 +1,40 @@
 from rest_framework import viewsets
 from .models import College
 from .serializers import CollegeSerializer, CollegeListSerializer
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from users.models import CollegeUser
+from .serializers import CourseSerializer
+
+
 
 class CollegeViewSet(viewsets.ModelViewSet):
     queryset = College.objects.all()
+    serializer_class = CollegeSerializer
 
     def get_serializer_class(self):
         """Use different serializers for list and detail views."""
         if self.action == 'list':  # For listing colleges
             return CollegeListSerializer
         return CollegeSerializer  # For create/update/delete
+    
+    def get_queryset(self):
+        district = self.request.query_params.get('district', None)
+        if district:
+            return College.objects.filter(district=district)
+        return super().get_queryset()
 
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from users.models import CollegeUser
-from .serializers import CollegeSerializer
+
+
+class DistrictListView(APIView):
+    def get(self, request):
+        districts = College.objects.values_list('district', flat=True).distinct()
+        return Response(districts)
+
+
+
 
 class CollegeProfileView(APIView):
     permission_classes = [IsAuthenticated]
@@ -29,14 +47,6 @@ class CollegeProfileView(APIView):
         except CollegeUser.DoesNotExist:
             return Response({"error": "User is not associated with any college."}, status=404)
 
-
-
-
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from users.models import CollegeUser
-from .serializers import CourseSerializer
 
 class CollegeCoursesView(APIView):
     permission_classes = [IsAuthenticated]
@@ -55,7 +65,6 @@ class CollegeCoursesView(APIView):
 
         except CollegeUser.DoesNotExist:
             return Response({"error": "User is not associated with any college."}, status=404)
-
 
 
 class CompanyCourses(APIView):
