@@ -14,6 +14,11 @@ const CompanyProfile = React.lazy(() => import('./Companies/CompanyProfile'));
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
 const CompanyList = React.lazy(() => import('./Companies/CompanyList'));
+const Assessments = React.lazy(() => import('../Assessments/AssessmentList'));
+const CreateQuestion = React.lazy(() => import('../Assessments/CreateQuestion '));
+const QuestionPaper = React.lazy(() => import('../Assessments/QuestionPaper'));
+const Results = React.lazy(() => import('../Assessments/Results'));
+
 
 const routes = [
   { path: '/', exact: true, name: 'Home' },
@@ -109,6 +114,30 @@ const routes = [
       Roles.VIEW_ROLE,
     ] 
   },
+  {
+  path: '/dashboard/assessment', 
+  name: 'Assessment', 
+  element:Assessments, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/results', 
+  name: 'Results', 
+  element: Results, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/questionspaper', 
+  name: 'QuestionPaper', 
+  element: QuestionPaper, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
 ]
 
 export default routes

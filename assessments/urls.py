@@ -1,0 +1,16 @@
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import *
+
+router = DefaultRouter()
+router.register(r'questions', QuestionViewSet)
+router.register(r'options', OptionViewSet)
+router.register(r'assessments', AssessmentViewSet,basename="assessment")
+router.register(r'categories', CategoryViewSet)
+
+
+
+urlpatterns = [
+    path('', include(router.urls)),
+    path('questions/<int:assessment_id>', QuestionViewSet.as_view({'get': 'list'}), name='assessment-questions'),
+]

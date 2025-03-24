@@ -3,6 +3,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 # from instutions.views import CollegeProfile
+# from instutions.views import CollegeProfile
 urlpatterns = [
     # path('profile/', CollegeProfile.as_view()),
     path('admin/', admin.site.urls),
@@ -11,6 +12,7 @@ urlpatterns = [
     path('api/instutions/', include('instutions.urls')),
     path('api/companies/', include('companies.urls')),
     path('api/students/', include('students.urls')),
+    path('api/assessments/', include('assessments.urls')),
 ]
 #  urlpatterns += [re_path(r'^.*', TemplateView.as_view(template_name='index.html'))]
 if settings.DEBUG:
