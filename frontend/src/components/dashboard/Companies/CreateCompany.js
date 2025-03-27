@@ -25,7 +25,6 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
     recruiter: "",
     mobile: "",
     recruiter_email: "",
-    date: "",
     logo: null,
   });
 
@@ -94,7 +93,6 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
         recruiter: "",
         mobile: "",
         recruiter_email: "",
-        date: "",
         logo: null,
       });
 
@@ -134,10 +132,10 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
             ))}
           </CCol>
           <CCol md={6}>
-            {["state", "recruiter", "mobile", "recruiter_email", "date"].map((field) => (
+            {["state", "recruiter", "mobile", "recruiter_email"].map((field) => (
               <div className="mb-3" key={field}>
                 <CFormInput
-                  type={field === "date" ? "date" : field === "mobile" ? "tel" : field === "recruiteremail" ? "email" : "text"}
+                  type={field === "mobile" ? "tel" : field === "recruiteremail" ? "email" : "text"}
                   name={field}
                   value={company[field]}
                   onChange={handleChange}

@@ -13,7 +13,7 @@ class Company(models.Model):
     recruiter = models.CharField(max_length=255, blank=True, null=True)
     mobile = models.CharField(max_length=15, blank=True, null=True)
     recruiter_email = models.EmailField(blank=True, null=True)
-    date = models.DateField(blank=True, null=True)
+    date = models.DateField(auto_created=True, blank=True, null=True)
     logo = models.ImageField(upload_to="logos/", blank=True, null=True)
 
 

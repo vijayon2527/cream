@@ -2,7 +2,8 @@ from rest_framework import serializers
 from .models import Question, Option,Category
 from rest_framework import serializers
 from .models import Assessment
-
+from companies.models import *
+from instutions.models import *
 class CategorySerializer(serializers.ModelSerializer):
     subcategories = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
     parent_name = serializers.CharField(source="parent.name", read_only=True)  # ✅ Fetch Parent Name
@@ -13,7 +14,7 @@ class CategorySerializer(serializers.ModelSerializer):
 
 
 from rest_framework import serializers
-from .models import Assessment, Category, Company, User, College
+from .models import Assessment, Category, User
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
