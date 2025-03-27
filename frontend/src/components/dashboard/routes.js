@@ -18,6 +18,7 @@ const Assessments = React.lazy(() => import('../Assessments/AssessmentList'));
 const CreateQuestion = React.lazy(() => import('../Assessments/CreateQuestion '));
 const QuestionPaper = React.lazy(() => import('../Assessments/QuestionPaper'));
 const Results = React.lazy(() => import('../Assessments/Results'));
+const TpoAssessment = React.lazy(() => import('../Assessments/TpoAssessment'));
 
 
 const routes = [
@@ -131,9 +132,15 @@ const routes = [
   ] 
 },
 {
-  path: '/dashboard/questionspaper', 
+  path: '/dashboard/questionspaper/:assessmentId', // Add route with parameter
   name: 'QuestionPaper', 
   element: QuestionPaper, 
+  requiredRoles: [Roles.VIEW_ROLE], 
+},
+{
+  path: '/dashboard/placementofficerassessment', 
+  name: 'TpoAssessment', 
+  element:TpoAssessment, 
   requiredRoles: [
     Roles.VIEW_ROLE,
   ] 
