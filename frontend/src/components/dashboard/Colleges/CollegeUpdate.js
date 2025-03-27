@@ -24,7 +24,8 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     affiliation: '',
     university: '',
     startedin: '',
-    logo: null,
+    logo: null,  
+    logoUrl: '', // URL for existing logo
     brief: '',
     head: '',
     address: '',
@@ -44,8 +45,12 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     const fetchCollegeData = async () => {
       try {
         const response = await axiosInstance.get(`/api/instutions/colleges/${collegeId}/`);
-        const { id, date, ...filteredData } = response.data;
-        setFormData(filteredData);
+        const { logo, id, date, ...filteredData } = response.data;
+        setFormData({
+          ...filteredData,
+          logoUrl: logo, // Store existing logo URL
+          logo: null // Reset file input
+        });
       } catch (err) {
         notify('Error fetching college data.');
       }
@@ -75,9 +80,11 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
   };
 
   const handleFileChange = (event) => {
+    const file = event.target.files[0];
     setFormData((prevState) => ({
       ...prevState,
-      logo: event.target.files[0],
+      logo: file, // Store the new file
+      logoUrl: file ? URL.createObjectURL(file) : prevState.logoUrl // Preview the new file
     }));
   };
 
@@ -91,36 +98,38 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
 
   const handleFormSubmit = async (event) => {
     event.preventDefault();
-
+  
     let isValid = true;
     const errors = {};
-
+  
     Object.keys(formData).forEach((field) => {
-      if (!formData[field] || (typeof formData[field] === 'string' && !formData[field].trim())) {
+      if (!formData[field] && field !== 'logo' && field !== 'logoUrl') {
         errors[field] = `Please provide a valid ${field}.`;
         isValid = false;
       }
     });
-
+  
     setFormErrors(errors);
     if (!isValid) return;
-
+  
     setIsLoading(true);
-
+  
     try {
       const formDataToSend = new FormData();
       Object.keys(formData).forEach((key) => {
         if (key === 'courses') {
           formData[key].forEach((course) => formDataToSend.append('courses', course));
-        } else {
+        } else if (key === 'logo' && formData[key] instanceof File) {
+          formDataToSend.append('logo', formData[key]); // Only send if a new file is selected
+        } else if (key !== 'logoUrl' && key !== 'logo') {
           formDataToSend.append(key, formData[key]);
         }
       });
-
+  
       const response = await axiosInstance.put(`/api/instutions/colleges/${collegeId}/`, formDataToSend, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-
+  
       notify('College updated successfully!');
       if (onCollegeUpdated) onCollegeUpdated(response.data);
       if (onClose) onClose();
@@ -136,7 +145,7 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
       <CForm onSubmit={handleFormSubmit} noValidate>
         <CRow>
           {Object.keys(formData).map((field) => (
-            field !== 'courses' && (
+            field !== 'courses' && field !== 'logoUrl' && (
               <CCol md="6" key={field} className="mb-3">
                 <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
                 {field === 'brief' || field === 'address' ? (
@@ -149,7 +158,14 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
                     invalid={!!formErrors[field]}
                   />
                 ) : field === 'logo' ? (
-                  <CFormInput type="file" name={field} onChange={handleFileChange} />
+                  <>
+                    {formData.logoUrl && (
+                      <div className="mb-2">
+                        <img src={formData.logoUrl} alt="Current Logo" width="100" />
+                      </div>
+                    )}
+                    <CFormInput type="file" name={field} onChange={handleFileChange} />
+                  </>
                 ) : (
                   <CFormInput
                     type={field === 'phone' ? 'tel' : field.includes('email') ? 'email' : 'text'}

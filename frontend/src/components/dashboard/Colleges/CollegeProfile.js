@@ -105,37 +105,58 @@ const CollegeProfile = () => {
   const handleFormSubmit = async (event) => {
     event.preventDefault();
     setIsLoading(true);
-
+  
+    // Log formData to check its contents
+    console.log("Form data being submitted:", formData);
+    
+    // Basic validation: check if required fields are not empty
+    if (!formData.college || !formData.affiliation || !formData.university) {
+      notify("College name, affiliation, and university are required!", "error");
+      setIsLoading(false);
+      return;
+    }
+  
     try {
       const formDataToSend = new FormData();
+  
+      // Append normal fields to FormData
       Object.keys(formData).forEach((key) => {
         if (key === "courses") {
+          // Append courses as individual form-data values
           formData[key].forEach((course) => formDataToSend.append("courses", course));
-        } else {
+        } else if (key !== "logo") {
           formDataToSend.append(key, formData[key]);
         }
       });
-
+  
+      // Handle logo if there's a new one selected
       if (selectedLogo) {
         formDataToSend.append("logo", selectedLogo);
       }
-
-      await axiosInstance.put(
+  
+      // Send PUT request with FormData
+      const response = await axiosInstance.put(
         `/api/instutions/colleges/${collegeId}/`,
         formDataToSend,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
-
-      notify("College updated successfully!", "success");
-      setIsEditing(false);
-      setOriginalData({ ...formData });
+  
+      // Handle successful response
+      if (response.status === 200) {
+        notify("College updated successfully!", "success");
+        setIsEditing(false);
+        setOriginalData({ ...formData });
+      } else {
+        notify("Failed to update college", "error");
+      }
     } catch (err) {
-      notify("Failed to update college");
+      console.error("Error updating college:", err);
+      notify("Failed to update college", "error");
     } finally {
       setIsLoading(false);
     }
   };
-
+  
   const handleCancel = () => {
     setFormData(originalData);
     setLogoPreview(originalData.logo ? BASE_URL + originalData.logo : null);

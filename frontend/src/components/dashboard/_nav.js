@@ -61,6 +61,20 @@ const adminNavItems = [
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
+  {
+    component: CNavItem,
+    name: 'Assessments',
+    to: '/dashboard/assessment',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN],
+  },
+  {
+    component: CNavItem,
+    name: 'Results',
+    to: '/dashboard/admresults',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN],
+  },
 ];
 
 const placementOfficerNavItems = [
@@ -82,6 +96,20 @@ const placementOfficerNavItems = [
     component: CNavItem,
     name: 'Students',
     to: '/dashboard/student-list',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
+  },
+  {
+    component: CNavItem,
+    name: 'Assessment',
+    to: '/dashboard/placementofficerassessment',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
+  },
+  {
+    component: CNavItem,
+    name: 'Results',
+    to: '/dashboard/tporesults',
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },

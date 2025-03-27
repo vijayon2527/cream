@@ -12,6 +12,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 class AssessmentViewSet(viewsets.ModelViewSet):
     serializer_class = AssessmentSerializer
     permission_classes = [IsAuthenticated]
+    queryset = Assessment.objects.all()
 
     def get_queryset(self):
         """Return only assessments for the logged-in user's company."""
@@ -33,10 +34,24 @@ class AssessmentViewSet(viewsets.ModelViewSet):
 
         # Auto-assign values
         serializer.save(company=company_user.company, created_by=user)
+    
+    def patch(self, request, *args, **kwargs):
+        instance = self.get_object()
+        data = request.data
+
+        # Update only the fields that are provided
+        if 'subject' in data:
+            instance.subject = data['subject']
+        if 'assigned_to' in data:
+            instance.assigned_to = data['assigned_to']
+
+        instance.save()
+        return Response({"message": "Assessment updated successfully"}, status=status.HTTP_200_OK)
 
 
 
 from rest_framework.decorators import action
+from rest_framework.response import Response
 
 class QuestionViewSet(viewsets.ModelViewSet):
     queryset = Question.objects.all()
@@ -46,7 +61,7 @@ class QuestionViewSet(viewsets.ModelViewSet):
         if self.action in ['create', 'update']:
             return QuestionCreateSerializer
         return QuestionSerializer
-    
+
     def get_queryset(self):
         """Override to filter questions based on assessment."""
         assessment_id = self.kwargs.get('assessment_id')
@@ -56,11 +71,19 @@ class QuestionViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['get'])
     def assessment_questions(self, request, *args, **kwargs):
-        """Custom action to get questions by assessment."""
-        assessment = self.get_object()
-        questions = Question.objects.filter(assessment=assessment)
-        serializer = self.get_serializer(questions, many=True)
-        return Response(serializer.data)
+        """Custom action to get questions by assessment, including question_paper_id."""
+        try:
+            assessment = Assessment.objects.get(id=kwargs['pk'])
+            questions = Question.objects.filter(assessment=assessment)
+            serializer = self.get_serializer(questions, many=True)
+
+            return Response({
+                "question_paper_id": assessment.question_paper_id,  # Include question paper ID
+                "questions": serializer.data
+            })
+        except Assessment.DoesNotExist:
+            return Response({"error": "Assessment not found"}, status=404)
+
 
 class OptionViewSet(viewsets.ModelViewSet):
     queryset = Option.objects.all()

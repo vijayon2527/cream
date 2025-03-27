@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { CContainer, CAlert, CSpinner } from "@coreui/react";
+import { CContainer, CAlert, CSpinner, CCard, CCardBody, CCardHeader } from "@coreui/react";
 import axiosInstance from "../../utils/axiosInstance";
 
-const UserDetail = ({ userId, onClose }) => {
+const UserDetail = ({ userId }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch user details based on the userId
   useEffect(() => {
     const fetchUserDetail = async () => {
       try {
@@ -37,23 +36,27 @@ const UserDetail = ({ userId, onClose }) => {
         <CAlert color="danger">{error}</CAlert>
       ) : (
         user && (
-            <>
-              <p>
-                <strong>Name:</strong> {user.first_name} {user.last_name}
-              </p>
-              <p>
-                <strong>Email:</strong> {user.email}
-              </p>
-              <p>
-                <strong>Department:</strong> {user.department ? user.department.name : "N/A"}
-              </p>
-              <p>
-                <strong>Role:</strong> {user.role ? user.role.name : "N/A"}
-              </p>
-              <p>
-                <strong>Status:</strong> {user.is_active ? "Active" : "Inactive"}
-              </p>
-            </>
+          <>
+            <CCardHeader className="bg-primary text-white text-center">
+              User Details
+            </CCardHeader>
+            <CCardBody>
+              <p><strong>First Name:</strong> {user.first_name}</p>
+              <p><strong>Last Name:</strong> {user.last_name}</p>
+              <p><strong>Email:</strong> {user.email}</p>
+              <p><strong>Password:</strong> ********</p>
+              <p><strong>Confirm Password:</strong> ********</p>
+              <p><strong>User Type:</strong> {user.user_type || "N/A"}</p>
+              <p><strong>Role:</strong> {user.role ? user.role|| "N/A" : "N/A"}</p>
+              <p><strong>Status:</strong> {user.is_active ? "Active" : "Inactive"}</p>
+              {user.user_type === "COLLEGE" && user.college && (
+              <p><strong>College:</strong> {user.college || "N/A"}</p>
+              )}
+              {user.user_type === "COMPANY" && user.company && (
+              <p><strong>Company:</strong> {user.company || "N/A"}</p>
+              )}
+            </CCardBody>
+          </>
         )
       )}
     </CContainer>
