@@ -1,26 +1,23 @@
 import React, { useState, useEffect } from "react";
-import axiosInstance from "../../utils/axiosInstance";
-
+import $ from "jquery";
+import "datatables.net";
+import "datatables.net-dt/css/dataTables.dataTables.css";
+import {
+  CContainer,
+  CTooltip,
+  CSpinner,
+  CButton,
+  CFormSelect,
+  CTableDataCell,
+} from "@coreui/react";
+import CIcon from "@coreui/icons-react";
+import { cilUserPlus, cilPen, cilTrash } from "@coreui/icons";
 import Register from "./Register";
 import UserUpdate from "./UserUpdate";
 import UserDetail from "./UserDetail";
 import UserDeleteConfirm from "./UserDeleteConfirm";
+import axiosInstance from "../../utils/axiosInstance";
 import AGPModal from "../common/AGPModal";
-import {
-  CContainer,
-  CTooltip,
-  CTable,
-  CTableHead,
-  CTableBody,
-  CTableRow,
-  CTableHeaderCell,
-  CTableDataCell,
-  CSpinner,
-  CFormSelect,
-  CButton,
-} from "@coreui/react";
-import CIcon from "@coreui/icons-react";
-import { cilUserPlus, cilPen, cilTrash } from "@coreui/icons";
 import RoleWrapper from "../common/RoleWrapper";
 import Roles from "../common/Roles";
 
@@ -30,7 +27,6 @@ const UserList = () => {
   const [modalAction, setModalAction] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // Fetch the list of users
   useEffect(() => {
     const fetchUsers = async () => {
       setLoading(true);
@@ -47,38 +43,40 @@ const UserList = () => {
     fetchUsers();
   }, []);
 
-  // Handle user creation
+  useEffect(() => {
+    if (users.length > 0) {
+      // Initialize DataTable after users are fetched
+      const table = $("#userTable").DataTable();
+      return () => {
+        table.destroy(); // Destroy the DataTable instance on cleanup
+      };
+    }
+  }, [users]);
+
   const handleUserCreated = (newUser) => {
     setUsers((prevUsers) => [newUser, ...prevUsers]);
   };
 
-  // Handle user update
   const handleUpdateUser = (updatedUser) => {
     setUsers((prevUsers) =>
-      prevUsers.map((user) =>
-        user.id === updatedUser.id ? updatedUser : user
-      )
+      prevUsers.map((user) => (user.id === updatedUser.id ? updatedUser : user))
     );
   };
 
-  // Remove user from the list
   const removeUserFromList = (userId) => {
     setUsers((prevUsers) => prevUsers.filter((user) => user.id !== userId));
   };
 
-  // Handle action button click (create, update, detail, delete)
   const handleAction = (action, user = null) => {
     setModalAction(action);
     setCurrentUser(user);
   };
 
-  // Close the modal
   const closeModal = () => {
     setModalAction(null);
     setCurrentUser(null);
   };
 
-  // Handle user status change
   const handleStatusChange = async (userId, newStatus) => {
     try {
       const isActive = newStatus === "Active";
@@ -91,9 +89,7 @@ const UserList = () => {
         });
         setUsers((prevUsers) =>
           prevUsers.map((user) =>
-            user.id === userId
-              ? { ...user, is_active: isActive }
-              : user
+            user.id === userId ? { ...user, is_active: isActive } : user
           )
         );
       }
@@ -103,7 +99,7 @@ const UserList = () => {
   };
 
   return (
-    <CContainer fluid style={{ padding: "1rem", backgroundColor: "#f8f9fa" }}>
+    <CContainer fluid className="p-3 bg-light">
       <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
         <CTooltip content="Add User" placement="top">
           <CButton
@@ -115,32 +111,31 @@ const UserList = () => {
           </CButton>
         </CTooltip>
       </RoleWrapper>
-      
-      {/* User List Table */}
+
       {loading ? (
-        <div style={{ display: "flex", justifyContent: "center", padding: "2rem" }}>
+        <div className="d-flex justify-content-center p-4">
           <CSpinner color="primary" />
         </div>
       ) : (
-        <CTable borderColor="dark">
-          <CTableHead>
-            <CTableRow>
-              <CTableHeaderCell>#</CTableHeaderCell>
-              <CTableHeaderCell>Name</CTableHeaderCell>
-              <CTableHeaderCell>Email</CTableHeaderCell>
-              <CTableHeaderCell>User Type</CTableHeaderCell>
-              <CTableHeaderCell>Role</CTableHeaderCell>
+        <table id="userTable" className="display">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>User Type</th>
+              <th>Role</th>
               <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
-                <CTableHeaderCell>Status</CTableHeaderCell>
+                <th>Status</th>
               </RoleWrapper>
-              <CTableHeaderCell>Actions</CTableHeaderCell>
-            </CTableRow>
-          </CTableHead>
-          <CTableBody>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
             {users.map((user, index) => (
-              <CTableRow key={user.id}>
-                <CTableDataCell>{index + 1}</CTableDataCell>
-                <CTableDataCell>
+              <tr key={user.id}>
+                <td>{index + 1}</td>
+                <td>
                   <a
                     href="#"
                     onClick={() => handleAction("detail", user)}
@@ -148,12 +143,13 @@ const UserList = () => {
                   >
                     {user.first_name} {user.last_name}
                   </a>
-                </CTableDataCell>
-                <CTableDataCell>{user.email}</CTableDataCell>
-                <CTableDataCell>{user.user_type ? user.user_type : "N/A"}</CTableDataCell>
-                <CTableDataCell>{user.role ? user.role : "N/A"}</CTableDataCell>
+                </td>
+                <td>{user.email}</td>
+                <td>{user.user_type || "N/A"}</td>
+                <td>{user.role || "N/A"}</td>
+
                 <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
-                  <CTableDataCell>
+                  <td>
                     <CFormSelect
                       value={user.is_active ? "Active" : "Inactive"}
                       onChange={(e) => handleStatusChange(user.id, e.target.value)}
@@ -170,9 +166,10 @@ const UserList = () => {
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
                     </CFormSelect>
-                  </CTableDataCell>
+                  </td>
                 </RoleWrapper>
-                <CTableDataCell>
+
+                <td>
                   <RoleWrapper requiredRole={Roles.SUPER_ADMIN}>
                     <CIcon
                       icon={cilPen}
@@ -189,14 +186,13 @@ const UserList = () => {
                       title="Delete"
                     />
                   </RoleWrapper>
-                </CTableDataCell>
-              </CTableRow>
+                </td>
+              </tr>
             ))}
-          </CTableBody>
-        </CTable>
+          </tbody>
+        </table>
       )}
 
-      {/* User Modals */}
       <AGPModal
         isOpen={modalAction !== null}
         onClose={closeModal}
@@ -206,10 +202,10 @@ const UserList = () => {
             : modalAction === "update"
             ? "Update User"
             : modalAction === "detail"
-            ? "User Detail"
-            : modalAction === "delete"
-            ? "Delete User"
-            : ""
+            // ? "User Detail"
+            // : modalAction === "delete"
+            // ? "Delete User"
+            // : ""
         }
       >
         {modalAction === "create" && (

@@ -1,9 +1,10 @@
-from django.db import models
+from django.db import models,transaction
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from users.models import User
 from instutions.models import College
 from companies.models import Company
+import logging
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -26,6 +27,11 @@ class Assessment(models.Model):
         max_length=255, 
         unique=True
     )
+    subject = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
     description = models.TextField(
         blank=True
     )
@@ -46,9 +52,8 @@ class Assessment(models.Model):
         on_delete=models.CASCADE, 
         related_name="created_assessments"
     )
-    assigned_to = models.ForeignKey(
+    assigned_to = models.ManyToManyField(
         College, 
-        on_delete=models.CASCADE, 
         null=True, 
         blank=True, 
         related_name="assigned_assessments"
@@ -70,6 +75,9 @@ class Assessment(models.Model):
     updated_at = models.DateTimeField(
         auto_now=True
     )
+    question_paper_id = models.CharField(
+        max_length=20, unique=True, editable=False
+    )
 
     class Meta:
         indexes = [
@@ -81,6 +89,53 @@ class Assessment(models.Model):
         """Ensure valid duration for timed assessments."""
         if self.is_timed and (not self.duration or self.duration.total_seconds() <= 0):
             raise ValidationError("Timed assessments must have a valid duration.")
+    
+    def save(self, *args, **kwargs):
+        if not self.question_paper_id:
+            base_prefix = f"{self.company.companyid}"  # Company-based prefix
+            last_assessment = Assessment.objects.filter(question_paper_id__startswith=base_prefix).order_by('-id').first()
+            
+            if last_assessment:
+                last_number = int(last_assessment.question_paper_id[-3:])  # Extract last 3 digits
+                new_number = last_number + 1
+            else:
+                new_number = 1  # Start from 001 if no previous records
+
+            self.question_paper_id = f"{base_prefix}{-new_number:03d}"  # Format with leading zeros
+
+        super().save(*args, **kwargs)
+
+    # def save(self, *args, **kwargs):
+        if not self.question_paper_id:
+            base_prefix = f"{self.company.companyid}"  # Company-based prefix
+            new_number = 1  # Default starting number
+
+            try:
+                with transaction.atomic():  # Ensure atomicity to prevent race conditions
+                    # Get the highest number for the given company, stripped of the prefix
+                    last_assessment = Assessment.objects.filter(
+                        company=self.company
+                    ).order_by('-question_paper_id').first()
+
+                    if last_assessment:
+                        # Increment the number from the last one
+                        last_number = int(last_assessment.question_paper_id.split('-')[-1])
+                        new_number = last_number + 1
+
+                    # Generate the new question_paper_id
+                    self.question_paper_id = f"{base_prefix}-{str(new_number).zfill(3)}"
+
+                    # Ensure uniqueness by checking if the ID already exists (in case of race condition)
+                    while Assessment.objects.filter(question_paper_id=self.question_paper_id).exists():
+                        new_number += 1
+                        self.question_paper_id = f"{base_prefix}-{str(new_number).zfill(3)}"
+
+                    # Save the object
+                    super().save(*args, **kwargs)
+
+            except Exception as e:
+                logging.error(f"Error saving Assessment with ID {self.question_paper_id}: {e}")
+                raise
 
     def __str__(self):
         return f"{self.title} ({self.category.name if self.category_id else 'Uncategorized'})"
