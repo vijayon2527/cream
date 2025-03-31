@@ -151,7 +151,7 @@ class Question(models.Model):
 
     assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name='questions')
     question_type = models.CharField(max_length=10, choices=QUESTION_TYPES)
-    content = models.TextField()
+    content = models.CharField(max_length=255)
     points = models.PositiveIntegerField(default=1)
 
     class Meta:
