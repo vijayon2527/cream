@@ -144,7 +144,8 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATICFILES_DIRS = [
     BASE_DIR / 'staticfiles',
-    BASE_DIR / 'frontend/build/static'
+    BASE_DIR / 'frontend/build',
+    BASE_DIR / 'frontend/build/static',
     ]
 AUTH_USER_MODEL = 'users.User'
 
