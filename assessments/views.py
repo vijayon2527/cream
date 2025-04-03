@@ -40,8 +40,6 @@ class AssessmentViewSet(viewsets.ModelViewSet):
         data = request.data
 
         # Update only the fields that are provided
-        if 'subject' in data:
-            instance.subject = data['subject']
         if 'assigned_to' in data:
             instance.assigned_to = data['assigned_to']
 

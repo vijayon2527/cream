@@ -11,12 +11,12 @@ class CourseSerializer(serializers.ModelSerializer):
         model = Course
         fields = '__all__'
 
-    def to_representation(self, instance):
-        from assessments.models import Assessment
-        cuser=CollegeUser.objects.get(user_id=33)
-        assssment = Assessment.objects.filter(assigned_to=cuser.college)
-        print(assssment)
-        return super().to_representation(instance)
+    # def to_representation(self, instance):
+    #     from assessments.models import Assessment
+    #     cuser=CollegeUser.objects.get(user_id=33)
+    #     assssment = Assessment.objects.filter(assigned_to=cuser.college)
+    #     print(assssment)
+    #     return super().to_representation(instance)
 
 class CollegeSerializer(serializers.ModelSerializer):
     courses = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), many=True)  # Use PKs as the selection field

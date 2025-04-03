@@ -102,7 +102,7 @@ class AssessmentSerializer(serializers.ModelSerializer):
         return data
     
     def update(self, instance, validated_data):
-        instance.subject = validated_data.get("subject", instance.subject)
+        # instance.subject = validated_data.get("subject", instance.subject)
 
         if "assigned_to" in validated_data:
             assigned_colleges = validated_data["assigned_to"]
