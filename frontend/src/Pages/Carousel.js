@@ -1,5 +1,5 @@
 import React from "react";
-
+const STATIC_URL = process.env.REACT_APP_STATIC_URL;
 
 const Carousel = () => {
     return (
@@ -13,7 +13,7 @@ const Carousel = () => {
           <div className="carousel-inner">
             {["carousel-1.jpg", "carousel-2.jpg", "carousel-3.jpg"].map((image, index) => (
               <div key={index} className={`carousel-item ${index === 0 ? "active" : ""}`} style={{ minHeight: "300px" }}>
-                <img className="position-relative w-100" src={`img/${image}`} alt={`Slide ${index + 1}`} style={{ minHeight: "300px", objectFit: "cover" }} />
+                <img className="position-relative w-100" src={`${STATIC_URL}/img/${image}`} alt={`Slide ${index + 1}`} style={{ minHeight: "300px", objectFit: "cover" }} />
                 <div className="carousel-caption d-flex align-items-center justify-content-center">
                   <div className="p-5" style={{ width: "100%", maxWidth: "900px" }}>
                     <h5 className="text-white text-uppercase mb-md-3">Best Online Courses</h5>

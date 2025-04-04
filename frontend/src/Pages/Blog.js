@@ -1,4 +1,5 @@
 import React from "react";
+const STATIC_URL = process.env.REACT_APP_STATIC_URL;
 
 const blogs = [
   { title: "Latest Tech Trends", date: "Jan 01, 2025", img: "img/blog-1.jpg" },
@@ -15,7 +16,7 @@ const Blog = () => (
           {blogs.map(blog => (
             <div key={blog.id} className="col-lg-4 mb-4">
               <div className="blog-item position-relative overflow-hidden rounded mb-2">
-                <img className="img-fluid" src={blog.img} alt={blog.title} />
+                <img className="img-fluid" src={`${STATIC_URL}/${blog.img}`} alt={blog.title} />
                 <a className="blog-overlay text-decoration-none" href="#">
                   <h5 className="text-white mb-3">{blog.title}</h5>
                   <p className="text-primary m-0">{blog.date}</p>
