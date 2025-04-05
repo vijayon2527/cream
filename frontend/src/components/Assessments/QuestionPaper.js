@@ -12,6 +12,8 @@ import {
   CCol,
   CFormCheck,
   CFormTextarea,
+  CFormLabel,
+  CFormInput
 } from "@coreui/react";
 import CIcon from "@coreui/icons-react";
 import { cilPencil, cilTrash, cilPlus } from "@coreui/icons";
@@ -19,9 +21,8 @@ import Modal from "../common/AGPModal";
 import UpdateQuestion from "./UpdateQuestion";
 import ConfirmDeleteQuestion from "./ConfirmDeleteQuestion";
 import { toast } from "react-toastify";
+import Select from "react-select";
 import CreateQuestion from "./CreateQuestion ";
-import Select from "react-select"; // Import React Select
-
 const notify = (message) => toast(message);
 
 const QuestionPaper = () => {
@@ -34,17 +35,19 @@ const QuestionPaper = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState(null);
   const [questionPaperId, setQuestionPaperId] = useState("");
-  const [assignedColleges, setAssignedColleges] = useState([]); // State for selected colleges
-  const [subject, setSubject] = useState(""); // State for selected subject
-  const [colleges, setColleges] = useState([]); // List of colleges
-  const [newSubject, setNewSubject] = useState(""); // State for new subject input
-  const [recruiter, setRecruiter] = useState(""); // State for selected recruiter
+  const [assignedColleges, setAssignedColleges] = useState([]);
+  const [subject, setSubject] = useState("");
+  const [colleges, setColleges] = useState([]);
+  const [newSubject, setNewSubject] = useState("");
+  const [recruiter, setRecruiter] = useState("");
+  const [courses, setCourses] = useState([]);
+  const [selectedCourses, setSelectedCourses] = useState([]);
 
   useEffect(() => {
     if (!assessmentId) return;
     fetchQuestions();
     fetchAssessmentDetails();
-    fetchColleges(); // Fetch colleges
+    fetchColleges();
   }, [assessmentId]);
 
   const fetchQuestions = () => {
@@ -52,6 +55,15 @@ const QuestionPaper = () => {
       .get(`/api/assessments/questions/${assessmentId}`)
       .then((response) => {
         setQuestions(response.data);
+        // Initialize answers with the correct answers for each question
+        const initialAnswers = {};
+        response.data.forEach((question) => {
+          const correctOption = question.options.find((option) => option.is_correct);
+          if (correctOption) {
+            initialAnswers[question.id] = correctOption.id;  // Set correct answer for MCQ questions
+          }
+        });
+        setAnswers(initialAnswers);  // Set the initial answers state
         setLoading(false);
       })
       .catch((error) => {
@@ -65,7 +77,7 @@ const QuestionPaper = () => {
       .get(`/api/assessments/assessments/${assessmentId}/`)
       .then((response) => {
         setQuestionPaperId(response.data.question_paper_id);
-        setSubject(response.data.subject); 
+        setSubject(response.data.subject);
         setRecruiter(response.data.created_by.first_name);
       })
       .catch((error) => {
@@ -77,11 +89,38 @@ const QuestionPaper = () => {
     axiosInstance
       .get("/api/instutions/colleges/")
       .then((response) => {
-        setColleges(response.data); // Store fetched colleges
+        setColleges(response.data);
       })
       .catch((error) => {
         console.error("Error fetching colleges:", error);
       });
+  };
+
+  const fetchCoursesByColleges = (collegeIds) => {
+    if (collegeIds.length === 0) return;
+
+    const collegeIdString = collegeIds.join(",");
+    axiosInstance
+      .get(`/api/assessments/assessments/courses-by-college/?college_id=${collegeIdString}`)
+      .then((res) => {
+        setCourses(res.data);
+      })
+      .catch((err) => {
+        console.error("Error fetching courses:", err);
+        setCourses([]);
+      });
+  };
+
+  const handleCollegeChange = (selected) => {
+    setAssignedColleges(selected);
+    const collegeIds = selected.map((c) => c.value);
+
+    if (collegeIds.length > 0) {
+      fetchCoursesByColleges(collegeIds);
+    } else {
+      setCourses([]);
+      setSelectedCourses([]);
+    }
   };
 
   const handleAnswerChange = (questionId, optionId) => {
@@ -121,22 +160,24 @@ const QuestionPaper = () => {
 
   const handleUpdateAssessment = () => {
     if (assignedColleges.length === 0) {
-      notify("Please enter a subject and select at least one college");
+      notify("Please select at least one college");
       return;
     }
 
     const data = {
-      subject: newSubject,
-      assigned_to: assignedColleges.map(college => college.value), // Map to send college IDs
+      subject: newSubject || subject,
+      assigned_to: assignedColleges.map((college) => college.value),
+      courses: selectedCourses.map((course) => course.value),
     };
 
     axiosInstance
       .patch(`/api/assessments/assessments/${assessmentId}/`, data)
-      .then((response) => {
+      .then(() => {
         notify("Assessment updated successfully!");
-        fetchAssessmentDetails(); // Refresh assessment data
-        setSubject(newSubject); // Update local state
-        setAssignedColleges([]); // Reset selection
+        fetchAssessmentDetails();
+        setNewSubject("");
+        setAssignedColleges([]);
+        setSelectedCourses([]);
       })
       .catch((error) => {
         console.error("Error updating assessment:", error);
@@ -148,11 +189,8 @@ const QuestionPaper = () => {
 
   return (
     <CContainer fluid className="p-3 bg-light">
-      <h5>QP:<b>{questionPaperId || "Not Available..."}</b></h5>
-      <h5>Subject: <b>{subject || "Not Available"}</b></h5>
-      <h5>Recruiter: <b>{recruiter || "Not Available"}</b></h5>
+      <h5>QP: <b>{questionPaperId || "Not Available..."}</b></h5>
 
-      {/* Add Question Button */}
       <CRow className="mb-3">
         <CCol className="text-end">
           <CTooltip content="Add a Question" placement="top">
@@ -162,24 +200,60 @@ const QuestionPaper = () => {
           </CTooltip>
         </CCol>
       </CRow>
-
-      <CRow className="mb-3">
-        <CCol>
-          {/* Multi-select Dropdown for Colleges */}
+      <CRow>
+      <CCol md={5}>
+          {/* Subject Text Field (Read-Only) */}
+          <CFormLabel>Subject</CFormLabel>
+          <CFormInput value={subject?.trim() || "Not Available"} readOnly />
+        </CCol>
+        <CCol md={5}>
+          {/* Recruiter Text Field (Read-Only) */}
+          <CFormLabel>Recruiter</CFormLabel>
+          <CFormInput value={recruiter?.trim() || "Not Available"} readOnly />
+        </CCol>
+        </CRow>
+        <CRow className="align-items-end mb-3">
+        <CCol xs={5}>
+          <label><b>Select College</b></label>
           <Select
-            isMulti
+            isMulti={false}
             options={colleges.map((college) => ({
               value: college.id,
               label: college.college,
             }))}
             value={assignedColleges}
-            onChange={setAssignedColleges}
-            placeholder="Select Colleges"
+            onChange={(selected) => {
+              const selectedOption = selected ? [selected] : [];
+              setAssignedColleges(selectedOption);
+              const collegeIds = selectedOption.map((c) => c.value);
+
+              if (collegeIds.length > 0) {
+                fetchCoursesByColleges(collegeIds);
+              } else {
+                setCourses([]);
+                setSelectedCourses([]);
+              }
+            }}
+            placeholder="Select College"
           />
         </CCol>
-        <CCol>
-          {/* Submit Button */}
-          <CButton color="success" onClick={handleUpdateAssessment}>
+
+        <CCol xs={5}>
+          <label><b>Available Courses</b></label>
+          <Select
+            isMulti
+            options={courses.map((course) => ({
+              value: course.id,
+              label: course.name,
+            }))}
+            value={selectedCourses}
+            onChange={setSelectedCourses}
+            placeholder="Select Courses"
+          />
+        </CCol>
+
+        <CCol xs={2} className="d-flex align-items-end">
+          <CButton color="success" onClick={handleUpdateAssessment} className="w-100">
             Submit
           </CButton>
         </CCol>
@@ -213,7 +287,6 @@ const QuestionPaper = () => {
                               value={option.id}
                               checked={answers[question.id] === option.id}
                               onChange={() => handleAnswerChange(question.id, option.id)}
-                              className="disabled-checkbox"
                             />
                           ))}
                         </div>

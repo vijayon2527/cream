@@ -21,35 +21,19 @@ const notify = (message, type = "error") => toast[type](message);
 const UpdateAssessment = ({ assessment, onAssessmentUpdated, onClose }) => {
   const [formData, setFormData] = useState({
     title: "",
-    subject: "",
+    subject:"",
     is_active: true,
     is_timed: false,
     duration: ""
   });
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  // const [categories, setCategories] = useState([]);
-
-  // Fetch categories for selection
-  // useEffect(() => {
-  //   const fetchCategories = async () => {
-  //     try {
-  //       const categoryRes = await axiosInstance.get("/api/assessments/categories/");
-  //       setCategories(categoryRes.data);
-  //     } catch (err) {
-  //       console.error("Error fetching categories:", err);
-  //       notify("Error fetching categories", "error");
-  //     }
-  //   };
-  //   fetchCategories();
-  // }, []);
-
-  // Fetch assessment data if updating
+  
   useEffect(() => {
     if (assessment) {
       setFormData({
         title: assessment.title,
-        subject: assessment.subject,
+        subject:assessment.subject,
         is_active: assessment.is_active,
         is_timed: assessment.is_timed,
         duration: assessment.duration || ""
@@ -124,7 +108,7 @@ const UpdateAssessment = ({ assessment, onAssessmentUpdated, onClose }) => {
                 <CFormFeedback invalid>{formErrors.title}</CFormFeedback>
               </CCol>
               <CCol md="6" className="mb-3">
-                <CFormLabel>Subject</CFormLabel>
+                <CFormLabel>subject</CFormLabel>
                 <CFormInput
                   type="text"
                   name="subject"
@@ -135,8 +119,6 @@ const UpdateAssessment = ({ assessment, onAssessmentUpdated, onClose }) => {
                 <CFormFeedback invalid>{formErrors.subject}</CFormFeedback>
               </CCol>
             </CRow>
-
-
             <CRow>
               <CCol md="6" className="mb-3">
                 <CFormLabel>Is Timed</CFormLabel>

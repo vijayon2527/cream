@@ -92,7 +92,7 @@ const Assessments = () => {
             <tr>
               <th>#</th>
               <th>Title</th>
-              <th>Subject</th>
+              <th>subject</th>
               <th>Timed</th>
               <th>Duration</th>
               <th>Actions</th>
@@ -110,7 +110,7 @@ const Assessments = () => {
                     {assessment.title}
                   </span>
                 </td>
-                <td>{assessment.subject || "Uncategorized"}</td>
+                <td>{assessment.subject || "N/A"}</td>
                 <td>{assessment.is_timed ? "Yes" : "No"}</td>
                 <td>{assessment.duration || "N/A"}</td>
                 <td>

@@ -2,8 +2,14 @@ from rest_framework import serializers
 from .models import Question, Option,Category
 from rest_framework import serializers
 from .models import Assessment
+from users.models import *
+from courses.models import *
 from companies.models import *
 from instutions.models import *
+from rest_framework import serializers
+from .models import Assessment, Category, User
+
+
 class CategorySerializer(serializers.ModelSerializer):
     subcategories = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
     parent_name = serializers.CharField(source="parent.name", read_only=True)  # ✅ Fetch Parent Name
@@ -13,111 +19,127 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = ["id", "name", "description", "parent", "parent_name", "subcategories"]
 
 
-from rest_framework import serializers
-from .models import Assessment, Category, User
-
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = "__all__"
+
 
 class CompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Company
         fields = "__all__"
 
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = "__all__"
+
 
 class CollegeSerializer(serializers.ModelSerializer):
     class Meta:
         model = College
         fields = "__all__"
 
-# class AssessmentSerializer(serializers.ModelSerializer):
-#     # Foreign keys accept only IDs in POST/PUT but return nested objects in GET
-#     category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all(), write_only=True)
-#     company = serializers.PrimaryKeyRelatedField(queryset=Company.objects.all(), write_only=True)
-#     created_by = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), write_only=True)
-#     assigned_to = serializers.PrimaryKeyRelatedField(queryset=College.objects.all(), allow_null=True, write_only=True)
-
-#     category_detail = CategorySerializer(source="category", read_only=True)
-#     company_detail = CompanySerializer(source="company", read_only=True)
-#     created_by_detail = UserSerializer(source="created_by", read_only=True)
-#     assigned_to_detail = CollegeSerializer(source="assigned_to", read_only=True)
-
-#     class Meta:
-#         model = Assessment
-#         fields = [
-#             "id", "title", "description", "category", "category_detail",
-#             "company", "company_detail", "created_by", "created_by_detail",
-#             "assigned_to", "assigned_to_detail", "is_active", "is_timed",
-#             "duration", "created_at", "updated_at"
-#         ]
-#         read_only_fields = ["company", "created_by", "company_detail", "created_by_detail"]
-
-#     def to_representation(self, instance):
-#         """Customize GET response to show nested objects instead of IDs."""
-#         data = super().to_representation(instance)
-
-#         # Override default behavior to return nested objects in GET
-#         data["category"] = data.pop("category_detail")
-#         data["company"] = data.pop("company_detail")
-#         data["created_by"] = data.pop("created_by_detail")
-#         data["assigned_to"] = data.pop("assigned_to_detail") if instance.assigned_to else None
-
-#         return data
-
 
 class AssessmentSerializer(serializers.ModelSerializer):
-    question_paper_id = serializers.UUIDField(read_only=True)  # Ensure ID is returned
-
-    category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all(), write_only=True)
+    question_paper_id = serializers.UUIDField(read_only=True)
 
     category_detail = CategorySerializer(source="category", read_only=True)
     company_detail = CompanySerializer(source="company", read_only=True)
     created_by_detail = UserSerializer(source="created_by", read_only=True)
 
+    courses = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), many=True, required=False)
+
     class Meta:
         model = Assessment
         fields = [
-            "id", "title","question_paper_id","subject", "description", "category", "category_detail",
-            "company_detail","assigned_to", "created_by_detail",
-            "is_active", "is_timed",
-            "duration", "created_at", "updated_at"
+            "id", "title", "question_paper_id", "subject", "description", 
+            "category_detail", "company_detail", "assigned_to", "created_by_detail",
+            "courses", "is_active", "is_timed", "duration", 
+            "created_at", "updated_at"
         ]
         read_only_fields = ["id", "company", "created_by", "company_detail", "created_by_detail"]
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-
-        # Override default behavior to return nested objects in GET
         data["category"] = data.pop("category_detail")
         data["company"] = data.pop("company_detail")
         data["created_by"] = data.pop("created_by_detail")
-        # data["assigned_to"] = data.pop("assigned_to_detail") if instance.assigned_to else None
-
         return data
-    
-    def update(self, instance, validated_data):
-        # instance.subject = validated_data.get("subject", instance.subject)
 
+    def create(self, validated_data):
+        courses = validated_data.pop("courses", None)
+        assessment = super().create(validated_data)
+        if courses:
+            assessment.courses.set(courses)
+        return assessment
+
+    def update(self, instance, validated_data):
+        # Update basic fields
+        instance.title = validated_data.get("title", instance.title)
+        instance.subject = validated_data.get("subject", instance.subject)
+        instance.description = validated_data.get("description", instance.description)
+        instance.is_active = validated_data.get("is_active", instance.is_active)
+        instance.is_timed = validated_data.get("is_timed", instance.is_timed)
+        instance.duration = validated_data.get("duration", instance.duration)
+
+        # Set assigned_to if provided
         if "assigned_to" in validated_data:
-            assigned_colleges = validated_data["assigned_to"]
-            instance.assigned_to.set(assigned_colleges)  # ✅ Correct way to assign ManyToManyField
+            instance.assigned_to.set(validated_data.pop("assigned_to"))
+
+        # Set courses if provided
+        if "courses" in validated_data:
+            courses = validated_data.pop("courses")
+            instance.courses.set(courses)
+
+        # Set category if provided
+        if "category" in validated_data:
+            instance.category = validated_data["category"]
 
         instance.save()
         return instance
 
 
+class CourseSerializer(serializers.ModelSerializer):
+    colleges = serializers.StringRelatedField(many=True)  # or use another serializer if you want more info
+
+    class Meta:
+        model = Course
+        fields = ['id', 'name', 'colleges']
+
+
+class CollegeUserAssessmentSerializer(serializers.ModelSerializer):
+    """Serializer for fetching assessments assigned to a specific College User."""
+    class Meta:
+        model = Assessment
+        fields = ["id", "title", "subject", "description", "duration", "created_at",'question_paper_id']
+
+    def to_representation(self, instance):
+        request = self.context.get("request")
+        data = super().to_representation(instance)
+
+        if request and request.user.is_authenticated:
+            try:
+                college_user = CollegeUser.objects.get(user=request.user)
+                college = college_user.college
+
+                if college in instance.assigned_to.all():
+                    return data  # Return assessment details
+                else:
+                    return {}  # Return empty object if assessment is not assigned
+            except CollegeUser.DoesNotExist:
+                return {}  # Return empty object if user is not a CollegeUser
+
+        return data
 
 
 class OptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Option
         fields = ['id', 'text', 'is_correct']
+
 
 class QuestionSerializer(serializers.ModelSerializer):
     options = OptionSerializer(many=True, read_only=True)
@@ -131,6 +153,7 @@ class OptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Option
         fields = ['id', 'text', 'is_correct']
+
 
 class QuestionCreateSerializer(serializers.ModelSerializer):
     options = OptionSerializer(many=True, required=False)

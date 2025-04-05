@@ -111,14 +111,12 @@ const CreateAssessment = ({ onAssessmentCreated }) => {
                   onChange={handleInputChange}
                   invalid={!!formErrors.subject}
                 />
-                {formErrors.subject && <CFormFeedback invalid>{formErrors.subject}</CFormFeedback>}
+                <CFormFeedback invalid>{formErrors.subject}</CFormFeedback>
               </CCol>
             </CRow>
-
             <CRow>
-              {/* Is Timed Checkbox */}
-              <CCol md="6" className="mb-3 d-flex align-items-center">
-                <CFormLabel className="me-2">Is Timed</CFormLabel>
+              <CCol md="6" className="mb-3">
+                <CFormLabel>Is Timed</CFormLabel>
                 <input
                   type="checkbox"
                   name="is_timed"
