@@ -301,32 +301,17 @@ const CreateAssessment = ({ onAssessmentCreated }) => {
                 <CFormFeedback invalid>{formErrors.title}</CFormFeedback>
               </CCol>
               <CCol md="6" className="mb-3">
-                <CFormLabel>Description</CFormLabel>
+                <CFormLabel>Subject</CFormLabel>
                 <CFormInput
                   type="text"
-                  name="description"
-                  value={formData.description}
+                  name="subject"
+                  value={formData.subject}
                   onChange={handleInputChange}
-                  invalid={!!formErrors.description}
+                  invalid={!!formErrors.subject}
                 />
-                <CFormFeedback invalid>{formErrors.description}</CFormFeedback>
+                <CFormFeedback invalid>{formErrors.subject}</CFormFeedback>
               </CCol>
             </CRow>
-
-            <CRow>
-              <CCol md="6" className="mb-3">
-                <CFormLabel>Category</CFormLabel>
-                <CFormSelect name="category" value={formData.category} onChange={handleInputChange}>
-                  <option value="">Select Category</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </CFormSelect>
-              </CCol>
-            </CRow>
-
             <CRow>
               <CCol md="6" className="mb-3">
                 <CFormLabel>Is Timed</CFormLabel>

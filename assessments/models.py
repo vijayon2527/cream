@@ -2,6 +2,7 @@ from django.db import models,transaction
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from users.models import User
+from courses.models import Course
 from instutions.models import College
 from companies.models import Company
 import logging
@@ -47,6 +48,11 @@ class Assessment(models.Model):
         on_delete=models.CASCADE, 
         related_name="assessments"
     )
+    courses = models.ManyToManyField(
+        Course,
+        blank=True
+    )
+
     created_by = models.ForeignKey(
         User, 
         on_delete=models.CASCADE, 

@@ -13,4 +13,6 @@ router.register(r'categories', CategoryViewSet)
 urlpatterns = [
     path('', include(router.urls)),
     path('questions/<int:assessment_id>', QuestionViewSet.as_view({'get': 'list'}), name='assessment-questions'),
+    path("college-user-assessments/", CollegeUserAssessmentView.as_view(), name="college-user-assessments"),
+    path("questions/by-question-paper/<str:question_paper_id>/", QuestionsByQuestionPaperView.as_view(), name="questions-by-question-paper"),
 ]

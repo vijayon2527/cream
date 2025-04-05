@@ -15,62 +15,48 @@ import {
   CFormFeedback
 } from "@coreui/react";
 import { toast } from "react-toastify";
-import axiosInstance from "../../utils/axiosInstance"; // Make sure this points to your API instance
+import axiosInstance from "../../utils/axiosInstance"; // Ensure this points to your API instance
 
 const notify = (message, type = "error") => toast[type](message);
 
-const UpdateAssessment = ({ assessmentId, onAssessmentUpdated, onClose }) => {
+const UpdateAssessment = ({ assessment, onAssessmentUpdated, onClose }) => {
   const [formData, setFormData] = useState({
     title: "",
-    description: "",
-    category: "",
+    subject:"",
     is_active: true,
     is_timed: false,
     duration: ""
   });
-
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const [categories, setCategories] = useState([]);
+  // const [categories, setCategories] = useState([]);
 
-  // Fetch categories
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const categoryRes = await axiosInstance.get("/api/assessments/categories/");
-        setCategories(categoryRes.data);
-      } catch (err) {
-        console.error("Error fetching categories:", err);
-        notify("Error fetching categories", "error");
-      }
-    };
-    fetchCategories();
-  }, []);
+  // Fetch categories for selection
+  // useEffect(() => {
+  //   const fetchCategories = async () => {
+  //     try {
+  //       const categoryRes = await axiosInstance.get("/api/assessments/categories/");
+  //       setCategories(categoryRes.data);
+  //     } catch (err) {
+  //       console.error("Error fetching categories:", err);
+  //       notify("Error fetching categories", "error");
+  //     }
+  //   };
+  //   fetchCategories();
+  // }, []);
 
-  // Fetch assessment details for editing
+  // Fetch assessment data if updating
   useEffect(() => {
-    if (assessmentId) {
-      const fetchAssessmentData = async () => {
-        try {
-          const response = await axiosInstance.get(`/api/assessments/assessments/${assessmentId}`);
-          const data = response.data;
-          // Set the form data with the response data
-          setFormData({
-            title: data.title,
-            description: data.description,
-            category: data.category ? data.category.id : "", // Assuming category is an object and needs the `id`
-            is_active: data.is_active,
-            is_timed: data.is_timed,
-            duration: data.duration || ""
-          });
-        } catch (err) {
-          console.error("Error fetching assessment data:", err);
-          notify("Error fetching assessment data", "error");
-        }
-      };
-      fetchAssessmentData();
+    if (assessment) {
+      setFormData({
+        title: assessment.title,
+        subject:assessment.subject,
+        is_active: assessment.is_active,
+        is_timed: assessment.is_timed,
+        duration: assessment.duration || ""
+      });
     }
-  }, [assessmentId]);
+  }, [assessment]); // This ensures it fetches when the assessment changes
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -95,7 +81,7 @@ const UpdateAssessment = ({ assessmentId, onAssessmentUpdated, onClose }) => {
 
     try {
       const response = await axiosInstance.put(
-        `/api/assessments/assessments/${assessmentId}/`,
+        `/api/assessments/assessments/${assessment.id}/`, // Correctly use the ID for PUT request
         formData
       );
 
@@ -139,36 +125,17 @@ const UpdateAssessment = ({ assessmentId, onAssessmentUpdated, onClose }) => {
                 <CFormFeedback invalid>{formErrors.title}</CFormFeedback>
               </CCol>
               <CCol md="6" className="mb-3">
-                <CFormLabel>Description</CFormLabel>
+                <CFormLabel>subject</CFormLabel>
                 <CFormInput
                   type="text"
-                  name="description"
-                  value={formData.description}
+                  name="subject"
+                  value={formData.subject}
                   onChange={handleInputChange}
-                  invalid={!!formErrors.description}
+                  invalid={!!formErrors.subject}
                 />
-                <CFormFeedback invalid>{formErrors.description}</CFormFeedback>
+                <CFormFeedback invalid>{formErrors.subject}</CFormFeedback>
               </CCol>
             </CRow>
-
-            <CRow>
-              <CCol md="6" className="mb-3">
-                <CFormLabel>Category</CFormLabel>
-                <CFormSelect
-                  name="category"
-                  value={formData.category}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select Category</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </CFormSelect>
-              </CCol>
-            </CRow>
-
             <CRow>
               <CCol md="6" className="mb-3">
                 <CFormLabel>Is Timed</CFormLabel>
