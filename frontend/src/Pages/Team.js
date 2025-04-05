@@ -1,4 +1,5 @@
 import React from "react";
+const STATIC_URL = process.env.REACT_APP_STATIC_URL;
 
 const teachers = [
   { id: 1, image: "img/team-1.jpg", name: "Vijay Kumar", role: "Web Designer" },
@@ -26,7 +27,7 @@ const Team = () => {
             <div className="col-md-6 col-lg-3 text-center team mb-4" key={teacher.id}>
               <div className="team-item rounded overflow-hidden mb-2">
                 <div className="team-img position-relative">
-                  <img className="img-fluid" src={teacher.image} alt={teacher.name} />
+                  <img className="img-fluid" src={`${STATIC_URL}/${teacher.image}`} alt={teacher.name} />
                   <div className="team-social">
                     <a className="btn btn-outline-light btn-square mx-1" href="#"><i className="fab fa-twitter"></i></a>
                     <a className="btn btn-outline-light btn-square mx-1" href="#"><i className="fab fa-facebook-f"></i></a>

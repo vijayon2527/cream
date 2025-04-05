@@ -21,6 +21,7 @@ frontend/yarn-debug.log*
 frontend/yarn-error.log*
 
 frontend/.env
+frontend/.env.start
 frontend/.env.dev
 frontend/.env.prod
 */scripts

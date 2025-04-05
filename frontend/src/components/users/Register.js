@@ -178,16 +178,35 @@ const RegistrationForm = () => {
     <CContainer>
       <CForm onSubmit={handleSubmit} noValidate>
         <CFormLabel>First Name *</CFormLabel>
-        <CFormInput type="text" name="first_name" value={formData.first_name} onChange={handleInputChange} required />
+        <CFormInput 
+          type="text" 
+          name="first_name"
+          value={formData.first_name} 
+          onChange={handleInputChange} 
+          required
+          feedback="please provide a valid first_name"
+          />
 
         <CFormLabel>Last Name *</CFormLabel>
-        <CFormInput type="text" name="last_name" value={formData.last_name} onChange={handleInputChange} required />
+        <CFormInput 
+          type="text" 
+          name="last_name" 
+          value={formData.last_name} 
+          onChange={handleInputChange} 
+          required
+          feedback="please provide a valid last_name" 
+          />
 
         <CFormLabel>Email *</CFormLabel>
-        <CFormInput type="email" name="email" value={formData.email} onChange={handleInputChange} required />
-
-
-        
+        <CFormInput 
+          type="email" 
+          name="email" 
+          value={formData.email} 
+          onChange={handleInputChange} 
+          required
+          feedback="please provide a valid email" 
+          />
+                 
         <CFormLabel>Password *</CFormLabel>
         <CFormInput
           type="password"

@@ -21,7 +21,6 @@ const CreateCourse = ({ onCourseCreated, onClose }) => {
     name: "",
     code: "",
     highlights: "",
-    date: "",
   });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
@@ -33,7 +32,6 @@ const CreateCourse = ({ onCourseCreated, onClose }) => {
     if (!course.name.trim()) newErrors.name = "Course Name is required.";
     if (!course.code.trim()) newErrors.code = "Course Code is required.";
     if (!course.highlights.trim()) newErrors.highlights = "Course Highlights are required.";
-    if (!course.date) newErrors.date = "Course Date is required.";
     return newErrors;
   };
 
@@ -120,22 +118,7 @@ const CreateCourse = ({ onCourseCreated, onClose }) => {
             {errors.highlights && <div className="invalid-feedback">{errors.highlights}</div>}
           </CInputGroup>
         </div>
-
-        <div className="mb-3">
-          <CInputGroup>
-            <CInputGroupText><CIcon icon={cilCalendar} /></CInputGroupText>
-            <CFormInput
-              type="date"
-              name="date"
-              value={course.date}
-              onChange={handleInputChange}
-              className={errors.date ? "is-invalid" : ""}
-            />
-            {errors.date && <div className="invalid-feedback">{errors.date}</div>}
-          </CInputGroup>
-        </div>
-
-        <CButton type="submit" color="info" className="w-100">Create Course</CButton>
+       <CButton type="submit" color="info" className="w-100">Create Course</CButton>
       </CForm>
     </CCardBody>
   );

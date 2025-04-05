@@ -92,7 +92,6 @@ const CourseList = () => {
               <th>Name</th>
               <th>Highlights</th>
               <th>Code</th>
-              <th>Date</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -103,7 +102,6 @@ const CourseList = () => {
                 <td>{course.name}</td>
                 <td>{course.highlights}</td>
                 <td>{course.code}</td>
-                <td>{course.date ? new Date(course.date).toLocaleDateString() : "-"}</td>
                 <td>
                   <CIcon
                     icon={cilPen}

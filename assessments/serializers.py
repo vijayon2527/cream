@@ -4,6 +4,11 @@ from rest_framework import serializers
 from .models import Assessment
 from users.models import *
 from courses.models import *
+from companies.models import *
+from instutions.models import *
+from rest_framework import serializers
+from .models import Assessment, Category, User
+
 
 class CategorySerializer(serializers.ModelSerializer):
     subcategories = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
@@ -14,23 +19,23 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = ["id", "name", "description", "parent", "parent_name", "subcategories"]
 
 
-from rest_framework import serializers
-from .models import Assessment, Category, Company, User, College
-
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = "__all__"
+
 
 class CompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Company
         fields = "__all__"
 
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = "__all__"
+
 
 class CollegeSerializer(serializers.ModelSerializer):
     class Meta:
@@ -97,7 +102,6 @@ class AssessmentSerializer(serializers.ModelSerializer):
         return instance
 
 
-
 class CourseSerializer(serializers.ModelSerializer):
     colleges = serializers.StringRelatedField(many=True)  # or use another serializer if you want more info
 
@@ -105,8 +109,6 @@ class CourseSerializer(serializers.ModelSerializer):
         model = Course
         fields = ['id', 'name', 'colleges']
 
-
-        
 
 class CollegeUserAssessmentSerializer(serializers.ModelSerializer):
     """Serializer for fetching assessments assigned to a specific College User."""
@@ -133,14 +135,11 @@ class CollegeUserAssessmentSerializer(serializers.ModelSerializer):
         return data
 
 
-
-
-
-
 class OptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Option
         fields = ['id', 'text', 'is_correct']
+
 
 class QuestionSerializer(serializers.ModelSerializer):
     options = OptionSerializer(many=True, read_only=True)
@@ -154,6 +153,7 @@ class OptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Option
         fields = ['id', 'text', 'is_correct']
+
 
 class QuestionCreateSerializer(serializers.ModelSerializer):
     options = OptionSerializer(many=True, required=False)

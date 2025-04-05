@@ -1,6 +1,3 @@
-
-
-
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axiosInstance from "../../utils/axiosInstance";
@@ -214,18 +211,12 @@ const QuestionPaper = () => {
           <CFormLabel>Recruiter</CFormLabel>
           <CFormInput value={recruiter?.trim() || "Not Available"} readOnly />
         </CCol>
-        <CCol md={1}>
-          {/* Submit Button */}
-          <CButton color="success" onClick={handleUpdateAssessment}>
-            Submit
-          </CButton>
-        </CCol>
         </CRow>
-      <CRow className="mb-3">
-        <CCol xs={6}>
-          <label><b>Select Colleges</b></label>
+        <CRow className="align-items-end mb-3">
+        <CCol xs={5}>
+          <label><b>Select College</b></label>
           <Select
-            isMulti={false} // Make sure multi-select is disabled
+            isMulti={false}
             options={colleges.map((college) => ({
               value: college.id,
               label: college.college,
@@ -247,7 +238,7 @@ const QuestionPaper = () => {
           />
         </CCol>
 
-        <CCol xs={6}>
+        <CCol xs={5}>
           <label><b>Available Courses</b></label>
           <Select
             isMulti
@@ -260,7 +251,14 @@ const QuestionPaper = () => {
             placeholder="Select Courses"
           />
         </CCol>
+
+        <CCol xs={2} className="d-flex align-items-end">
+          <CButton color="success" onClick={handleUpdateAssessment} className="w-100">
+            Submit
+          </CButton>
+        </CCol>
       </CRow>
+
       <CCard>
         <CCardHeader className="bg-primary text-white">
           <h4 className="mb-0">Questions</h4>

@@ -48,10 +48,10 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "cp .env.dev .env && rm -rf build && react-scripts build",
-    "production": "cp .env.prod .env && rm -rf build && react-scripts build",
-    "test": "react-scripts test",
+    "start": "node -e \"require('fs-extra').copySync('.env.start', '.env')\" && react-scripts start",
+    "build": "node -e \"require('fs-extra').copySync('.env.dev', '.env')\" && node -e \"require('fs').rmSync('build', { recursive: true, force: true })\" && react-scripts build",
+    "production": "node -e \"require('fs-extra').copySync('.env.prod', '.env')\" && node -e \"require('fs').rmSync('build', { recursive: true, force: true })\" && react-scripts build",
+    "test": "node -e \"require('fs-extra').copySync('.env.test', '.env')\" && react-scripts test",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -74,6 +74,8 @@
   },
   "devDependencies": {
     "autoprefixer": "^10.4.20",
-    "sass": "^1.81.0"
+    "dotenv-cli": "^8.0.0", 
+    "sass": "^1.81.0",
+    "fs-extra": "^11.2.0"
   }
 }

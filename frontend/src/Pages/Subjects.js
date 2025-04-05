@@ -2,7 +2,7 @@ import React from "react";
 
 
 const subjects = [
-    { id: 1, name: "Web Design", image: "./img/cat-1.jpg" },
+    { id: 1, name: "Web Design", image: "img/cat-1.jpg" },
     { id: 2, name: "Development", image: "img/cat-2.jpg" },
     { id: 3, name: "Game Design", image: "img/cat-3.jpg" },
     { id: 4, name: "Apps Design", image: "img/cat-4.jpg" },
@@ -11,7 +11,8 @@ const subjects = [
     { id: 7, name: "Content Writing", image: "img/cat-7.jpg" },
     { id: 8, name: "SEO", image: "img/cat-8.jpg" },
   ];
-  
+  const STATIC_URL = process.env.REACT_APP_STATIC_URL;
+
   const Subjects = () => {
     return (
       <div className="container-fluid py-5">
@@ -24,7 +25,7 @@ const subjects = [
             {subjects.map((subject) => (
               <div className="col-lg-3 col-md-6 mb-4" key={subject.id}>
                 <div className="cat-item position-relative overflow-hidden rounded mb-2">
-                  <img className="img-fluid" src={subject.image} alt={subject.name} />
+                  <img className="img-fluid" src={`${STATIC_URL}/${subject.image}`} alt={subject.name} />
                   <a className="cat-overlay text-white text-decoration-none" href="">
                     <h4 className="text-white font-weight-medium">{subject.name}</h4>
                     <span>100 Courses</span>

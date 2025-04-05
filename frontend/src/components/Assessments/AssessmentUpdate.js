@@ -8,7 +8,6 @@ import {
   CRow,
   CCol,
   CFormInput,
-  CFormSelect,
   CCard,
   CCardBody,
   CCardHeader,
@@ -29,23 +28,7 @@ const UpdateAssessment = ({ assessment, onAssessmentUpdated, onClose }) => {
   });
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  // const [categories, setCategories] = useState([]);
-
-  // Fetch categories for selection
-  // useEffect(() => {
-  //   const fetchCategories = async () => {
-  //     try {
-  //       const categoryRes = await axiosInstance.get("/api/assessments/categories/");
-  //       setCategories(categoryRes.data);
-  //     } catch (err) {
-  //       console.error("Error fetching categories:", err);
-  //       notify("Error fetching categories", "error");
-  //     }
-  //   };
-  //   fetchCategories();
-  // }, []);
-
-  // Fetch assessment data if updating
+  
   useEffect(() => {
     if (assessment) {
       setFormData({

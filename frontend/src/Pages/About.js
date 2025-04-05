@@ -1,4 +1,5 @@
 import React from "react";
+const STATIC_URL = process.env.REACT_APP_STATIC_URL;
 
 const About = () => {
   
@@ -7,7 +8,7 @@ const About = () => {
         <div className="container py-5">
           <div className="row align-items-center">
             <div className="col-lg-5">
-              <img className="img-fluid rounded mb-4 mb-lg-0" src="img/about.jpg" alt="About Us" />
+              <img className="img-fluid rounded mb-4 mb-lg-0" src={`${STATIC_URL}/img/about.jpg`} alt="About Us" />
             </div>
             <div className="col-lg-7">
               <div className="text-left mb-4">
