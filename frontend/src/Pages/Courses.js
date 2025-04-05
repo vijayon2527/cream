@@ -1,4 +1,5 @@
 import React from "react";
+const STATIC_URL = process.env.REACT_APP_STATIC_URL;
 
 const courses = [
   {
@@ -80,7 +81,7 @@ const Courses = () => {
           {courses.map((course) => (
             <div className="col-lg-4 col-md-6 mb-4" key={course.id}>
               <div className="rounded overflow-hidden mb-2">
-                <img className="img-fluid" src={course.image} alt={course.title} />
+                <img className="img-fluid" src={`${STATIC_URL}/${course.image}`}alt={course.title} />
                 <div className="bg-secondary p-4">
                   <div className="d-flex justify-content-between mb-3">
                     <small className="m-0">

@@ -55,7 +55,7 @@ const CollegeProfile = () => {
           setOriginalData(response.data);
           setCollegeId(response.data.id);
           if (response.data.logo) {
-            setLogoPreview(BASE_URL + response.data.logo);
+            // setLogoPreview(BASE_URL + response.data.logo);
           }
         }
       } catch (err) {
@@ -77,7 +77,7 @@ const CollegeProfile = () => {
     fetchCollegeData();
     fetchCourses();
   }, []);
-
+  console.log("dsffdsfsdfsdf", formData);
   const handleInputChange = (event) => {
     const { name, value } = event.target;
     setFormData((prevState) => ({
@@ -98,7 +98,7 @@ const CollegeProfile = () => {
     const file = event.target.files[0];
     if (file) {
       setSelectedLogo(file);
-      setLogoPreview(URL.createObjectURL(file));
+      // setLogoPreview(URL.createObjectURL(file));
     }
   };
 
@@ -140,7 +140,11 @@ const CollegeProfile = () => {
         formDataToSend,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
-  
+      console.log(formDataToSend);
+      console.log("BASE_URL:", BASE_URL);
+      console.log("formData.logo:", formData.logo);
+      console.log("logoPreview:", logoPreview);
+
       // Handle successful response
       if (response.status === 200) {
         notify("College updated successfully!", "success");
@@ -183,8 +187,8 @@ const CollegeProfile = () => {
             <h3>{formData.college || "College Name"}</h3>
             <div style={{ display: "inline-block", position: "relative" }}>
               <img
-                src={logoPreview || "https://via.placeholder.com/150"}
-                alt="College Logo"
+                // src={logoPreview || "https://via.placeholder.com/150"}
+                src={ `${BASE_URL}${formData.logo}`}
                 className="rounded-circle"
                 style={{
                   width: "150px",

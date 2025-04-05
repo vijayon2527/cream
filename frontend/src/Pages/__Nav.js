@@ -59,17 +59,10 @@ const Navbar = () => {
             <NavLink to="/" className="nav-item nav-link" activeClassName="active">Home</NavLink>
             <NavLink to="/about" className="nav-item nav-link" activeClassName="active">About</NavLink>
             <NavLink to="/colleges" className="nav-item nav-link" activeClassName="active">Colleges</NavLink>
-            <NavLink to="/team" className="nav-item nav-link" activeClassName="active">Teachers</NavLink>
+            <NavLink to="/team" className="nav-item nav-link" activeClassName="active">About Team</NavLink>
             <NavLink to="/companies" className="nav-item nav-link" activeClassName="active">Companies</NavLink>
-            <NavLink to="" className="nav-item nav-link" activeClassName="active">InterShip</NavLink>
-            <div className="nav-item dropdown">
-              <NavLink to="/blog" className="nav-link dropdown-toggle" data-bs-toggle="dropdown">Blog</NavLink>
-              <div className="dropdown-menu rounded-0 m-0">
-                <NavLink to="/blog" className="dropdown-item" activeClassName="active">Blog List</NavLink>
-                <NavLink to="/single" className="dropdown-item" activeClassName="active">Blog Detail</NavLink>
-              </div>
-            </div>
-            <NavLink to="/contact" className="nav-item nav-link" activeClassName="active">Contact</NavLink>
+            <NavLink to="" className="nav-item nav-link" activeClassName="active">IntermShips</NavLink>
+            <NavLink to="/contact" className="nav-item nav-link" activeClassName="active">Contact Us</NavLink>
           </div>
           <NavLink className="btn btn-primary py-2 px-4 ml-auto d-none d-lg-block" to="/registration">
             Login

@@ -43,6 +43,7 @@ class CollegeProfileView(APIView):
         try:
             college_user = CollegeUser.objects.get(user=request.user)
             college_data = CollegeSerializer(college_user.college).data
+            print(college_data)
             return Response(college_data, status=200)
         except CollegeUser.DoesNotExist:
             return Response({"error": "User is not associated with any college."}, status=404)

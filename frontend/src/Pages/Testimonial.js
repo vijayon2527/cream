@@ -1,4 +1,5 @@
 import React from "react";
+const STATIC_URL = process.env.REACT_APP_STATIC_URL;
 
 const testimonials = [
   { text: "This platform helped me a lot!", img: "img/testimonial-1.jpg", name: "Client 1", profession: "Student" },
@@ -16,7 +17,7 @@ const Testimonial = () => (
             <div key={testimonial.id} className="col-lg-8 text-center mb-4">
               <i className="fa fa-3x fa-quote-left text-primary mb-4"></i>
               <h4 className="font-weight-normal mb-4">{testimonial.text}</h4>
-              <img className="img-fluid mx-auto mb-3" src={testimonial.img} alt={testimonial.name} />
+              <img className="img-fluid mx-auto mb-3" src={`${STATIC_URL}/${testimonial.img}`} alt={testimonial.name} />
               <h5 className="m-0">{testimonial.name}</h5>
               <span>{testimonial.profession}</span>
             </div>

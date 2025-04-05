@@ -20,7 +20,6 @@ const CourseUpdate = ({ onCourseUpdated, courseId, onClose }) => {
     courseName: '',
     courseCode: '',
     courseHighlights: '',
-    courseDate: '',
   });
 
   const [formErrors, setFormErrors] = useState({
@@ -156,17 +155,6 @@ const CourseUpdate = ({ onCourseUpdated, courseId, onClose }) => {
             onChange={handleInputChange}
           />
         </div>
-
-        <div className="mb-3">
-          <CFormLabel>Course Date</CFormLabel>
-          <CFormInput
-            type="date"
-            name="courseDate"
-            value={formData.courseDate}
-            onChange={handleInputChange}
-          />
-        </div>
-
         <CButton type="submit" color="info" className="w-100" disabled={isLoading}>
           {isLoading ? <CSpinner size="sm" /> : 'Update Course'}
         </CButton>

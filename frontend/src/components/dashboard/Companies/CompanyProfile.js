@@ -20,8 +20,6 @@ import { faCamera, faPencilAlt, faArrowLeft } from '@fortawesome/free-solid-svg-
 import axiosInstance from '../../../utils/axiosInstance';
 
 const notify = (message, type = 'error') => toast[type](message);
-const BASE_URL = "http://127.0.0.1:8000";
-
 const CompanyProfile = () => {
   const [formData, setFormData] = useState({
     company: '',
@@ -48,10 +46,6 @@ const CompanyProfile = () => {
         const response = await axiosInstance.get('api/companies/companies/profile/');
         if (response.data) {
           setFormData(response.data);
-          setOriginalData(response.data);
-          if (response.data.logo) {
-            setLogoPreview(response.data.logo.startsWith('http') ? response.data.logo : `${BASE_URL}${response.data.logo}`);
-          }
         }
       } catch (err) {
         notify('Error fetching company data.');
@@ -94,9 +88,6 @@ const CompanyProfile = () => {
       if (response.status === 200) {
         notify('Company updated successfully!', 'success');
         setFormData(response.data);
-        if (response.data.logo) {
-          setLogoPreview(response.data.logo.startsWith('http') ? response.data.logo : `${BASE_URL}${response.data.logo}`);
-        }
       } else {
         notify('Update failed. Please try again.');
       }
@@ -109,10 +100,10 @@ const CompanyProfile = () => {
 
   const handleCancel = () => {
     setFormData(originalData);
-    setLogoPreview(originalData.logo ? BASE_URL + originalData.logo : null);
+    setLogoPreview(originalData.logo ? originalData.logo : null);
     setIsEditing(false);
   };
-
+  
   return (
     <CContainer>
       <CCard className="shadow-lg">
@@ -133,7 +124,7 @@ const CompanyProfile = () => {
             <h3>{formData.company || 'Company Name'}</h3>
             <div style={{ display: 'inline-block', position: 'relative' }}>
               <img
-                src={logoPreview || 'https://via.placeholder.com/150'}
+                src={formData.logo}
                 alt="Company Logo"
                 className="rounded-circle"
                 style={{ width: '150px', height: '150px', objectFit: 'cover', border: '2px solid #ddd' }}
