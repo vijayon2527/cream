@@ -10,6 +10,7 @@ const UserList = React.lazy(() => import('../users/UserList'));
 const CollegeCourses = React.lazy(() => import('./Colleges/CollegeCourses'));
 const StudentList = React.lazy(() => import('./Students/StudentList'));
 const CompanyProfile = React.lazy(() => import('./Companies/CompanyProfile'));
+const AdminAssessment = React.lazy(() => import('../Assessments/AdminAssessment'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -141,6 +142,14 @@ const routes = [
   path: '/dashboard/placementofficerassessment', 
   name: 'TpoAssessment', 
   element:TpoAssessment, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/adminassessment', 
+  name: 'AdminAssessment', 
+  element:AdminAssessment, 
   requiredRoles: [
     Roles.VIEW_ROLE,
   ] 

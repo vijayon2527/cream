@@ -1,10 +1,11 @@
-from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from .models import *
 from .serializers import *
 from rest_framework import viewsets
+from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework import generics,permissions
 
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all().order_by("name")  
@@ -37,17 +38,6 @@ class AssessmentViewSet(viewsets.ModelViewSet):
         # Auto-assign values
         serializer.save(company=company_user.company, created_by=user)
     
-    def update(self, request, *args, **kwargs):
-        """Override default update to handle custom logic."""
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=True)
-
-        # Validate and save the updated instance
-        serializer.is_valid(raise_exception=True)
-        self.perform_update(serializer)
-
-        return Response(serializer.data, status=status.HTTP_200_OK) 
-    
     def patch(self, request, *args, **kwargs):
         instance = self.get_object()
         data = request.data
@@ -56,13 +46,9 @@ class AssessmentViewSet(viewsets.ModelViewSet):
         if 'assigned_to' in data:
             instance.assigned_to = data['assigned_to']
 
-        if 'courses' in data:
-            instance.courses = data['courses']
-
         instance.save()
         return Response({"message": "Assessment updated successfully"}, status=status.HTTP_200_OK)
-
-
+    
     @action(detail=False, methods=["get"], url_path="courses-by-college")
     def get_courses_by_college(self, request):
         college_ids = request.query_params.get("college_id")
@@ -79,9 +65,9 @@ class AssessmentViewSet(viewsets.ModelViewSet):
             return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework import generics, permissions
 
 class QuestionViewSet(viewsets.ModelViewSet):
     queryset = Question.objects.all()
@@ -146,3 +132,12 @@ class QuestionsByQuestionPaperView(ListAPIView):
     def get_queryset(self):
         question_paper_id = self.kwargs["question_paper_id"]
         return Question.objects.filter(assessment__question_paper_id=question_paper_id)
+    
+
+class SuperAdminAssessmentHistoryView(generics.ListAPIView):
+    """
+    View for Super Admin to see all assessments and their assignment history.
+    """
+    queryset = Assessment.objects.all().order_by("-created_at")
+    serializer_class = SuperAdminAssessmentHistorySerializer
+    permission_classes = [permissions.IsAuthenticated]

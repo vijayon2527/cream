@@ -198,3 +198,26 @@ class QuestionCreateSerializer(serializers.ModelSerializer):
         # Save the updated instance
         instance.save()
         return instance
+    
+
+
+class SuperAdminAssessmentHistorySerializer(serializers.ModelSerializer):
+    company = CompanySerializer()
+    assigned_to = serializers.SerializerMethodField()
+    courses = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Assessment
+        fields = [
+            "id", "title", "subject", "description", "duration", "created_at", "question_paper_id",
+            "company","assigned_to","courses"
+        ]
+
+    def get_company(self, obj):
+        return obj.company if obj.company else None
+
+    def get_assigned_to(self, obj):
+        return [college.college for college in obj.assigned_to.all()]
+
+    def get_courses(self, obj):
+        return [course.name for course in obj.courses.all()]

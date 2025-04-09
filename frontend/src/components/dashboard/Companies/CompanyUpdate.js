@@ -23,7 +23,7 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
     city: "",
     state: "",
     recruiter: "",
-    recruiter_email: "",
+    recruiter_email:"",
     mobile: "",
     logo: null,
   });
@@ -34,14 +34,12 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
   useEffect(() => {
     const fetchCompany = async () => {
       try {
-        console.log("Fetching company data...");
         const response = await axiosInstance.get(`/api/companies/${companyId}/`);
         setCompany({ ...response.data, logo: response.data.logo || null });
       } catch (error) {
         console.error("Error fetching company details:", error);
       }
     };
-
     if (companyId) fetchCompany();
   }, [companyId]);
 
@@ -57,30 +55,37 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
     }
   };
 
+  const validateForm = () => {
+    let newErrors = {};
+    Object.keys(company).forEach((key) => {
+      if (!company[key] && key !== "logo") {
+        newErrors[key] = "This field is required";
+      }
+    });
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Submit button clicked! ✅");
-
+    if (!validateForm()) return;
     setLoading(true);
     try {
       const formData = new FormData();
       Object.keys(company).forEach((key) => {
-        if (company[key]) {
+        if (key === "logo" && company.logo instanceof File) {
+          formData.append(key, company.logo);
+        } else if (key !== "logo") {
           formData.append(key, company[key]);
         }
       });
-
-      console.log("Submitting Form Data:", [...formData.entries()]);
-
       const response = await axiosInstance.put(
         `/api/companies/${companyId}/`,
         formData,
-        { headers: { "Content-Type": "multipart/form-data", "Accept": "application/json" } }
+        { headers: { "Content-Type": "multipart/form-data" } }
       );
-
-      console.log("Update Response:", response.data);
       onCompanyUpdated(response.data);
-      toast.success("Company updated successfully! 🎉");
+      toast.success("Company updated successfully!");
       onClose();
     } catch (err) {
       console.error("Update Error:", err.response?.data);
@@ -94,7 +99,7 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
     <CCardBody>
       <CForm onSubmit={handleSubmit} noValidate>
         <CRow className="mb-3">
-          {["companyid", "company", "company_type", "business", "address", "city", "recruiter_email", "state", "recruiter", "mobile"].map((field, index) => (
+          {["companyid", "company", "company_type", "business", "address", "city","recruiter_email", "state", "recruiter", "mobile"].map((field, index) => (
             <CCol md={6} key={index} className="mb-3">
               <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
               <CFormInput
@@ -102,7 +107,9 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
                 name={field}
                 value={company[field]}
                 onChange={handleChange}
+                invalid={!!errors[field]}
               />
+              <CFormFeedback invalid>{errors[field]}</CFormFeedback>
             </CCol>
           ))}
           <CCol md={6} className="mb-3">

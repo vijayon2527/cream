@@ -10,7 +10,7 @@ const Navbar = () => {
           <div className="col-lg-3">
             <NavLink to="/" className="text-decoration-none">
               <h1 className="m-0">
-                <span className="text-primary">CREAM</span>PORTAL
+                <span className="text-primary">CREAM</span>
               </h1>
             </NavLink>
           </div>
@@ -61,7 +61,7 @@ const Navbar = () => {
             <NavLink to="/colleges" className="nav-item nav-link" activeClassName="active">Colleges</NavLink>
             <NavLink to="/team" className="nav-item nav-link" activeClassName="active">About Team</NavLink>
             <NavLink to="/companies" className="nav-item nav-link" activeClassName="active">Companies</NavLink>
-            <NavLink to="" className="nav-item nav-link" activeClassName="active">IntermShips</NavLink>
+            <NavLink to="" className="nav-item nav-link" activeClassName="active">Internship</NavLink>
             <NavLink to="/contact" className="nav-item nav-link" activeClassName="active">Contact Us</NavLink>
           </div>
           <NavLink className="btn btn-primary py-2 px-4 ml-auto d-none d-lg-block" to="/registration">

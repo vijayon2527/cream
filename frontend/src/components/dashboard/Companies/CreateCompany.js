@@ -77,9 +77,12 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
+      console.log("Company Created Response", response.data);
       notify(response.data.message || "Company created successfully!");
       setMessage(response.data.message || "Company created successfully!");
-      onCompanyCreated(response.data.data);
+
+      const newCompany = response.data.data || response.data;
+      onCompanyCreated(newCompany);
       onClose();
 
       setCompany({
@@ -135,7 +138,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
             {["state", "recruiter", "mobile", "recruiter_email"].map((field) => (
               <div className="mb-3" key={field}>
                 <CFormInput
-                  type={field === "mobile" ? "tel" : field === "recruiteremail" ? "email" : "text"}
+                  type={field === "mobile" ? "tel" : field === "recruiter_email" ? "email" : "text"}
                   name={field}
                   value={company[field]}
                   onChange={handleChange}

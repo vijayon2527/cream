@@ -1,5 +1,5 @@
 import React from "react";
-const STATIC_URL = process.env.REACT_APP_STATIC_URL;
+import "@fortawesome/fontawesome-free/css/all.min.css"; // Import Font Awesome
 
 const teachers = [
   { id: 1, image: "img/team-1.jpg", name: "Vijay Kumar", role: "Web Designer" },
@@ -11,6 +11,8 @@ const teachers = [
   { id: 7, image: "img/team-3.jpg", name: "Veena", role: "Backend Developer" },
   { id: 8, image: "img/team-4.jpg", name: "Ramya", role: "AI Engineer" }
 ];
+
+const STATIC_URL = process.env.REACT_APP_STATIC_URL || "";
 
 const Team = () => {
   return (
@@ -29,9 +31,18 @@ const Team = () => {
                 <div className="team-img position-relative">
                   <img className="img-fluid" src={`${STATIC_URL}/${teacher.image}`} alt={teacher.name} />
                   <div className="team-social">
-                    <a className="btn btn-outline-light btn-square mx-1" href="#"><i className="fab fa-twitter"></i></a>
-                    <a className="btn btn-outline-light btn-square mx-1" href="#"><i className="fab fa-facebook-f"></i></a>
-                    <a className="btn btn-outline-light btn-square mx-1" href="#"><i className="fab fa-linkedin-in"></i></a>
+                    <a className="btn btn-outline-light btn-square mx-1" href="https://twitter.com" target="_blank" rel="noopener noreferrer">
+                      <i className="fab fa-twitter"></i>
+                    </a>
+                    <a className="btn btn-outline-light btn-square mx-1" href="https://facebook.com" target="_blank" rel="noopener noreferrer">
+                      <i className="fab fa-facebook-f"></i>
+                    </a>
+                    <a className="btn btn-outline-light btn-square mx-1" href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
+                      <i className="fab fa-linkedin-in"></i>
+                    </a>
+                    <a className="btn btn-outline-light btn-square mx-1" href="https://instagram.com" target="-blank" rel="noopener noreferrer">
+                     <i className="fab fa-instagram"></i>
+                    </a> 
                   </div>
                 </div>
                 <div className="bg-secondary p-4">
