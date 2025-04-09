@@ -2,8 +2,11 @@ from django.urls import path
 from rest_framework_simplejwt.views import TokenVerifyView
 from  .import  views 
 from .views import get_logged_in_user
+from .views import get_csrf_token
+
 
 urlpatterns = [
+    path('csrf-cookie/', get_csrf_token),
     path('token/', views.AGPTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('token/refresh/', views.AGPTokenRefreshView.as_view(), name='token_refresh'),
     path('token/verify/', TokenVerifyView.as_view(), name='token_verify'),
