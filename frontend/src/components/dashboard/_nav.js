@@ -64,7 +64,7 @@ const adminNavItems = [
   {
     component: CNavItem,
     name: 'Assessments',
-    to: '/dashboard/assessment',
+    to: '/dashboard/adminassessment',
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
