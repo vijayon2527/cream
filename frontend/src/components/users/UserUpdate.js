@@ -18,65 +18,87 @@ const UserUpdate = ({ userId, onUserUpdated, onClose }) => {
     first_name: "",
     last_name: "",
     email: "",
-    role: "",
-    is_active: true,
     user_type: "",
+    role: "",
+    college: "",
+    company: "",
+    is_active: true,
   });
-  const [loading, setLoading] = useState(false);
+
   const [roles, setRoles] = useState([]);
+  const [colleges, setColleges] = useState([]);
+  const [companies, setCompanies] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [validated, setValidated] = useState(false);
 
-  // Fetch User Data
   useEffect(() => {
-    const fetchUserData = async () => {
-      setLoading(true);
-      try {
-        const { data: fetchedUser } = await axiosInstance.get(`/api/users/detail/${userId}/`);
-
-        setUserData({
-          first_name: fetchedUser.first_name || "",
-          last_name: fetchedUser.last_name || "",
-          email: fetchedUser.email || "",
-          role: fetchedUser.role || "", // Ensure role is set correctly
-          is_active: fetchedUser.is_active, // Boolean value
-          user_type: fetchedUser.user_type || "",
-        });
-
-        // Fetch roles based on user type
-        if (fetchedUser.user_type) {
-          fetchRoles(fetchedUser.user_type);
-        }
-      } catch (err) {
-        setError("Error fetching user data.");
-        toast.error("Error fetching user data.");
-      }
-      setLoading(false);
-    };
-
     fetchUserData();
-  }, [userId]);
+    fetchColleges();
+    fetchCompanies();
+  }, []);
 
-  // Fetch Roles based on user type
-  const fetchRoles = async (userType) => {
-    if (!userType) return;
-
+  const fetchUserData = async () => {
+    setLoading(true);
     try {
-      const { data } = await axiosInstance.get(`/api/users/role-list/${userType}/`);
-      setRoles(data); // Expecting [{ id: 1, name: 'Admin' }, ...]
+      const { data } = await axiosInstance.get(`/api/users/detail/${userId}/`);
+      setUserData({
+        first_name: data.first_name || "",
+        last_name: data.last_name || "",
+        email: data.email || "",
+        user_type: data.user_type || "",
+        role: data.role || "",
+        college: data.college?.id || "",  // ✅ fixed
+        company: data.company?.id || "",  // ✅ fixed
+      });
+
+      if (data.user_type) {
+        fetchRoles(data.user_type);
+      }
     } catch (err) {
-      setError("Error fetching roles.");
-      toast.error("Error fetching roles.");
+      toast.error("Failed to load user data.");
+      setError("Failed to load user data.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Handle input changes
+  const fetchColleges = async () => {
+    try {
+      const res = await axiosInstance.get("/api/instutions/colleges/");
+      setColleges(res.data);
+    } catch {
+      toast.error("Failed to fetch colleges.");
+    }
+  };
+
+  const fetchCompanies = async () => {
+    try {
+      const res = await axiosInstance.get("/api/companies/");
+      setCompanies(res.data);
+    } catch {
+      toast.error("Failed to fetch companies.");
+    }
+  };
+
+  const fetchRoles = async (userType) => {
+    try {
+      const res = await axiosInstance.get(`/api/users/role-list/${userType}/`);
+      setRoles(res.data || []);
+    } catch {
+      toast.error("Failed to fetch roles.");
+    }
+  };
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
 
-    setUserData((prevState) => ({
-      ...prevState,
+    setUserData((prev) => ({
+      ...prev,
       [name]: name === "is_active" ? value === "true" : value,
+      ...(name === "user_type"
+        ? { role: "", college: "", company: "" }
+        : {}),
     }));
 
     if (name === "user_type") {
@@ -84,34 +106,34 @@ const UserUpdate = ({ userId, onUserUpdated, onClose }) => {
     }
   };
 
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     setValidated(true);
+    setError(null);
+    setLoading(true);
 
     const payload = {
       first_name: userData.first_name,
       last_name: userData.last_name,
       email: userData.email,
-      role: userData.role ? parseInt(userData.role, 10) : null, // Ensure role is an integer
-      is_active: userData.is_active,
       user_type: userData.user_type,
+      role: userData.role,
+      college: userData.user_type === "COLLEGE" ? userData.college : null,
+      company: userData.user_type === "COMPANY" ? userData.company : null,
     };
 
-    console.log("Sending payload:", payload); // Debugging
-
-    setLoading(true);
     try {
-      const response = await axiosInstance.put(`/api/users/update/${userId}/`, payload);
-      console.log("Response:", response.data);
-
-      onUserUpdated(response.data);
-      onClose();
+      const res = await axiosInstance.put(`/api/users/update/${userId}/`, payload);
       toast.success("User updated successfully!");
+      if (onUserUpdated) onUserUpdated(res.data);
+      if (onClose) onClose();
     } catch (err) {
-      console.error("Error updating user:", err.response?.data || err.message);
-      setError(err.response?.data?.message || "Error updating user details.");
-      toast.error("Error updating user details.");
+      const errMsg =
+        err.response?.data?.detail ||
+        err.response?.data?.message ||
+        "Failed to update user.";
+      toast.error(errMsg);
+      setError(errMsg);
     } finally {
       setLoading(false);
     }
@@ -119,7 +141,7 @@ const UserUpdate = ({ userId, onUserUpdated, onClose }) => {
 
   if (loading) {
     return (
-      <div style={{ display: "flex", justifyContent: "center", padding: "2rem" }}>
+      <div className="d-flex justify-content-center py-4">
         <CSpinner color="primary" />
       </div>
     );
@@ -131,14 +153,14 @@ const UserUpdate = ({ userId, onUserUpdated, onClose }) => {
       <CForm className="row g-3 needs-validation" noValidate validated={validated} onSubmit={handleSubmit}>
         <CCol md={12}>
           <CFormLabel>First Name *</CFormLabel>
-          <CFormInput type="text" name="first_name" value={userData.first_name} onChange={handleInputChange} required />
+          <CFormInput name="first_name" value={userData.first_name} onChange={handleInputChange} required />
         </CCol>
         <CCol md={12}>
           <CFormLabel>Last Name *</CFormLabel>
-          <CFormInput type="text" name="last_name" value={userData.last_name} onChange={handleInputChange} required />
+          <CFormInput name="last_name" value={userData.last_name} onChange={handleInputChange} required />
         </CCol>
         <CCol md={12}>
-          <CFormLabel>Email (User Name) *</CFormLabel>
+          <CFormLabel>Email *</CFormLabel>
           <CFormInput type="email" name="email" value={userData.email} onChange={handleInputChange} required />
         </CCol>
         <CCol md={12}>
@@ -150,18 +172,48 @@ const UserUpdate = ({ userId, onUserUpdated, onClose }) => {
             <option value="PLATFORM">Platform</option>
           </CFormSelect>
         </CCol>
+
+        {userData.user_type === "COLLEGE" && (
+          <CCol md={12}>
+            <CFormLabel>College *</CFormLabel>
+            <CFormSelect name="college" value={userData.college} onChange={handleInputChange} required>
+              <option value="">Select College</option>
+              {colleges.map((college) => (
+                <option key={college.id} value={college.id}>
+                  {college.college}
+                </option>
+              ))}
+            </CFormSelect>
+          </CCol>
+        )}
+
+        {userData.user_type === "COMPANY" && (
+          <CCol md={12}>
+            <CFormLabel>Company *</CFormLabel>
+            <CFormSelect name="company" value={userData.company} onChange={handleInputChange} required>
+              <option value="">Select Company</option>
+              {companies.map((company) => (
+                <option key={company.id} value={company.id}>
+                  {company.company}
+                </option>
+              ))}
+            </CFormSelect>
+          </CCol>
+        )}
+
         <CCol md={12}>
           <CFormLabel>Role *</CFormLabel>
           <CFormSelect name="role" value={userData.role} onChange={handleInputChange} required>
             <option value="">Select Role</option>
-            {roles.map((role) => (
-              <option key={role} value={role}>
+            {roles.map((role, index) => (
+              <option key={index} value={role}>
                 {role}
               </option>
             ))}
           </CFormSelect>
         </CCol>
-        <CButton color="primary" type="submit" className="mt-3">
+
+        <CButton type="submit" color="primary" className="mt-3">
           Update Changes
         </CButton>
       </CForm>

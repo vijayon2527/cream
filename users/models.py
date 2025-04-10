@@ -141,7 +141,7 @@ class CompanyUser(models.Model):
     company = models.ForeignKey(Company, on_delete=models.SET_NULL, null=True, blank=True, related_name='employees')
     role = models.CharField(max_length=30, choices=Role.choices, default=Role.COMPANY_ADMIN)
     department = models.CharField(_('department'), max_length=100, blank=True)
-    employee_id = models.CharField(_('employee ID'), max_length=50, unique=True, blank=True)
+    employee_id = models.CharField(_('employee ID'), max_length=50, blank=True)
     hire_date = models.DateField(_('hire date'), null=True, blank=True)
     job_title = models.CharField(_('job title'), max_length=100, blank=True)
 

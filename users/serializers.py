@@ -219,28 +219,36 @@ class CompanySerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    college = CollegeSerializer(read_only=True)  
-    company = CompanySerializer(read_only=True)  # Fetch associated company details
-    role = serializers.SerializerMethodField()  
+    role = serializers.SerializerMethodField()
+    college = serializers.SerializerMethodField()
+    company = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = ['id', 'email', 'first_name', 'last_name', 'is_active', 'user_type', 'college', 'company', 'role']
 
     def get_role(self, obj):
-        """Fetch the role dynamically based on the user type"""
         if obj.user_type == User.UserType.COLLEGE and hasattr(obj, 'college_user') and obj.college_user:
             return obj.college_user.role
         elif obj.user_type == User.UserType.COMPANY and hasattr(obj, 'company_user') and obj.company_user:
             return obj.company_user.role
         elif obj.user_type == User.UserType.PLATFORM and hasattr(obj, 'platform_user') and obj.platform_user:
             return obj.platform_user.role
-        elif obj.user_type == User.UserType.STUDENT and hasattr(obj, 'student_user') and obj.student_user:
-            return obj.student_user.role
-        elif obj.user_type == User.UserType.GENERIC and hasattr(obj, 'generic_user') and obj.generic_user:
-            return obj.generic_user.role
         return None
 
+    def get_college(self, obj):
+        if obj.user_type == User.UserType.COLLEGE and hasattr(obj, 'college_user') and obj.college_user:
+            college = obj.college_user.college
+            if college:
+                return {"id": college.id, "college": college.college}
+        return None
+
+    def get_company(self, obj):
+        if obj.user_type == User.UserType.COMPANY and hasattr(obj, 'company_user') and obj.company_user:
+            company = obj.company_user.company
+            if company:
+                return {"id": company.id, "company": company.company}
+        return None
 
 
 
@@ -251,24 +259,54 @@ class UserUpdateSerializer(serializers.ModelSerializer):
     user_type = serializers.ChoiceField(choices=User.UserType.choices)
     role = serializers.CharField(required=False, allow_null=True)
 
+    # Make college and company writable
+    college = serializers.PrimaryKeyRelatedField(queryset=College.objects.all(), required=False, allow_null=True)
+    company = serializers.PrimaryKeyRelatedField(queryset=Company.objects.all(), required=False, allow_null=True)
 
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'email','user_type','role']
+        fields = ['first_name', 'last_name', 'email', 'user_type', 'role', 'college', 'company']
 
     def validate_email(self, value):
         if User.objects.filter(email=value).exclude(id=self.instance.id).exists():
             raise serializers.ValidationError("This email is already registered.")
         return value
 
-    
-
     def update(self, instance, validated_data):
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-
+        # Update basic user fields
+        instance.first_name = validated_data.get('first_name', instance.first_name)
+        instance.last_name = validated_data.get('last_name', instance.last_name)
+        instance.email = validated_data.get('email', instance.email)
+        instance.user_type = validated_data.get('user_type', instance.user_type)
         instance.save()
+
+        # Update CollegeUser or CompanyUser
+        if instance.user_type == User.UserType.COLLEGE:
+            college = validated_data.get('college')
+            role = validated_data.get('role')
+
+            CollegeUser.objects.update_or_create(
+                user=instance,
+                defaults={
+                    'college': college,
+                    'role': role
+                }
+            )
+
+        elif instance.user_type == User.UserType.COMPANY:
+            company = validated_data.get('company')
+            role = validated_data.get('role')
+
+            CompanyUser.objects.update_or_create(
+                user=instance,
+                defaults={
+                    'company': company,
+                    'role': role
+                }
+            )
+
         return instance
+
 
 
 class UserDeleteSerializer(serializers.Serializer):

@@ -4,6 +4,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import AccessToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from companies.serializers import *
+from instutions.serializers import *
+from rest_framework.response import Response
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from .serializers import UserSerializer
 
 from .models import *
 from .serializers import (
@@ -66,10 +72,7 @@ class RoleListView(APIView):
         #     roles = [role[0] for role in Student.Role.choices]
         return Response(roles)
 
-from rest_framework.response import Response
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
-from .serializers import UserSerializer
+
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
@@ -93,50 +96,74 @@ class UserListView(APIView):
 
 class UserUpdateView(APIView):
     def put(self, request, pk, *args, **kwargs):
-        try:
-            user = User.objects.get(pk=pk)
-        except User.DoesNotExist:
-            return Response({"message": "User not found."}, status=status.HTTP_404_NOT_FOUND)
-
-        serializer = UserUpdateSerializer(user, data=request.data, partial=False)
-        if serializer.is_valid():
-            user = serializer.save()
-            return Response({
-                "message": "User updated successfully.",
-                "user": {
-                    "id": user.id,
-                    "email": user.email,
-                    "first_name": user.first_name,
-                    "last_name": user.last_name,
-                    "user_type":user.user_type,
-                    "role": user.role
-                }
-            }, status=status.HTTP_200_OK)
-        
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return self.update_user(request, pk, partial=False)
 
     def patch(self, request, pk, *args, **kwargs):
+        return self.update_user(request, pk, partial=True)
+
+    def update_user(self, request, pk, partial):
         try:
             user = User.objects.get(pk=pk)
         except User.DoesNotExist:
             return Response({"message": "User not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        serializer = UserUpdateSerializer(user, data=request.data, partial=True)
+        serializer = UserUpdateSerializer(user, data=request.data, partial=partial)
         if serializer.is_valid():
             user = serializer.save()
+
+            # Related data
+            role = request.data.get("role")
+            college_id = request.data.get("college")
+            company_id = request.data.get("company")
+
+            if user.user_type == User.UserType.COLLEGE:
+                college = College.objects.filter(id=college_id).first() if college_id else None
+                CollegeUser.objects.update_or_create(
+                    user=user,
+                    defaults={"role": role, "college": college}
+                )
+            elif user.user_type == User.UserType.COMPANY:
+                company = Company.objects.filter(id=company_id).first() if company_id else None
+                CompanyUser.objects.update_or_create(
+                    user=user,
+                    defaults={"role": role, "company": company}
+                )
+
+            # Prepare response data
+            user_data = {
+                "id": user.id,
+                "email": user.email,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "user_type": user.user_type,
+                "role": None,
+                "college": None,
+                "company": None
+            }
+
+            if user.user_type == User.UserType.COLLEGE:
+                try:
+                    college_user = user.college_user  # fixed here
+                    user_data["role"] = college_user.role
+                    user_data["college"] = CollegeSerializer(college_user.college).data
+                except CollegeUser.DoesNotExist:
+                    pass
+
+            elif user.user_type == User.UserType.COMPANY:
+                try:
+                    company_user = user.company_user  # fixed here
+                    user_data["role"] = company_user.role
+                    user_data["company"] = CompanySerializer(company_user.company).data
+                except CompanyUser.DoesNotExist:
+                    pass
+
             return Response({
                 "message": "User updated successfully.",
-                "user": {
-                    "id": user.id,
-                    "email": user.email,
-                    "first_name": user.first_name,
-                    "last_name": user.last_name,
-                    "user_type":user.user_type,
-                    "role": user.role
-                }
+                "user": user_data
             }, status=status.HTTP_200_OK)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 
 class UserDetailView(APIView):

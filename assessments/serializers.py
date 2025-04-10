@@ -45,7 +45,7 @@ class CollegeSerializer(serializers.ModelSerializer):
 
 class AssessmentSerializer(serializers.ModelSerializer):
     question_paper_id = serializers.UUIDField(read_only=True)
-
+    confirmed_by = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
     category_detail = CategorySerializer(source="category", read_only=True)
     company_detail = CompanySerializer(source="company", read_only=True)
     created_by_detail = UserSerializer(source="created_by", read_only=True)
@@ -58,7 +58,7 @@ class AssessmentSerializer(serializers.ModelSerializer):
             "id", "title", "question_paper_id", "subject", "description", 
             "category_detail", "company_detail", "assigned_to", "created_by_detail",
             "courses", "is_active", "is_timed", "duration", 
-            "created_at", "updated_at"
+            "created_at", "updated_at","confirmed_by"
         ]
         read_only_fields = ["id", "company", "created_by", "company_detail", "created_by_detail"]
 
@@ -111,10 +111,12 @@ class CourseSerializer(serializers.ModelSerializer):
 
 
 class CollegeUserAssessmentSerializer(serializers.ModelSerializer):
+    is_confirmed = serializers.SerializerMethodField()
+
     """Serializer for fetching assessments assigned to a specific College User."""
     class Meta:
         model = Assessment
-        fields = ["id", "title", "subject", "description", "duration", "created_at",'question_paper_id']
+        fields = ["id", "title", "subject","courses", "description", "duration", "created_at",'question_paper_id',"is_confirmed"]
 
     def to_representation(self, instance):
         request = self.context.get("request")
@@ -133,6 +135,11 @@ class CollegeUserAssessmentSerializer(serializers.ModelSerializer):
                 return {}  # Return empty object if user is not a CollegeUser
 
         return data
+    
+    def get_is_confirmed(self, obj):
+        user = self.context.get("request").user
+        college_user = CollegeUser.objects.get(user=user)
+        return college_user.college in obj.confirmed_by.all()
 
 
 class OptionSerializer(serializers.ModelSerializer):
@@ -198,3 +205,64 @@ class QuestionCreateSerializer(serializers.ModelSerializer):
         # Save the updated instance
         instance.save()
         return instance
+
+
+class SuperAdminAssessmentHistorySerializer(serializers.ModelSerializer):
+    company = CompanySerializer()
+    assigned_to = serializers.SerializerMethodField()
+    courses = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Assessment
+        fields = [
+            "id", "title", "subject", "description", "duration", "created_at", "question_paper_id",
+            "company","assigned_to","courses"
+        ]
+
+    def get_company(self, obj):
+        return obj.company if obj.company else None
+
+    def get_assigned_to(self, obj):
+        return [college.college for college in obj.assigned_to.all()]
+
+    def get_courses(self, obj):
+        return [course.name for course in obj.courses.all()]
+
+
+
+
+# serializers.py
+
+# class AssessmentConfirmationSerializer(serializers.ModelSerializer):
+#     class Meta:
+#         model = Assessment
+#         fields = ['id', 'title', 'company', 'assigned_to', 'confirmed_by']
+
+#     def update(self, instance, validated_data):
+#         request = self.context['request']
+#         college = request.user.collegeuser.college  # Assumes TPO is logged in
+
+#         if college in instance.assigned_to.all():
+#             instance.confirmed_by.add(college)
+#             instance.save()
+#         else:
+#             raise serializers.ValidationError("This assessment was not assigned to your college.")
+
+#         return instance
+    
+from rest_framework import serializers
+from .models import Notification
+
+class NotificationSerializer(serializers.ModelSerializer):
+    user = serializers.SerializerMethodField()
+    college = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Notification
+        fields = '__all__'
+
+    def get_user(self, obj):
+        return f"{obj.user.first_name} {obj.user.last_name}" if obj.user else "System"
+
+    def get_college(self, obj):
+        return obj.college.college if obj.college else None  # use college name

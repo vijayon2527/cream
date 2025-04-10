@@ -44,14 +44,21 @@ const UserList = () => {
   }, []);
 
   useEffect(() => {
+    let table;
+  
     if (users.length > 0) {
-      // Initialize DataTable after users are fetched
-      const table = $("#userTable").DataTable();
-      return () => {
-        table.destroy(); // Destroy the DataTable instance on cleanup
-      };
+      if ($.fn.dataTable.isDataTable("#userTable")) {
+        $("#userTable").DataTable().destroy();
+      }
+  
+      table = $("#userTable").DataTable();
     }
+  
+    return () => {
+      if (table) table.destroy();
+    };
   }, [users]);
+  
 
   const handleUserCreated = (newUser) => {
     setUsers((prevUsers) => [newUser, ...prevUsers]);
