@@ -53,7 +53,7 @@ const ChangePassword = () => {
     }
 
     try {
-      const response = await axiosInstance.post("/users/change-password/", {
+      const response = await axiosInstance.post("/api/users/change-password/", {
         current_password: currentPassword,
         new_password: newPassword,
         confirm_password: confirmNewPassword,

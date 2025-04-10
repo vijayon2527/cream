@@ -11,6 +11,7 @@ const CollegeCourses = React.lazy(() => import('./Colleges/CollegeCourses'));
 const StudentList = React.lazy(() => import('./Students/StudentList'));
 const CompanyProfile = React.lazy(() => import('./Companies/CompanyProfile'));
 const AdminAssessment = React.lazy(() => import('../Assessments/AdminAssessment'));
+const ChangePassword = React.lazy(() => import('../pages/ChangePassword'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -150,6 +151,14 @@ const routes = [
   path: '/dashboard/adminassessment', 
   name: 'AdminAssessment', 
   element:AdminAssessment, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/changepassword', 
+  name: 'ChangePassword', 
+  element:ChangePassword, 
   requiredRoles: [
     Roles.VIEW_ROLE,
   ] 
