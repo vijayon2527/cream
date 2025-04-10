@@ -190,6 +190,7 @@ import * as XLSX from "xlsx";
 import { CSVLink } from "react-csv";
 import {cilPrint, cilDescription } from "@coreui/icons";
 import CIcon from "@coreui/icons-react";
+import { toast } from "react-toastify";
 
 function TpoAssessment() {
   const [assessments, setAssessments] = useState([]);
@@ -201,7 +202,18 @@ function TpoAssessment() {
   const [submitted, setSubmitted] = useState(false);
   const [search, setSearch] = useState("");
 
+
+  // Modal state
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [assessmentToConfirm, setAssessmentToConfirm] = useState(null);
+
+  const notify = (message) => toast(message);
+
   useEffect(() => {
+    fetchAssessments();
+  }, []);
+
+  const fetchAssessments = () => {
     axiosInstance
       .get("/api/assessments/college-user-assessments/", {
         headers: {
@@ -217,7 +229,7 @@ function TpoAssessment() {
         setError("Failed to load assessments.");
         setLoading(false);
       });
-  }, []);
+  };
 
   const handleQuestionPaperClick = (questionPaperId) => {
     setSelectedAssessment(questionPaperId);
@@ -263,6 +275,34 @@ function TpoAssessment() {
       });
   };
 
+  // Show modal
+  const handleConfirmClick = (id) => {
+    setAssessmentToConfirm(id);
+    setShowConfirmModal(true);
+  };
+
+  // Final confirm from modal
+  const confirmAssessment = async () => {
+    try {
+      await axiosInstance.patch(
+        `/api/assessments/assessments/${assessmentToConfirm}/confirm/`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+          },
+        }
+      );
+      toast.success("Assessment confirmed successfully!");
+      setShowConfirmModal(false);
+      setAssessmentToConfirm(null);
+      fetchAssessments();
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to confirm assessment.");
+    }
+  };
+
   const exportToExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(assessments);
     const workbook = XLSX.utils.book_new();
@@ -278,7 +318,7 @@ function TpoAssessment() {
       assessment.title,
       assessment.subject,
       new Date(assessment.created_at).toLocaleDateString(),
-      `${assessment.duration} minutes`,
+      `${assessment.duration} minutes,`
     ]);
     autoTable(doc, {
       head: [tableColumn],
@@ -306,7 +346,10 @@ function TpoAssessment() {
 
     return (
       <div className="mt-4">
-        <button className="btn btn-secondary mb-4" onClick={() => setSelectedAssessment(null)}>
+        <button
+          className="btn btn-secondary mb-4"
+          onClick={() => setSelectedAssessment(null)}
+        >
           ⬅ Back to Assessments
         </button>
 
@@ -330,10 +373,15 @@ function TpoAssessment() {
                         name={`question-${question.id}`}
                         value={option.id}
                         checked={answers[question.id] === option.id}
-                        onChange={() => handleOptionChange(question.id, option.id)}
+                        onChange={() =>
+                          handleOptionChange(question.id, option.id)
+                        }
                         className="form-check-input"
                       />
-                      <label htmlFor={`question-${question.id}-option-${option.id}`} className="form-check-label">
+                      <label
+                        htmlFor={`question-${question.id}-option-${option.id}`}
+                        className="form-check-label"
+                      >
                         {option.text}
                       </label>
                     </div>
@@ -391,6 +439,8 @@ function TpoAssessment() {
                   <th>Subject</th>
                   <th>Created At</th>
                   <th>Duration</th>
+                  <th>Courses</th>
+                  <th>Confirmation</th>
                 </tr>
               </thead>
               <tbody>
@@ -402,7 +452,11 @@ function TpoAssessment() {
                           <button
                             className="btn btn-link p-0"
                             style={{ cursor: "pointer", color: "blue" }}
-                            onClick={() => handleQuestionPaperClick(assessment.question_paper_id)}
+                            onClick={() =>
+                              handleQuestionPaperClick(
+                                assessment.question_paper_id
+                              )
+                            }
                           >
                             {assessment.question_paper_id}
                           </button>
@@ -410,13 +464,32 @@ function TpoAssessment() {
                       </td>
                       <td>{assessment.title}</td>
                       <td>{assessment.subject}</td>
-                      <td>{new Date(assessment.created_at).toLocaleDateString()}</td>
+                      <td>
+                        {new Date(assessment.created_at).toLocaleDateString()}
+                      </td>
                       <td>{assessment.duration} minutes</td>
+                      <td>{assessment.courses?.join(", ") || "—"}</td>
+                      <td>
+                        {assessment.is_confirmed ? (
+                          <span className="badge bg-success">
+                            Confirmed{" "}
+                            {assessment.confirmed_by?.email &&
+                              `by ${assessment.confirmed_by.email}`}
+                          </span>
+                        ) : (
+                          <button
+                            className="btn btn-sm btn-primary"
+                            onClick={() => handleConfirmClick(assessment.id)}
+                          >
+                            Confirm
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" className="text-center">
+                    <td colSpan="7" className="text-center">
                       No assessments assigned to your college.
                     </td>
                   </tr>
@@ -427,6 +500,48 @@ function TpoAssessment() {
         </>
       ) : (
         renderQuestionPaper()
+      )}
+
+      {/* ✅ Confirm Modal */}
+      {showConfirmModal && (
+        <div
+          className="modal d-block"
+          tabIndex="-1"
+          role="dialog"
+          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+        >
+          <div className="modal-dialog" role="document">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Confirm Assessment</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowConfirmModal(false)}
+                ></button>
+              </div>
+              <div className="modal-body">
+                <p>Are you sure you want to confirm this assessment?</p>
+              </div>
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setShowConfirmModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={confirmAssessment}
+                >
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

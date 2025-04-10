@@ -16,4 +16,8 @@ urlpatterns = [
     path("college-user-assessments/", CollegeUserAssessmentView.as_view(), name="college-user-assessments"),
     path("questions/by-question-paper/<str:question_paper_id>/", QuestionsByQuestionPaperView.as_view(), name="questions-by-question-paper"),
     path("super-admin-assessment-history/", SuperAdminAssessmentHistoryView.as_view(), name="super-admin-assessment-history"),
+
+    path('notification',NotificationViewSet.as_view,name='notification'),
+    path('notifications/tpo/', TpoNotificationListView.as_view()),
+    path('notifications/<int:pk>/mark-read/', MarkNotificationAsReadView.as_view()),
 ]

@@ -11,6 +11,7 @@ const CollegeCourses = React.lazy(() => import('./Colleges/CollegeCourses'));
 const StudentList = React.lazy(() => import('./Students/StudentList'));
 const CompanyProfile = React.lazy(() => import('./Companies/CompanyProfile'));
 const AdminAssessment = React.lazy(() => import('../Assessments/AdminAssessment'));
+const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -133,12 +134,6 @@ const routes = [
   ] 
 },
 {
-  path: '/dashboard/questionspaper/:assessmentId', // Add route with parameter
-  name: 'QuestionPaper', 
-  element: QuestionPaper, 
-  requiredRoles: [Roles.VIEW_ROLE], 
-},
-{
   path: '/dashboard/placementofficerassessment', 
   name: 'TpoAssessment', 
   element:TpoAssessment, 
@@ -154,6 +149,15 @@ const routes = [
     Roles.VIEW_ROLE,
   ] 
 },
+{
+  path: 'dashboard/notifications',
+  name: 'Notifications',
+  element: NotificationsPage,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+}
+
 ]
 
 export default routes
