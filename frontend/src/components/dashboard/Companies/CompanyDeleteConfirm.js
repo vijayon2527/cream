@@ -1,45 +1,47 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React from 'react';
+import { CButton } from '@coreui/react';
 import { toast } from 'react-toastify';
+import axiosInstance from '../../../utils/axiosInstance';
 
-const ConfirmDeleteQuestion = ({ questionId, onDeleteSuccess }) => {
-  const [isConfirming, setIsConfirming] = useState(false);
+const CompanyDeleteConfirm = ({ company, onClose, removeCompany }) => {
+  // Toast notification
+  const notify = (msg) => toast(msg);
 
+  // Handle delete
   const handleDelete = async () => {
     try {
-      const response = await axios.delete(`/api/assessments/questions/${questionId}/confirm-delete/`, {
-        data: { confirm_deletion: true }  // We send the confirmation flag to the backend
-      });
+      await axiosInstance.delete(`/api/companies/${company.id}/`);
+      notify('Company deleted successfully!');
 
-      if (response.status === 204) {
-        toast.success('Question deleted successfully!');
-        onDeleteSuccess();  // Callback to update the UI after deletion
-      }
-    } catch (error) {
-      toast.error('Failed to delete the question.');
-      console.error(error);
+      // Update the company list in parent
+      removeCompany(company.id);
+
+      // Close the modal
+      onClose();
+    } catch (err) {
+      console.error('Error deleting company:', err);
+      notify('Failed to delete company.');
+    } finally {
+      console.log('Delete action completed');
     }
   };
 
   return (
     <div>
-      <button onClick={() => setIsConfirming(true)} className="btn btn-danger">
-        Delete Question
-      </button>
+      <p>
+        Are you sure you want to delete the company <b>"{company.name}"</b>?
+      </p>
 
-      {isConfirming && (
-        <div className="confirmation-dialog">
-          <p>Are you sure you want to delete this question?</p>
-          <button onClick={handleDelete} className="btn btn-danger">
-            Yes, Delete
-          </button>
-          <button onClick={() => setIsConfirming(false)} className="btn btn-secondary">
-            Cancel
-          </button>
-        </div>
-      )}
+      <div className='text-end'>
+        <CButton color="danger" onClick={handleDelete} className="me-3">
+          Yes, Delete
+        </CButton>
+        <CButton color="secondary" onClick={onClose}>
+          Cancel
+        </CButton>
+      </div>
     </div>
   );
 };
 
-export default ConfirmDeleteQuestion;
+export default CompanyDeleteConfirm;

@@ -160,7 +160,7 @@ class Question(models.Model):
         (MCQ, 'Multiple Choice'),
     )
 
-    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name='questions')
+    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name='questions',blank=True, null=True)
     question_type = models.CharField(max_length=10, choices=QUESTION_TYPES)
     content = models.CharField(max_length=255)
     points = models.PositiveIntegerField(default=1)

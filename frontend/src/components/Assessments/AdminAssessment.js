@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from "react";
 import axiosInstance from "../../utils/axiosInstance";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
+import { CSVLink } from "react-csv";
+import { cilPrint, cilDescription } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 
 function AdminAssessment() {
   const [assessments, setAssessments] = useState([]);
@@ -7,6 +13,7 @@ function AdminAssessment() {
   const [error, setError] = useState("");
   const [selectedAssessment, setSelectedAssessment] = useState(null);
   const [questions, setQuestions] = useState([]);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     axiosInstance
@@ -35,13 +42,47 @@ function AdminAssessment() {
       });
   };
 
-  const renderQuestionPaper = () => {
-    if (!selectedAssessment) return null;
+  const exportToExcel = () => {
+    const worksheet = XLSX.utils.json_to_sheet(assessments);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Assessments");
+    XLSX.writeFile(workbook, "assessments.xlsx");
+  };
 
+  const exportToPDF = () => {
+    const doc = new jsPDF();
+    const tableColumn = ["Paper ID", "Subject", "Company", "Colleges", "Courses"];
+    const tableRows = assessments.map((a) => [
+      a.question_paper_id,
+      a.subject,
+      a.company?.company || "—",
+      a.assigned_to?.join(", ") || "—",
+      a.courses?.join(", ") || "—",
+    ]);
+    autoTable(doc, { head: [tableColumn], body: tableRows });
+    doc.save("assessment-history.pdf");
+  };
+
+  const handlePrint = () => {
+    const content = document.getElementById("print-area").innerHTML;
+    const win = window.open();
+    win.document.write("<html><head><title>Print</title></head><body>");
+    win.document.write(content);
+    win.document.write("</body></html>");
+    win.document.close();
+    win.print();
+  };
+
+  const filteredAssessments = assessments.filter((a) =>
+    (a.subject || "").toLowerCase().includes(search.toLowerCase())
+  );
+  
+
+  const renderQuestionPaper = () => {
     return (
       <div className="mt-4">
-        <button className="btn btn-secondary mb-3" onClick={() => setSelectedAssessment(null)}>
-          ⬅ Back to Assessment List
+        <button className="btn btn-secondary mb-4" onClick={() => setSelectedAssessment(null)}>
+          ⬅ Back to Assessments
         </button>
 
         <div className="card p-4">
@@ -73,23 +114,47 @@ function AdminAssessment() {
       {!selectedAssessment ? (
         <>
           <h2 className="mb-4">Assessment History (Companies → Colleges)</h2>
-          <div className="table-responsive">
+
+          <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+            <div className="d-flex gap-2 mb-2 mb-md-0">
+              <button className="btn btn-success" onClick={exportToExcel}>Excel</button>
+              <CSVLink data={filteredAssessments} filename="assessments.csv" className="btn btn-info">
+                CSV
+              </CSVLink>
+              <button className="btn btn-danger" onClick={exportToPDF}>
+                <CIcon icon={cilDescription} className="me-1" />
+                PDF
+              </button>
+              <button className="btn btn-dark" onClick={handlePrint}>
+                <CIcon icon={cilPrint} className="me-1" />
+                Print
+              </button>
+            </div>
+            <div className="ms-auto" style={{ maxWidth: "250px" }}>
+              <input
+                type="text"
+                placeholder="Search..."
+                className="form-control"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div id="print-area" className="table-responsive">
             <table className="table table-bordered">
               <thead className="table-dark">
                 <tr>
                   <th>Question Paper ID</th>
-                  <th>Title</th>
                   <th>Subject</th>
                   <th>Company</th>
                   <th>Assigned Colleges</th>
                   <th>Courses</th>
-                  <th>Created On</th>
-                  <th>Duration</th>
                 </tr>
               </thead>
               <tbody>
-                {assessments.length > 0 ? (
-                  assessments.map((assessment) => (
+                {filteredAssessments.length > 0 ? (
+                  filteredAssessments.map((assessment) => (
                     <tr key={assessment.id}>
                       <td>
                         {assessment.question_paper_id ? (
@@ -104,22 +169,15 @@ function AdminAssessment() {
                           "-"
                         )}
                       </td>
-                      <td>{assessment.title}</td>
                       <td>{assessment.subject}</td>
                       <td>{assessment.company?.company || "—"}</td>
-                      <td>
                       <td>{assessment.assigned_to?.join(", ") || "—"}</td>
-                      </td>
                       <td>{assessment.courses?.join(", ") || "—"}</td>
-                      <td>{new Date(assessment.created_at).toLocaleDateString()}</td>
-                      <td>{assessment.duration}</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="8" className="text-center">
-                      No assessment history found.
-                    </td>
+                    <td colSpan="5" className="text-center">No assessment history found.</td>
                   </tr>
                 )}
               </tbody>
@@ -134,4 +192,3 @@ function AdminAssessment() {
 }
 
 export default AdminAssessment;
-
