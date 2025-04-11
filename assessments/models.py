@@ -63,7 +63,12 @@ class Assessment(models.Model):
         null=True, 
         blank=True, 
         related_name="assigned_assessments"
-    )    
+    )
+    confirmed_by = models.ManyToManyField(
+        College, 
+        blank=True,
+        related_name='confirmed_assessments' 
+    )
     is_active = models.BooleanField(
         default=True
     )
@@ -269,3 +274,25 @@ class AssessmentAnswer(models.Model):
 
     def __str__(self):
         return f"Answer to {self.question.content} by {self.attempt.user}"
+
+
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+       
+class Notification(models.Model):
+    college = models.ForeignKey(
+        College,
+        on_delete=models.CASCADE,
+         null=True,  
+         blank=True, 
+        related_name='notifications'  # THIS IS REQUIRED FOR reverse lookup
+    )
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Notification for {self.user.email} - {self.message[:30]}"

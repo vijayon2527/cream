@@ -1,4 +1,6 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
+
 import CIcon from '@coreui/icons-react';
 import { 
   cilSpeedometer, 
@@ -68,13 +70,6 @@ const adminNavItems = [
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
-  {
-    component: CNavItem,
-    name: 'Results',
-    to: '/dashboard/admresults',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-    requiredRoles: [Roles.SUPER_ADMIN],
-  },
 ];
 
 const placementOfficerNavItems = [
@@ -106,13 +101,13 @@ const placementOfficerNavItems = [
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
-  {
-    component: CNavItem,
-    name: 'Results',
-    to: '/dashboard/tporesults',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-    requiredRoles: [Roles.PLACEMENT_OFFICER],
-  },
+  // {
+  //   component: CNavItem,
+  //   name: 'Results',
+  //   to: '/dashboard/tporesults',
+  //   icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+  //   requiredRoles: [Roles.PLACEMENT_OFFICER],
+  // },
 ];
 
 // Define recruiter-specific navigation items
@@ -143,12 +138,25 @@ const recruiterNavItems = [
   name: 'Results',
   to: '/dashboard/results',
   icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-  requiredRoles: [Roles.RECRUITER],
+  requiredRoles: [Roles.RECRUITER,Roles.PLACEMENT_OFFICER,Roles.SUPER_ADMIN],
 },
 ];
 
 // Combine nav items based on user role
 const _nav = (userRole) => {
+  const location = useLocation();
+
+  const addOnClick = (items) =>
+    items.map((item) => ({
+      ...item,
+      onClick: () => {
+        // if the current location is the same as the item's destination, reload the page
+        if (location.pathname === item.to) {
+          window.location.reload();
+        }
+      },
+    }));
+
   const navItems = [
     // Dynamic dashboard name based on user role
     {
@@ -158,10 +166,11 @@ const _nav = (userRole) => {
       icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
       requiredRoles: [Roles.PLACEMENT_OFFICER, Roles.SUPER_ADMIN, Roles.RECRUITER, Roles.DEAN, Roles.STUDENT, Roles.HR_MANAGER],
     },
-    ...adminNavItems.filter(item => item.requiredRoles.includes(userRole)),
-    ...placementOfficerNavItems.filter(item => item.requiredRoles.includes(userRole)),
-    ...recruiterNavItems.filter(item => item.requiredRoles.includes(userRole)), // Corrected array name
+    ...addOnClick(adminNavItems.filter((item) => item.requiredRoles.includes(userRole))),
+    ...addOnClick(placementOfficerNavItems.filter((item) => item.requiredRoles.includes(userRole))),
+    ...addOnClick(recruiterNavItems.filter((item) => item.requiredRoles.includes(userRole))),
   ];
+
 
   return navItems;
 };
