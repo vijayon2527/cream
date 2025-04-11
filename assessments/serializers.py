@@ -34,7 +34,7 @@ class CompanySerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = "__all__"
+        fields = ['first_name','last_name','email']
 
 
 class CollegeSerializer(serializers.ModelSerializer):
@@ -50,6 +50,10 @@ class AssessmentSerializer(serializers.ModelSerializer):
     company_detail = CompanySerializer(source="company", read_only=True)
     created_by_detail = UserSerializer(source="created_by", read_only=True)
 
+    assigned_date = serializers.DateField(required=False, allow_null=True)
+    assigned_time = serializers.TimeField(required=False, allow_null=True)
+
+
     courses = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), many=True, required=False)
 
     class Meta:
@@ -58,7 +62,7 @@ class AssessmentSerializer(serializers.ModelSerializer):
             "id", "title", "question_paper_id", "subject", "description", 
             "category_detail", "company_detail", "assigned_to", "created_by_detail",
             "courses", "is_active", "is_timed", "duration", 
-            "created_at", "updated_at","confirmed_by"
+            "created_at", "updated_at","confirmed_by","assigned_date","assigned_time"
         ]
         read_only_fields = ["id", "company", "created_by", "company_detail", "created_by_detail"]
 
@@ -67,6 +71,8 @@ class AssessmentSerializer(serializers.ModelSerializer):
         data["category"] = data.pop("category_detail")
         data["company"] = data.pop("company_detail")
         data["created_by"] = data.pop("created_by_detail")
+        data['assigned_to_detail'] = CollegeSerializer(instance.assigned_to.all(), many=True).data
+        data['confirmed_by_detail'] = UserSerializer(instance.confirmed_by.all(), many=True).data
         return data
 
     def create(self, validated_data):
@@ -111,12 +117,28 @@ class CourseSerializer(serializers.ModelSerializer):
 
 
 class CollegeUserAssessmentSerializer(serializers.ModelSerializer):
+    company = CompanySerializer()
+    assigned_to = serializers.SerializerMethodField()
+    courses = serializers.SerializerMethodField()
+    company_detail = CompanySerializer(source="company", read_only=True)
     is_confirmed = serializers.SerializerMethodField()
 
     """Serializer for fetching assessments assigned to a specific College User."""
     class Meta:
         model = Assessment
-        fields = ["id", "title", "subject","courses", "description", "duration", "created_at",'question_paper_id',"is_confirmed"]
+        fields = ["id", "title", "subject", "description", 
+                  "duration", "created_at",'question_paper_id',"is_confirmed",
+                  'company_detail',"assigned_to","courses",'company',"assigned_date","assigned_time"]
+    
+    def get_company(self, obj):
+        return obj.company if obj.company else None
+
+    def get_assigned_to(self, obj):
+        return [college.college for college in obj.assigned_to.all()]
+
+    def get_courses(self, obj):
+        return [course.name for course in obj.courses.all()]
+        
 
     def to_representation(self, instance):
         request = self.context.get("request")

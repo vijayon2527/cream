@@ -10,6 +10,10 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import generics, permissions
 from rest_framework.views import APIView
+User = get_user_model()
+from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import ValidationError
+from datetime import datetime
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
@@ -121,8 +125,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 #             return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
-User = get_user_model()
-from django.shortcuts import get_object_or_404
+
 
 
 class AssessmentViewSet(viewsets.ModelViewSet):
@@ -185,8 +188,8 @@ class AssessmentViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['patch'], url_path='confirm')
     def confirm_assessment(self, request, pk=None):
         """
-        TPO confirms an assessment — recruiter gets notified,
-        and college is tracked in the notification.
+        TPO confirms an assessment with assigned date & time.
+        Sends confirmation notification to recruiter.
         """
         assessment = get_object_or_404(Assessment, pk=pk)
 
@@ -194,10 +197,17 @@ class AssessmentViewSet(viewsets.ModelViewSet):
             college_user = CollegeUser.objects.get(user=request.user)
             college = college_user.college
 
-            # Prevent double-confirmation
             if college in assessment.confirmed_by.all():
                 return Response({'message': 'Assessment already confirmed by this college.'}, status=status.HTTP_400_BAD_REQUEST)
 
+            assigned_date = request.data.get("assigned_date")
+            assigned_time = request.data.get("assigned_time")
+
+            if not assigned_date or not assigned_time:
+                return Response({'error': 'assigned_date and assigned_time are required'}, status=status.HTTP_400_BAD_REQUEST)
+
+            assessment.assigned_date = assigned_date
+            assessment.assigned_time = assigned_time
             assessment.confirmed_by.add(college)
             assessment.save()
 
@@ -208,7 +218,7 @@ class AssessmentViewSet(viewsets.ModelViewSet):
                 message=f"{college.college} has confirmed the assessment '{assessment.title}'."
             )
 
-            return Response({'message': 'Assessment confirmed.'}, status=status.HTTP_200_OK)
+            return Response({'message': 'Assessment confirmed with schedule.'}, status=status.HTTP_200_OK)
 
         except CollegeUser.DoesNotExist:
             return Response({'error': 'User is not a CollegeUser'}, status=status.HTTP_403_FORBIDDEN)

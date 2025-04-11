@@ -52,6 +52,8 @@ class Assessment(models.Model):
         Course,
         blank=True
     )
+    assigned_date = models.DateField(null=True, blank=True)
+    assigned_time = models.TimeField(null=True, blank=True)
 
     created_by = models.ForeignKey(
         User, 
