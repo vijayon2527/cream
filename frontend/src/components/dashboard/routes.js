@@ -13,6 +13,9 @@ const CompanyProfile = React.lazy(() => import('./Companies/CompanyProfile'));
 const AdminAssessment = React.lazy(() => import('../Assessments/AdminAssessment'));
 const ChangePassword = React.lazy(() => import('../pages/ChangePassword'));
 const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
+const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssessment'));
+const AdminStudentResults = React.lazy(() => import('../Results/AdminResults'));
+const CompanyStudentResult = React.lazy(() => import('../Results/CompanyResult'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -166,7 +169,36 @@ const routes = [
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]
+},
+
+{
+  path: '/student/assessment',
+  name: 'Student Assessment',
+  element: StudentAssessments,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+},
+
+
+{
+  path: '/dashboard/companystudentresults',
+  name: 'Admin Results',
+  element: AdminStudentResults,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+},
+
+{
+  path: '/dashboard/adminstudentresults',
+  name: 'Admin Results',
+  element: CompanyStudentResult,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
 }
+
 
 ]
 

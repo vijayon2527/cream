@@ -70,6 +70,14 @@ const adminNavItems = [
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
+
+  {
+    component: CNavItem,
+    name: 'Results',
+    to: '/dashboard/adminstudentresults',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN],
+  },
 ];
 
 const placementOfficerNavItems = [
@@ -101,13 +109,13 @@ const placementOfficerNavItems = [
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
-  // {
-  //   component: CNavItem,
-  //   name: 'Results',
-  //   to: '/dashboard/tporesults',
-  //   icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-  //   requiredRoles: [Roles.PLACEMENT_OFFICER],
-  // },
+  {
+    component: CNavItem,
+    name: 'Results',
+    to: '/dashboard/results',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
+  },
 ];
 
 // Define recruiter-specific navigation items
@@ -136,9 +144,9 @@ const recruiterNavItems = [
   {
   component: CNavItem,
   name: 'Results',
-  to: '/dashboard/results',
+  to: '/dashboard/adminstudentresults',
   icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-  requiredRoles: [Roles.RECRUITER,Roles.PLACEMENT_OFFICER,Roles.SUPER_ADMIN],
+  requiredRoles: [Roles.RECRUITER],
 },
 ];
 

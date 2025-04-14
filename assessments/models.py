@@ -52,6 +52,8 @@ class Assessment(models.Model):
         Course,
         blank=True
     )
+    assigned_date = models.DateField(null=True, blank=True)
+    assigned_time = models.TimeField(null=True, blank=True)
 
     created_by = models.ForeignKey(
         User, 
@@ -103,50 +105,41 @@ class Assessment(models.Model):
     
     def save(self, *args, **kwargs):
         if not self.question_paper_id:
-            base_prefix = f"{self.company.companyid}"  # Company-based prefix
-            last_assessment = Assessment.objects.filter(question_paper_id__startswith=base_prefix).order_by('-id').first()
-            
-            if last_assessment:
-                last_number = int(last_assessment.question_paper_id[-3:])  # Extract last 3 digits
-                new_number = last_number + 1
-            else:
-                new_number = 1  # Start from 001 if no previous records
-
-            self.question_paper_id = f"{base_prefix}{-new_number:03d}"  # Format with leading zeros
-
-        super().save(*args, **kwargs)
-
-    # def save(self, *args, **kwargs):
-        if not self.question_paper_id:
-            base_prefix = f"{self.company.companyid}"  # Company-based prefix
+            base_prefix = f"{self.company.companyid}"  # e.g., "C002"
             new_number = 1  # Default starting number
 
             try:
-                with transaction.atomic():  # Ensure atomicity to prevent race conditions
-                    # Get the highest number for the given company, stripped of the prefix
-                    last_assessment = Assessment.objects.filter(
-                        company=self.company
-                    ).order_by('-question_paper_id').first()
+                with transaction.atomic():  # Lock inside a transaction block
+                    # Lock the table for this company to avoid duplicates
+                    last_assessment = (
+                        Assessment.objects
+                        .select_for_update()
+                        .filter(company=self.company, question_paper_id__startswith=base_prefix)
+                        .order_by('-question_paper_id')
+                        .first()
+                    )
 
                     if last_assessment:
-                        # Increment the number from the last one
-                        last_number = int(last_assessment.question_paper_id.split('-')[-1])
-                        new_number = last_number + 1
+                        try:
+                            last_number = int(last_assessment.question_paper_id.split('-')[-1])
+                            new_number = last_number + 1
+                        except ValueError:
+                            new_number = 1  # fallback if parsing fails
 
-                    # Generate the new question_paper_id
+                    # Assign formatted ID
                     self.question_paper_id = f"{base_prefix}-{str(new_number).zfill(3)}"
 
-                    # Ensure uniqueness by checking if the ID already exists (in case of race condition)
-                    while Assessment.objects.filter(question_paper_id=self.question_paper_id).exists():
-                        new_number += 1
-                        self.question_paper_id = f"{base_prefix}-{str(new_number).zfill(3)}"
-
-                    # Save the object
-                    super().save(*args, **kwargs)
-
             except Exception as e:
-                logging.error(f"Error saving Assessment with ID {self.question_paper_id}: {e}")
+                logging.error(f"Error generating question_paper_id: {e}")
                 raise
+
+        super().save(*args, **kwargs)
+
+
+    def calculate_max_score(self):
+        # Assuming each question has a `score` field, sum the scores of all related questions
+        return sum(question.points for question in self.questions.all())
+
 
     def __str__(self):
         return f"{self.title} ({self.category.name if self.category_id else 'Uncategorized'})"
@@ -188,7 +181,7 @@ class Question(models.Model):
         return 0
 
     def __str__(self):
-        return f"{self.content} ({self.assessment.title})"
+        return f"{self.content} ({self.assessment})"
 
 
 class Option(models.Model):
@@ -245,8 +238,8 @@ class AssessmentAttempt(models.Model):
             self.save()
 
     def __str__(self):
-        return f"{self.user} - {self.assessment.title} Attempt"
-
+        return f"{self.student.email} - {self.assessment.title}"
+    
 
 class AssessmentAnswer(models.Model):
     attempt = models.ForeignKey(AssessmentAttempt, on_delete=models.CASCADE, related_name='answers')
@@ -273,12 +266,7 @@ class AssessmentAnswer(models.Model):
                 raise ValidationError("Text questions require an answer text.")
 
     def __str__(self):
-        return f"Answer to {self.question.content} by {self.attempt.user}"
-
-
-from django.contrib.auth import get_user_model
-
-User = get_user_model()
+        return f"Answer to {self.question.content} by {self.attempt.student.email}"
 
        
 class Notification(models.Model):
@@ -287,7 +275,7 @@ class Notification(models.Model):
         on_delete=models.CASCADE,
          null=True,  
          blank=True, 
-        related_name='notifications'  # THIS IS REQUIRED FOR reverse lookup
+        related_name='notifications'
     )
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     message = models.TextField()

@@ -1,10 +1,20 @@
 from rest_framework import serializers
 from .models import StudentRecord, Course, College
+from assessments.models import AssessmentAttempt,AssessmentAnswer,Assessment,Question,Option
+from rest_framework import serializers
+import csv
+import io
+from .models import StudentRecord, Course, College
+from django.db import transaction
+from rest_framework import generics
+
+
 
 class CourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
         fields = ['id', 'name']
+
 
 class StudentRecordSerializer(serializers.ModelSerializer):
     course = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), required=True)  
@@ -38,12 +48,6 @@ class StudentRecordSerializer(serializers.ModelSerializer):
             if hasattr(request.user, 'college'):  # Assuming the user has a 'college' field
                 self.fields['course'].queryset = Course.objects.filter(college=request.user.college)
 
-
-from rest_framework import serializers
-import csv
-import io
-from .models import StudentRecord, Course, College
-from django.db import transaction
 
 class StudentCSVUploadSerializer(serializers.Serializer):
     file = serializers.FileField()
@@ -126,3 +130,110 @@ class StudentCSVUploadSerializer(serializers.Serializer):
             StudentRecord.objects.bulk_create(students)
 
         return {"message": f"{len(students)} students uploaded successfully!"}
+    
+
+class OptionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Option
+        fields = ['id', 'text', 'is_correct']
+
+# Question with options
+class QuestionSerializer(serializers.ModelSerializer):
+    options = OptionSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Question
+        fields = ['id', 'question_type', 'content', 'points', 'options']
+        
+
+# Assessment for students with related questions
+class StudentAssessmentSerializer(serializers.ModelSerializer):
+    is_confirmed = serializers.SerializerMethodField()
+    questions = QuestionSerializer(many=True, read_only=True)
+    courses = serializers.SerializerMethodField()
+
+
+    class Meta:
+        model = Assessment
+        fields = [
+            'id', 'title', 'subject', 'duration',
+            'assigned_date', 'assigned_time', 'is_confirmed', 'questions','courses'
+        ]
+
+    def get_is_confirmed(self, obj):
+        user = self.context['request'].user
+        if hasattr(user, 'student'):
+            return user.student.college in obj.confirmed_by.all()
+        return False
+    
+    def get_is_attempted(self, obj):
+        user = self.context['request'].user
+        return AssessmentAttempt.objects.filter(student=user, assessment=obj).exists()
+    
+    def get_courses(self, obj):
+        return [course.name for course in obj.courses.all()]
+
+
+
+# Each student answer (submitted option for a question)
+class StudentAnswerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AssessmentAnswer
+        fields = ['question', 'selected_option']
+
+
+class CourseSerializer(serializers.ModelSerializer):
+    colleges = serializers.StringRelatedField(many=True)  # or use another serializer if you want more info
+
+    class Meta:
+        model = Course
+        fields = ['id', 'name', 'colleges']
+
+
+# Submit assessment attempt along with answers
+class AssessmentAttemptSerializer(serializers.ModelSerializer):
+    answers = StudentAnswerSerializer(many=True)
+
+    class Meta:
+        model = AssessmentAttempt
+        fields = ['id', 'assessment', 'started_at', 'completed_at', 'score', 'answers']
+        read_only_fields = ['id', 'score', 'completed_at', 'started_at']
+
+    def create(self, validated_data):
+        answers_data = validated_data.pop('answers')
+        student = self.context['request'].user
+        attempt = AssessmentAttempt.objects.create(student=student, **validated_data)
+
+        for answer_data in answers_data:
+            AssessmentAnswer.objects.create(attempt=attempt, **answer_data)
+
+        # Optionally trigger auto-completion and scoring
+        attempt.complete()
+
+        return attempt
+
+
+class CollegeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = College
+        fields = ['id', 'name']
+
+class CourseListByCollegeView(generics.ListAPIView):
+    serializer_class = CourseSerializer
+
+    def get_queryset(self):
+        college_id = self.request.query_params.get('college_id')
+        if college_id:
+            return Course.objects.filter(colleges__id=college_id)
+        return Course.objects.all()
+
+class AssessmentResultSerializer(serializers.Serializer):
+    student_email = serializers.EmailField()
+    student_name = serializers.CharField()  # Add this if not present
+    assessment_title = serializers.CharField()
+    score = serializers.IntegerField()
+    percentage = serializers.FloatField()
+
+class CollegeResultsSerializer(serializers.Serializer):
+    course_name = serializers.CharField()
+    results = AssessmentResultSerializer(many=True)
