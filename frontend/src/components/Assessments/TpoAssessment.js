@@ -1,4 +1,3 @@
-// TpoAssessment.js
 import React, { useState, useEffect } from "react";
 import axiosInstance from "../../utils/axiosInstance";
 import jsPDF from "jspdf";
@@ -20,8 +19,6 @@ function TpoAssessment() {
   const [search, setSearch] = useState("");
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [assessmentToConfirm, setAssessmentToConfirm] = useState(null);
   const [assessmentMeta, setAssessmentMeta] = useState({});
 
   useEffect(() => {
@@ -49,6 +46,8 @@ function TpoAssessment() {
   const handleQuestionPaperClick = (questionPaperId) => {
     const meta = assessments.find((a) => a.question_paper_id === questionPaperId);
     setAssessmentMeta(meta || {});
+    setScheduledDate(meta?.assigned_date || "");
+    setScheduledTime(meta?.assigned_time || "");
     setSelectedAssessment(questionPaperId);
     setSubmitted(false);
     setAnswers({});
@@ -92,20 +91,15 @@ function TpoAssessment() {
       });
   };
 
-  const handleConfirmClick = (id) => {
-    setAssessmentToConfirm(id);
-    setShowConfirmModal(true);
-  };
-
-  const confirmAssessment = async () => {
+  const handleConfirmFromQuestionPaper = async () => {
     if (!scheduledDate || !scheduledTime) {
       toast.warning("Please select both date and time before confirming.");
       return;
     }
-  
+
     try {
       await axiosInstance.patch(
-        `/api/assessments/assessments/${assessmentToConfirm}/confirm/`,
+        `/api/assessments/assessments/${assessmentMeta.id}/confirm/`,
         {
           assigned_date: scheduledDate,
           assigned_time: scheduledTime,
@@ -117,11 +111,8 @@ function TpoAssessment() {
         }
       );
       toast.success("Assessment confirmed successfully!");
-      setShowConfirmModal(false);
-      setAssessmentToConfirm(null);
-      setScheduledDate("");
-      setScheduledTime("");
       fetchAssessments();
+      setAssessmentMeta({ ...assessmentMeta, is_confirmed: true });
     } catch (error) {
       console.error(error);
       toast.error("Failed to confirm assessment.");
@@ -172,19 +163,13 @@ function TpoAssessment() {
           ⬅ Back to Assessments
         </button>
 
-        <div className="row text-center mb-4">
-          <div className="col-md-4">
-            <h5><strong>College:</strong> {assessmentMeta.assigned_to || "—"}</h5>
-          </div>
-          <div className="col-md-4">
-            <h5><strong>Company:</strong> {assessmentMeta.company_detail?.company || "—"}</h5>
-          </div>
-          <div className="col-md-4">
-            <h5><strong>Courses:</strong> {assessmentMeta.courses?.join(", ") || "—"}</h5>
-          </div>
+         <div className="row text-center mb-4">
+          <div className="col-md-4"><strong>College:</strong> {assessmentMeta.assigned_to || "—"}</div>
+          <div className="col-md-4"><strong>Company:</strong> {assessmentMeta.company_detail?.company || "—"}</div>
+          <div className="col-md-4"><strong>Courses:</strong> {assessmentMeta.courses?.join(", ") || "—"}</div>
         </div>
 
-        <div className="card p-4">
+        <div className="card p-4 position-relative">
           <h3 className="mb-3">Question Paper (ID: {selectedAssessment})</h3>
 
           {submitted ? (
@@ -220,13 +205,40 @@ function TpoAssessment() {
             </form>
           )}
 
-          {!assessmentMeta.is_confirmed && (
-            <div className="d-flex justify-content-end mt-3">
-              <button className="btn btn-primary" onClick={() => handleConfirmClick(assessmentMeta.id)}>
-                Confirm
-              </button>
+          {/* Confirmation Section */}
+          <div className="d-flex justify-content-end mt-4">
+            <div className="d-flex gap-3 align-items-end flex-wrap">
+              <div>
+                <label className="form-label mb-1"><strong>Schedule Date</strong></label>
+                <input
+                  type="date"
+                  value={scheduledDate}
+                  onChange={(e) => setScheduledDate(e.target.value)}
+                  className="form-control"
+                  disabled={assessmentMeta.is_confirmed}
+                />
+              </div>
+              <div>
+                <label className="form-label mb-1"><strong>Schedule Time</strong></label>
+                <input
+                  type="time"
+                  value={scheduledTime}
+                  onChange={(e) => setScheduledTime(e.target.value)}
+                  className="form-control"
+                  disabled={assessmentMeta.is_confirmed}
+                />
+              </div>
+              <div className="align-self-end">
+                {!assessmentMeta.is_confirmed ? (
+                  <button className="btn btn-primary" onClick={handleConfirmFromQuestionPaper}>
+                    Confirm Assessment
+                  </button>
+                ) : (
+                  <span className="badge bg-success p-2">Confirmed</span>
+                )}
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
     );
@@ -269,11 +281,11 @@ function TpoAssessment() {
                   <th>Question Paper ID</th>
                   <th>Title</th>
                   <th>Subject</th>
-                  <th>Duration</th>
                   <th>Courses</th>
+                  <th>Duration</th>
+                  <th>Assigned Date</th>
+                  <th>Assigned Time</th>
                   <th>Confirmation</th>
-                  <th>AssignedDate</th>
-                  <th>AssignedTime</th>
                 </tr>
               </thead>
               <tbody>
@@ -290,19 +302,15 @@ function TpoAssessment() {
                     </td>
                     <td>{assessment.title}</td>
                     <td>{assessment.subject}</td>
-                    <td>{assessment.duration} minutes</td>
-                    <td>{assessment.courses?.join(", ") || "—"}</td>
+                    <td>{assessment.courses?.join(", ")}</td>
+                    <td>{assessment.duration} min</td>
                     <td>{assessment.assigned_date || "—"}</td>
-                    <td>{assessment.assigned_time|| "—"}</td>
+                    <td>{assessment.assigned_time || "—"}</td>
                     <td>
                       {assessment.is_confirmed ? (
-                        <span className="badge bg-success">
-                          Confirmed {assessment.confirmed_by?.email && `by ${assessment.confirmed_by.email}`}
-                        </span>
+                        <span className="badge bg-success">Confirmed</span>
                       ) : (
-                        <button className="btn btn-sm btn-outline-primary" onClick={() => handleConfirmClick(assessment.id)}>
-                          Confirm
-                        </button>
+                        <span className="badge bg-warning text-dark">Pending</span>
                       )}
                     </td>
                   </tr>
@@ -314,52 +322,9 @@ function TpoAssessment() {
       ) : (
         renderQuestionPaper()
       )}
-
-     {/* Confirmation Modal */}
-{showConfirmModal && (
-  <div className="modal show fade d-block" tabIndex="-1" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
-    <div className="modal-dialog modal-dialog-centered">
-      <div className="modal-content">
-        <div className="modal-header">
-          <h5 className="modal-title">Confirm Assessment</h5>
-          <button type="button" className="btn-close" onClick={() => setShowConfirmModal(false)}></button>
-        </div>
-        <div className="modal-body">
-          <div className="mb-3">
-            <label htmlFor="scheduledDate" className="form-label">Scheduled Date</label>
-            <input
-              type="date"
-              className="form-control"
-              id="scheduledDate"
-              value={scheduledDate}
-              onChange={(e) => setScheduledDate(e.target.value)}
-            />
-          </div>
-          <div className="mb-3">
-            <label htmlFor="scheduledTime" className="form-label">Scheduled Time</label>
-            <input
-              type="time"
-              className="form-control"
-              id="scheduledTime"
-              value={scheduledTime}
-              onChange={(e) => setScheduledTime(e.target.value)}
-            />
-          </div>
-        </div>
-        <div className="modal-footer">
-          <button type="button" className="btn btn-secondary" onClick={() => setShowConfirmModal(false)}>
-            Cancel
-          </button>
-          <button type="button" className="btn btn-primary" onClick={confirmAssessment}>
-            Confirm
-          </button>
-        </div>
-      </div>
     </div>
-  </div>
-)}
-   </div>
   );
 }
 
 export default TpoAssessment;
+

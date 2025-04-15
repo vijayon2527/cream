@@ -1,137 +1,165 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
-  CCardBody,
   CForm,
   CFormInput,
   CButton,
-  CRow,
-  CCol,
-  CFormLabel,
   CFormFeedback,
-} from "@coreui/react";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import axiosInstance from "../../../utils/axiosInstance";
+  CFormTextarea,
+  CContainer,
+  CSpinner,
+  CFormLabel,
+  CRow,
+  CCol
+} from '@coreui/react';
+import { toast } from 'react-toastify';
+import axiosInstance from '../../../utils/axiosInstance';
 
-const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
-  const [company, setCompany] = useState({
-    companyid: "",
-    company: "",
-    company_type: "",
-    business: "",
-    address: "",
-    city: "",
-    state: "",
-    recruiter: "",
-    recruiter_email:"",
-    mobile: "",
+const notify = (message) => toast(message);
+
+const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
+  const [formData, setFormData] = useState({
+    companyName: '',
+    companyType: '',
+    registrationNumber: '',
+    headquarters: '',
+    establishedIn: '',
     logo: null,
+    logoUrl: '',
+    description: '',
+    address: '',
+    phone: '',
+    email: ''
   });
 
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    const fetchCompany = async () => {
+    const fetchCompanyData = async () => {
       try {
         const response = await axiosInstance.get(`/api/companies/${companyId}/`);
-        setCompany({ ...response.data, logo: response.data.logo || null });
-      } catch (error) {
-        console.error("Error fetching company details:", error);
+        const { logo, id, date, courses, ...filteredData } = response.data;
+        setFormData({
+          ...filteredData,
+          logoUrl: logo,
+          logo: null
+        });
+      } catch (err) {
+        notify('Error fetching company data.');
       }
     };
-    if (companyId) fetchCompany();
+
+    if (companyId) {
+      fetchCompanyData();
+    }
   }, [companyId]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setCompany({ ...company, [name]: value });
-    setErrors({ ...errors, [name]: "" });
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
   };
 
-  const handleFileChange = (e) => {
-    if (e.target.files.length > 0) {
-      setCompany({ ...company, logo: e.target.files[0] });
-    }
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    setFormData((prevState) => ({
+      ...prevState,
+      logo: file,
+      logoUrl: file ? URL.createObjectURL(file) : prevState.logoUrl
+    }));
   };
 
-  const validateForm = () => {
-    let newErrors = {};
-    Object.keys(company).forEach((key) => {
-      if (!company[key] && key !== "logo") {
-        newErrors[key] = "This field is required";
+  const handleFormSubmit = async (event) => {
+    event.preventDefault();
+
+    let isValid = true;
+    const errors = {};
+
+    Object.keys(formData).forEach((field) => {
+      if (!formData[field] && field !== 'logo' && field !== 'logoUrl') {
+        errors[field] = `Please provide a valid ${field}.`;
+        isValid = false;
       }
     });
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validateForm()) return;
-    setLoading(true);
+    setFormErrors(errors);
+    if (!isValid) return;
+
+    setIsLoading(true);
+
     try {
-      const formData = new FormData();
-      Object.keys(company).forEach((key) => {
-        if (key === "logo" && company.logo instanceof File) {
-          formData.append(key, company.logo);
-        } else if (key !== "logo") {
-          formData.append(key, company[key]);
+      const formDataToSend = new FormData();
+      Object.keys(formData).forEach((key) => {
+        if (key === 'logo' && formData[key] instanceof File) {
+          formDataToSend.append('logo', formData[key]);
+        } else if (key !== 'logoUrl' && key !== 'logo') {
+          formDataToSend.append(key, formData[key]);
         }
       });
-      const response = await axiosInstance.put(
-        `/api/companies/${companyId}/`,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-      onCompanyUpdated(response.data);
-      toast.success("Company updated successfully!");
-      onClose();
+
+      const response = await axiosInstance.put(`/api/companies/${companyId}/`, formDataToSend, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      notify('Company updated successfully!');
+      if (onCompanyUpdated) onCompanyUpdated(response.data);
+      if (onClose) onClose();
     } catch (err) {
-      console.error("Update Error:", err.response?.data);
-      toast.error("Failed to update company. ❌");
+      notify('Failed to update company');
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
   return (
-    <CCardBody>
-      <CForm onSubmit={handleSubmit} noValidate>
-        <CRow className="mb-3">
-          {["companyid", "company", "company_type", "business", "address", "city","recruiter_email", "state", "recruiter", "mobile"].map((field, index) => (
-            <CCol md={6} key={index} className="mb-3">
-              <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
-              <CFormInput
-                type={field === "mobile" ? "tel" : "text"}
-                name={field}
-                value={company[field]}
-                onChange={handleChange}
-                invalid={!!errors[field]}
-              />
-              <CFormFeedback invalid>{errors[field]}</CFormFeedback>
-            </CCol>
+    <CContainer>
+      <CForm onSubmit={handleFormSubmit} noValidate>
+        <CRow>
+          {Object.keys(formData).map((field) => (
+            field !== 'logoUrl' && (
+              <CCol md={field === 'description' || field === 'address' ? 12 : 6} key={field} className="mb-3">
+                <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
+                {field === 'description' || field === 'address' ? (
+                  <CFormTextarea
+                    rows={3}
+                    placeholder={`Enter ${field}`}
+                    name={field}
+                    value={formData[field] || ''}
+                    onChange={handleInputChange}
+                    invalid={!!formErrors[field]}
+                  />
+                ) : field === 'logo' ? (
+                  <>
+                    {formData.logoUrl && (
+                      <div className="mb-2">
+                        <img src={formData.logoUrl} alt="Current Logo" width="100" />
+                      </div>
+                    )}
+                    <CFormInput type="file" name={field} onChange={handleFileChange} />
+                  </>
+                ) : (
+                  <CFormInput
+                    type={field === 'phone' ? 'tel' : field.includes('email') ? 'email' : 'text'}
+                    placeholder={`Enter ${field}`}
+                    name={field}
+                    value={formData[field] || ''}
+                    onChange={handleInputChange}
+                    invalid={!!formErrors[field]}
+                    required
+                  />
+                )}
+                <CFormFeedback invalid>{formErrors[field]}</CFormFeedback>
+              </CCol>
+            )
           ))}
-          <CCol md={6} className="mb-3">
-            <CFormLabel>Logo</CFormLabel>
-            <CFormInput type="file" name="logo" onChange={handleFileChange} />
-            {company.logo && (
-              <div className="mt-2">
-                <img
-                  src={typeof company.logo === "string" ? company.logo : URL.createObjectURL(company.logo)}
-                  alt="Company Logo"
-                  style={{ maxWidth: "100px", maxHeight: "100px" }}
-                />
-              </div>
-            )}
-          </CCol>
         </CRow>
-
-        <CButton type="submit" color="info" className="w-100" disabled={loading}>
-          {loading ? "Updating..." : "Update Company"}
+        <CButton type="submit" color="info" className="w-100" disabled={isLoading}>
+          {isLoading ? <CSpinner size="sm" /> : 'Update Company'}
         </CButton>
       </CForm>
-    </CCardBody>
+    </CContainer>
   );
 };
 

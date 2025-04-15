@@ -4,6 +4,7 @@ import Roles from '../common/Roles'
 import CollegeProfile from './Colleges/CollegeProfile'
 import StudentsList from './Students/StudentsList';
 import CompanyCollegeList from './Companies/CompanyCollegeList';
+
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
@@ -12,6 +13,8 @@ const StudentList = React.lazy(() => import('./Students/StudentList'));
 const CompanyProfile = React.lazy(() => import('./Companies/CompanyProfile'));
 const AdminAssessment = React.lazy(() => import('../Assessments/AdminAssessment'));
 const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
+const StudentAssessment  = React.lazy(() => import('../Assessments/StudentAssessment'));
+const ChangePassword  = React.lazy(() => import('../pages/ChangePassword'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -153,6 +156,22 @@ const routes = [
   path: 'dashboard/notifications',
   name: 'Notifications',
   element: NotificationsPage,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+},
+{
+  path: 'dashboard/student/',
+  name: 'Notifications',
+  element: StudentAssessment,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+},
+{
+  path: 'dashboard/change-password/',
+  name: 'Change Password',
+  element: ChangePassword,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]

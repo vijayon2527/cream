@@ -8,15 +8,15 @@ class College(models.Model):
     collegetype = models.CharField(max_length=20)
     affiliation = models.CharField(max_length=60)
     university = models.CharField(max_length=60)
-    startedin = models.IntegerField(blank=True, null=True)  # Optional field
-    logo = models.ImageField(upload_to='college_logos/', blank=True, null=True)  # Image field
+    startedin = models.IntegerField(blank=True, null=True)  
+    logo = models.ImageField(upload_to='college_logos/', blank=True, null=True) 
     brief = models.TextField()
     head = models.CharField(max_length=60)
-    address = models.CharField(max_length=255)  # Increased length for detailed addresses
+    address = models.CharField(max_length=255)  
     city = models.CharField(max_length=60)
     district = models.CharField(max_length=60)
     state = models.CharField(max_length=60)
-    phone = models.CharField(max_length=15)  # Consider adding regex validation
+    phone = models.CharField(max_length=15)  
     spocemail = models.EmailField(max_length=60)
     date = models.DateField(auto_now_add=True)
 

@@ -4,4 +4,4 @@ from .models import Course
 class CourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
-        fields = "__all__"  # Corrected field declaration
+        fields = "__all__" 

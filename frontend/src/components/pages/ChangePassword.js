@@ -46,14 +46,15 @@ const ChangePassword = () => {
       return;
     }
 
-    if (newPassword.length < 8) {
-      setError("Password must be at least 8 characters long.");
+    if (newPassword.length < 3) {
+      setError("Password must be at least 3 characters long.");
       setIsSubmitting(false);
       return;
     }
 
     try {
-      const response = await axiosInstance.post("/users/change-password/", {
+      console.log("asdadasdasdasd")
+      const response = await axiosInstance.post("/api/users/change-password/", {
         current_password: currentPassword,
         new_password: newPassword,
         confirm_password: confirmNewPassword,
@@ -62,13 +63,14 @@ const ChangePassword = () => {
       // If the response contains a success message, show it
       setMessage(response.data.detail || "Password updated successfully!");
     } catch (err) {
-      // Log the full error to debug
       console.error("Error details:", err);
-
       if (err.response) {
+        console.log("Response error details: ", err.response);
         const errorData = err.response.data;
-
-        // Handle specific backend validation errors
+    
+        // Log the error data to debug
+        console.log("Error data:", errorData);
+    
         if (errorData.current_password) {
           setError(`Current password error: ${errorData.current_password}`);
         } else if (errorData.new_password) {
@@ -77,18 +79,20 @@ const ChangePassword = () => {
           setError(`Confirm password error: ${errorData.confirm_password}`);
         } else if (errorData.detail) {
           setError(errorData.detail); // General error
-       }  
-       else {
+        } else {
           setError("An unexpected error occurred. Please check your input.");
         }
       } else if (err.request) {
         // This happens when no response was received (network issues)
+        console.log("Request error:", err.request);
         setError("No response from server. Please check your internet connection.");
       } else {
         // This handles other errors like wrong configuration or other client-side issues
+        console.log("Error message:", err.message);
         setError("A network error occurred. Please try again later.");
       }
-    } finally {
+    }
+     finally {
       setIsSubmitting(false);
     }
   };

@@ -27,6 +27,7 @@ const FileUpload = () => {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [duplicates, setDuplicates] = useState([]);
+  const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
     const fetchCollegeCourses = async () => {
@@ -92,6 +93,8 @@ const FileUpload = () => {
       return;
     }
 
+    setIsUploading(true);
+
     const formData = new FormData();
     formData.append("file", file);
     formData.append("course_code", selectedCourse.value);
@@ -105,6 +108,8 @@ const FileUpload = () => {
       setError("");
     } catch (err) {
       setError("File upload failed. Please try again.");
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -142,13 +147,23 @@ const FileUpload = () => {
               <CInputGroupText>
                 <CIcon icon={cilCloudUpload} />
               </CInputGroupText>
-              <CFormInput type="file" accept=".csv" onChange={handleFileChange} />
+              <CFormInput
+                type="file"
+                name="file"
+                onChange={handleFileChange}
+                accept=".csv"
+              />
             </CInputGroup>
-            <CButton color="success" className="mt-2" onClick={handleFileUpload}>
-              Upload File
-            </CButton>
           </CCol>
         </CRow>
+        <CButton
+          color="primary"
+          className="mt-4"
+          onClick={handleFileUpload}
+          disabled={isUploading || error || duplicates.length > 0}
+        >
+          {isUploading ? "Uploading..." : "Upload Students"}
+        </CButton>
       </CForm>
     </CCardBody>
   );

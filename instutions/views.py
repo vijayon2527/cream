@@ -15,9 +15,9 @@ class CollegeViewSet(viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         """Use different serializers for list and detail views."""
-        if self.action == 'list':  # For listing colleges
+        if self.action == 'list':  
             return CollegeListSerializer
-        return CollegeSerializer  # For create/update/delete
+        return CollegeSerializer  
     
     def get_queryset(self):
         district = self.request.query_params.get('district', None)
@@ -54,11 +54,9 @@ class CollegeCoursesView(APIView):
 
     def get(self, request):
         try:
-            # Fetch the college of the logged-in user
             college_user = CollegeUser.objects.get(user=request.user)
             college = college_user.college
 
-            # Retrieve courses associated with this college
             courses = college.courses.all()
             course_data = CourseSerializer(courses, many=True).data
 
@@ -73,10 +71,8 @@ class CompanyCourses(APIView):
 
     def get(self, request, college_id):
         try:
-            # Fetch the college based on the provided college_id
             college = College.objects.get(id=college_id)
 
-            # Retrieve courses associated with this college
             courses = college.courses.all()
             course_data = CourseSerializer(courses, many=True).data
 

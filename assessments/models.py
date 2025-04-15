@@ -105,51 +105,34 @@ class Assessment(models.Model):
     
     def save(self, *args, **kwargs):
         if not self.question_paper_id:
-            base_prefix = f"{self.company.companyid}"  # Company-based prefix
-            last_assessment = Assessment.objects.filter(question_paper_id__startswith=base_prefix).order_by('-id').first()
-            
-            if last_assessment:
-                last_number = int(last_assessment.question_paper_id[-3:])  # Extract last 3 digits
-                new_number = last_number + 1
-            else:
-                new_number = 1  # Start from 001 if no previous records
-
-            self.question_paper_id = f"{base_prefix}{-new_number:03d}"  # Format with leading zeros
-
-        super().save(*args, **kwargs)
-
-    # def save(self, *args, **kwargs):
-        if not self.question_paper_id:
-            base_prefix = f"{self.company.companyid}"  # Company-based prefix
-            new_number = 1  # Default starting number
+            base_prefix = f"{self.company.companyid}" 
+            new_number = 1  
 
             try:
-                with transaction.atomic():  # Ensure atomicity to prevent race conditions
-                    # Get the highest number for the given company, stripped of the prefix
-                    last_assessment = Assessment.objects.filter(
-                        company=self.company
-                    ).order_by('-question_paper_id').first()
+                with transaction.atomic(): 
+
+                    last_assessment = (
+                        Assessment.objects
+                        .select_for_update()
+                        .filter(company=self.company, question_paper_id__startswith=base_prefix)
+                        .order_by('-question_paper_id')
+                        .first()
+                    )
 
                     if last_assessment:
-                        # Increment the number from the last one
-                        last_number = int(last_assessment.question_paper_id.split('-')[-1])
-                        new_number = last_number + 1
+                        try:
+                            last_number = int(last_assessment.question_paper_id.split('-')[-1])
+                            new_number = last_number + 1
+                        except ValueError:
+                            new_number = 1 
 
-                    # Generate the new question_paper_id
                     self.question_paper_id = f"{base_prefix}-{str(new_number).zfill(3)}"
 
-                    # Ensure uniqueness by checking if the ID already exists (in case of race condition)
-                    while Assessment.objects.filter(question_paper_id=self.question_paper_id).exists():
-                        new_number += 1
-                        self.question_paper_id = f"{base_prefix}-{str(new_number).zfill(3)}"
-
-                    # Save the object
-                    super().save(*args, **kwargs)
-
             except Exception as e:
-                logging.error(f"Error saving Assessment with ID {self.question_paper_id}: {e}")
+                logging.error(f"Error generating question_paper_id: {e}")
                 raise
 
+        super().save(*args, **kwargs)
     def __str__(self):
         return f"{self.title} ({self.category.name if self.category_id else 'Uncategorized'})"
 
@@ -247,7 +230,7 @@ class AssessmentAttempt(models.Model):
             self.save()
 
     def __str__(self):
-        return f"{self.user} - {self.assessment.title} Attempt"
+        return f"{self.student} - {self.assessment.title} Attempt"
 
 
 class AssessmentAnswer(models.Model):
@@ -275,7 +258,7 @@ class AssessmentAnswer(models.Model):
                 raise ValidationError("Text questions require an answer text.")
 
     def __str__(self):
-        return f"Answer to {self.question.content} by {self.attempt.user}"
+        return f"Answer to {self.question.content} by {self.attempt.student}"
 
 
 from django.contrib.auth import get_user_model
@@ -289,7 +272,7 @@ class Notification(models.Model):
         on_delete=models.CASCADE,
          null=True,  
          blank=True, 
-        related_name='notifications'  # THIS IS REQUIRED FOR reverse lookup
+        related_name='notifications' 
     )
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     message = models.TextField()
