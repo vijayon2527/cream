@@ -23,7 +23,7 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
     city: "",
     state: "",
     recruiter: "",
-    recruiter_email:"",
+    recruiter_email: "",
     mobile: "",
     logo: null,
   });
@@ -68,7 +68,12 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    console.log("Submitting form..."); // Debug log
+    if (!validateForm()) {
+      console.log("Validation failed"); // Debug log
+      return;
+    }
+
     setLoading(true);
     try {
       const formData = new FormData();
@@ -79,16 +84,19 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
           formData.append(key, company[key]);
         }
       });
+
       const response = await axiosInstance.put(
         `/api/companies/${companyId}/`,
         formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
       );
       onCompanyUpdated(response.data);
       toast.success("Company updated successfully!");
       onClose();
     } catch (err) {
-      console.error("Update Error:", err.response?.data);
+      console.error("Update Error:", err?.response?.data || err.message);
       toast.error("Failed to update company. ❌");
     } finally {
       setLoading(false);
@@ -99,9 +107,20 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
     <CCardBody>
       <CForm onSubmit={handleSubmit} noValidate>
         <CRow className="mb-3">
-          {["companyid", "company", "company_type", "business", "address", "city","recruiter_email", "state", "recruiter", "mobile"].map((field, index) => (
+          {[
+            "companyid",
+            "company",
+            "company_type",
+            "business",
+            "address",
+            "city",
+            "state",
+            "recruiter",
+            "recruiter_email",
+            "mobile",
+          ].map((field, index) => (
             <CCol md={6} key={index} className="mb-3">
-              <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
+              <CFormLabel>{field.replace("_", " ").toUpperCase()}</CFormLabel>
               <CFormInput
                 type={field === "mobile" ? "tel" : "text"}
                 name={field}
@@ -118,7 +137,11 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
             {company.logo && (
               <div className="mt-2">
                 <img
-                  src={typeof company.logo === "string" ? company.logo : URL.createObjectURL(company.logo)}
+                  src={
+                    typeof company.logo === "string"
+                      ? company.logo
+                      : URL.createObjectURL(company.logo)
+                  }
                   alt="Company Logo"
                   style={{ maxWidth: "100px", maxHeight: "100px" }}
                 />
@@ -126,7 +149,6 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
             )}
           </CCol>
         </CRow>
-
         <CButton type="submit" color="info" className="w-100" disabled={loading}>
           {loading ? "Updating..." : "Update Company"}
         </CButton>
@@ -136,3 +158,4 @@ const CompanyUpdate = ({ companyId, onClose, onCompanyUpdated }) => {
 };
 
 export default CompanyUpdate;
+  

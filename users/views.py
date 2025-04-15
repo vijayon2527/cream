@@ -1,4 +1,4 @@
-from rest_framework import status
+from rest_framework import status,permissions
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -22,6 +22,7 @@ from .serializers import (
     UserSerializer,
     ProfileSerializer,
     ProfilePictureSerializer,
+    PasswordChangeSerializer
 )
 
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -273,4 +274,16 @@ class ProfilePictureView(APIView):
             }, status=status.HTTP_200_OK)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
+
+
+class ChangePassword(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self,request,*args, **kwargs):
+        serializer = PasswordChangeSerializer(data=request.data, context={'request':request})
+        if serializer.is_valid():
+            user=request.user
+            user.set_password(serializer.validated_data['new_password'])
+            user.save
+            return Response({"detail":'password change successfully !'}, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

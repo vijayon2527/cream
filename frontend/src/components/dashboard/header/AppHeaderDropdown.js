@@ -101,7 +101,7 @@ const AppHeaderDropdown = () => {
           </Link>
         </CDropdownItem>
         <CDropdownDivider />
-        <CDropdownItem href="#">
+        <CDropdownItem href="/dashboard/changepassword">
           <CIcon icon={cilLockLocked} className="me-2" />
           Change Password
         </CDropdownItem>

@@ -14,6 +14,7 @@ urlpatterns = [
     path('verify-email/<str:token>/', views.VerifyEmailView.as_view()),
 
     path('list/', views.UserListView.as_view(), name='user-list'),
+    path('change-password/', views.ChangePassword.as_view(), name='change-password'),
     path('update/<int:pk>/', views.UserUpdateView.as_view(), name='user-update'),
     path('detail/<int:pk>/', views.UserDetailView.as_view(), name='user-detail'),
     path('delete/<int:pk>/', views.UserDeleteView.as_view(), name='user-delete'), 

@@ -10,7 +10,6 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import generics, permissions
 from rest_framework.views import APIView
-User = get_user_model()
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import ValidationError
 from datetime import datetime
