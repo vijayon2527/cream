@@ -15,6 +15,7 @@ class CourseSerializer(serializers.ModelSerializer):
         model = Course
         fields = ['id', 'name']
 
+
 class StudentRecordSerializer(serializers.ModelSerializer):
     course = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), required=True)  
     college = serializers.PrimaryKeyRelatedField(read_only=True)  
@@ -44,10 +45,9 @@ class StudentRecordSerializer(serializers.ModelSerializer):
         
 
 
-
 class StudentCSVUploadSerializer(serializers.Serializer):
     file = serializers.FileField()
-    course_code = serializers.CharField(write_only=True)  # Expecting course code instead of course ID
+    course_code = serializers.CharField(write_only=True)  
 
     def validate_file(self, file):
         """Ensure the uploaded file is a CSV."""
@@ -77,7 +77,7 @@ class StudentCSVUploadSerializer(serializers.Serializer):
     def validate_course_code(self, course_code):
         """Ensure the provided course code exists."""
         try:
-            return Course.objects.get(id=course_code)  # Lookup by code instead of ID
+            return Course.objects.get(id=course_code)  
         except Course.DoesNotExist:
             raise serializers.ValidationError(f"Course with code '{course_code}' does not exist.")
             
@@ -250,3 +250,31 @@ class AssessmentAttemptSerializer(serializers.ModelSerializer):
         attempt.complete()
 
         return attempt
+
+
+class CollegeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = College
+        fields = ['id', 'name']
+
+from rest_framework import generics
+
+class CourseListByCollegeView(generics.ListAPIView):
+    serializer_class = CourseSerializer
+
+    def get_queryset(self):
+        college_id = self.request.query_params.get('college_id')
+        if college_id:
+            return Course.objects.filter(colleges__id=college_id)
+        return Course.objects.all()
+
+class AssessmentResultSerializer(serializers.Serializer):
+    student_email = serializers.EmailField()
+    student_name = serializers.CharField() 
+    assessment_title = serializers.CharField()
+    score = serializers.IntegerField()
+    percentage = serializers.FloatField()
+
+class CollegeResultsSerializer(serializers.Serializer):
+    course_name = serializers.CharField()
+    results = AssessmentResultSerializer(many=True)

@@ -100,7 +100,7 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
       });
 
       const response = await axiosInstance.put(`/api/companies/${companyId}/`, formDataToSend, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+        // headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       notify('Company updated successfully!');

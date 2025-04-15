@@ -18,11 +18,10 @@ const StudentAssessment = () => {
   const [submittedIds, setSubmittedIds] = useState([]);
   const [expiredTime, setExpiredTime] = useState(null);
 
-  // Fetch assessments when component loads
   useEffect(() => {
     axiosInstance
       .get('/api/students/student/assessments/', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+        // headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
       })
       .then(res => {
         const data = Array.isArray(res.data) ? res.data : [];
@@ -37,12 +36,11 @@ const StudentAssessment = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  // Select assessment and start timer
   const handleSelectAssessment = (assessment) => {
     const now = new Date();
     const deadline = new Date(`${assessment.assigned_date}T${assessment.assigned_time}`);
     deadline.setMinutes(deadline.getMinutes() + assessment.duration);
-    const remaining = Math.floor((deadline - now) / 1000); // in seconds
+    const remaining = Math.floor((deadline - now) / 1000); 
 
     if (remaining <= 0) {
       setNotification('⛔ Time limit for this assessment has expired.');
@@ -59,7 +57,7 @@ const StudentAssessment = () => {
         if (prev <= 1) {
           clearInterval(interval);
           setExpiredTime(new Date());
-          handleSubmitAttempt(true);  // Automatically submit when time is up
+          handleSubmitAttempt(true);  
           return 0;
         }
         return prev - 1;
@@ -69,7 +67,6 @@ const StudentAssessment = () => {
     setTimerInterval(interval);
   };
 
-  // Format the time for display
   const formatTime = (seconds) => {
     const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
     const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
@@ -77,12 +74,10 @@ const StudentAssessment = () => {
     return `${h}:${m}:${s}`;
   };
 
-  // Handle option change in the questions
   const handleOptionChange = (questionId, optionId) => {
     setAnswers(prev => ({ ...prev, [questionId]: optionId }));
   };
 
-  // Submit the attempt
   const handleSubmitAttempt = (auto = false) => {
     if (!selectedAssessment) return;
     if (timerInterval) clearInterval(timerInterval);
@@ -131,7 +126,6 @@ const StudentAssessment = () => {
             <CAlert color="warning">No assessments available for you.</CAlert>
           )}
 
-          {/* Display available assessments */}
           {!selectedAssessment && assessments.map((assessment) => (
             <CCard key={assessment.id} className="mb-3">
               <CCardHeader>
@@ -146,7 +140,6 @@ const StudentAssessment = () => {
                 <p><strong>Scheduled:</strong> {assessment.assigned_date} at {assessment.assigned_time}</p>
                 <p><strong>Duration:</strong> {assessment.duration} minutes</p>
 
-                {/* Show available actions based on assessment status */}
                 {(() => {
                   const now = new Date();
                   const deadline = new Date(`${assessment.assigned_date}T${assessment.assigned_time}`);
@@ -173,7 +166,6 @@ const StudentAssessment = () => {
             </CCard>
           ))}
 
-          {/* Display selected assessment with timer and questions */}
           {selectedAssessment && (
             <CCard>
               <CCardHeader className="d-flex justify-content-between align-items-center">

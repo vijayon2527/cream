@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axiosInstance from "../../utils/axiosInstance"; // Ensure this points to your axios instance
+import axiosInstance from "../../utils/axiosInstance"; 
 import {
   CButton,
   CCard,
@@ -24,13 +24,11 @@ const ChangePassword = () => {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Handles form input changes
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Form submission handler
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -39,7 +37,6 @@ const ChangePassword = () => {
 
     const { currentPassword, newPassword, confirmNewPassword } = formData;
 
-    // Client-side validations
     if (newPassword !== confirmNewPassword) {
       setError("New passwords do not match.");
       setIsSubmitting(false);
@@ -53,14 +50,12 @@ const ChangePassword = () => {
     }
 
     try {
-      console.log("asdadasdasdasd")
       const response = await axiosInstance.post("/api/users/change-password/", {
         current_password: currentPassword,
         new_password: newPassword,
         confirm_password: confirmNewPassword,
       });
 
-      // If the response contains a success message, show it
       setMessage(response.data.detail || "Password updated successfully!");
     } catch (err) {
       console.error("Error details:", err);
@@ -68,7 +63,6 @@ const ChangePassword = () => {
         console.log("Response error details: ", err.response);
         const errorData = err.response.data;
     
-        // Log the error data to debug
         console.log("Error data:", errorData);
     
         if (errorData.current_password) {
@@ -78,16 +72,14 @@ const ChangePassword = () => {
         } else if (errorData.confirm_password) {
           setError(`Confirm password error: ${errorData.confirm_password}`);
         } else if (errorData.detail) {
-          setError(errorData.detail); // General error
+          setError(errorData.detail); 
         } else {
           setError("An unexpected error occurred. Please check your input.");
         }
       } else if (err.request) {
-        // This happens when no response was received (network issues)
         console.log("Request error:", err.request);
         setError("No response from server. Please check your internet connection.");
       } else {
-        // This handles other errors like wrong configuration or other client-side issues
         console.log("Error message:", err.message);
         setError("A network error occurred. Please try again later.");
       }

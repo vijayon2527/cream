@@ -52,7 +52,7 @@ const CreateCourse = ({ onCourseCreated, onClose }) => {
     
     try {
       const response = await axiosInstance.post("api/courses/courses/", course);
-      notify("Material created successfully!");
+      notify("course created successfully!");
       onCourseCreated(response.data);
       onClose();
       setMessage(response.data.message);

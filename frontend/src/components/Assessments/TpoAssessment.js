@@ -28,9 +28,9 @@ function TpoAssessment() {
   const fetchAssessments = () => {
     axiosInstance
       .get("/api/assessments/college-user-assessments/", {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-        },
+        // headers: {
+        //   Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+        // },
       })
       .then((response) => {
         setAssessments(response.data);

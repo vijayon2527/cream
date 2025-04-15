@@ -105,12 +105,11 @@ class Assessment(models.Model):
     
     def save(self, *args, **kwargs):
         if not self.question_paper_id:
-            base_prefix = f"{self.company.companyid}" 
+            base_prefix = f"{self.company.companyid}"  
             new_number = 1  
 
             try:
-                with transaction.atomic(): 
-
+                with transaction.atomic():  
                     last_assessment = (
                         Assessment.objects
                         .select_for_update()
@@ -133,6 +132,12 @@ class Assessment(models.Model):
                 raise
 
         super().save(*args, **kwargs)
+
+
+    def calculate_max_score(self):
+        return sum(question.points for question in self.questions.all())
+
+
     def __str__(self):
         return f"{self.title} ({self.category.name if self.category_id else 'Uncategorized'})"
 
@@ -173,7 +178,7 @@ class Question(models.Model):
         return 0
 
     def __str__(self):
-        return f"{self.content} ({self.assessment.title})"
+        return f"{self.content} ({self.assessment})"
 
 
 class Option(models.Model):
@@ -230,8 +235,8 @@ class AssessmentAttempt(models.Model):
             self.save()
 
     def __str__(self):
-        return f"{self.student} - {self.assessment.title} Attempt"
-
+        return f"{self.student.email} - {self.assessment.title}"
+    
 
 class AssessmentAnswer(models.Model):
     attempt = models.ForeignKey(AssessmentAttempt, on_delete=models.CASCADE, related_name='answers')
@@ -258,12 +263,7 @@ class AssessmentAnswer(models.Model):
                 raise ValidationError("Text questions require an answer text.")
 
     def __str__(self):
-        return f"Answer to {self.question.content} by {self.attempt.student}"
-
-
-from django.contrib.auth import get_user_model
-
-User = get_user_model()
+        return f"Answer to {self.question.content} by {self.attempt.student.email}"
 
        
 class Notification(models.Model):

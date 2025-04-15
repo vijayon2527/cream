@@ -38,5 +38,16 @@ class StudentRecord(models.Model):
         super().save(*args, **kwargs)
 
 
+    
+    class Meta:
+        verbose_name = _('studentRecord')
+        verbose_name_plural = _('studentsRecord')
+
+
     def __str__(self):
         return f"{self.first_name} {self.last_name} ({self.regnumber})"
+
+    def save(self, *args, **kwargs):
+        self.user.user_type = User.UserType.STUDENT
+        self.user.save(update_fields=['user_type'])
+        super().save(*args, **kwargs)
