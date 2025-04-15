@@ -4,6 +4,7 @@ import Roles from '../common/Roles'
 import CollegeProfile from './Colleges/CollegeProfile'
 import StudentsList from './Students/StudentsList';
 import CompanyCollegeList from './Companies/CompanyCollegeList';
+
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
@@ -172,7 +173,7 @@ const routes = [
 },
 
 {
-  path: '/student/assessment',
+  path: '/dashboard/student-assessment',
   name: 'Student Assessment',
   element: StudentAssessments,
   requiredRoles: [

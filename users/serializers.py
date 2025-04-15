@@ -109,11 +109,9 @@ class UserRegisterSerializer(serializers.Serializer):
     confirm_password = serializers.CharField(write_only=True)
     user_type = serializers.ChoiceField(choices=User.UserType.choices)
     
-    # College & Company selections
     college = serializers.PrimaryKeyRelatedField(queryset=College.objects.all(), required=False, allow_null=True)
     company = serializers.PrimaryKeyRelatedField(queryset=Company.objects.all(), required=False, allow_null=True)
     
-    # Role selection for College & Company users
     role = serializers.CharField(required=False, allow_null=True)
 
     class Meta:
@@ -125,14 +123,12 @@ class UserRegisterSerializer(serializers.Serializer):
         if data['password'] != data['confirm_password']:
             raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
 
-        # Validate College User
         if data.get('user_type') == User.UserType.COLLEGE:
             if not data.get('college'):
                 raise serializers.ValidationError({"college": "College selection is required for College users."})
             if not data.get('role'):
                 raise serializers.ValidationError({"role": "Role selection is required for College users."})
 
-        # Validate Company User
         if data.get('user_type') == User.UserType.COMPANY:
             if not data.get('company'):
                 raise serializers.ValidationError({"company": "Company selection is required for Company users."})
@@ -259,7 +255,6 @@ class UserUpdateSerializer(serializers.ModelSerializer):
     user_type = serializers.ChoiceField(choices=User.UserType.choices)
     role = serializers.CharField(required=False, allow_null=True)
 
-    # Make college and company writable
     college = serializers.PrimaryKeyRelatedField(queryset=College.objects.all(), required=False, allow_null=True)
     company = serializers.PrimaryKeyRelatedField(queryset=Company.objects.all(), required=False, allow_null=True)
 
@@ -273,14 +268,12 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         return value
 
     def update(self, instance, validated_data):
-        # Update basic user fields
         instance.first_name = validated_data.get('first_name', instance.first_name)
         instance.last_name = validated_data.get('last_name', instance.last_name)
         instance.email = validated_data.get('email', instance.email)
         instance.user_type = validated_data.get('user_type', instance.user_type)
         instance.save()
 
-        # Update CollegeUser or CompanyUser
         if instance.user_type == User.UserType.COLLEGE:
             college = validated_data.get('college')
             role = validated_data.get('role')

@@ -3,10 +3,10 @@ from rest_framework.routers import DefaultRouter
 from .views import CompanyViewSet,CompanyProfileView
 
 router = DefaultRouter()
-router.register(r'', CompanyViewSet)  # Register at root
+router.register(r'', CompanyViewSet)
 
 urlpatterns = [
-    path('companies/profile/', CompanyProfileView.as_view(), name='company-profile'),  # Correct path
+    path('companies/profile/', CompanyProfileView.as_view(), name='company-profile'),
     path('', include(router.urls)),
 
 ]

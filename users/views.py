@@ -119,7 +119,6 @@ class UserUpdateView(APIView):
         if serializer.is_valid():
             user = serializer.save()
 
-            # Related data
             role = request.data.get("role")
             college_id = request.data.get("college")
             company_id = request.data.get("company")
@@ -137,7 +136,6 @@ class UserUpdateView(APIView):
                     defaults={"role": role, "company": company}
                 )
 
-            # Prepare response data
             user_data = {
                 "id": user.id,
                 "email": user.email,
@@ -151,7 +149,7 @@ class UserUpdateView(APIView):
 
             if user.user_type == User.UserType.COLLEGE:
                 try:
-                    college_user = user.college_user  # fixed here
+                    college_user = user.college_user  
                     user_data["role"] = college_user.role
                     user_data["college"] = CollegeSerializer(college_user.college).data
                 except CollegeUser.DoesNotExist:
@@ -159,7 +157,7 @@ class UserUpdateView(APIView):
 
             elif user.user_type == User.UserType.COMPANY:
                 try:
-                    company_user = user.company_user  # fixed here
+                    company_user = user.company_user 
                     user_data["role"] = company_user.role
                     user_data["company"] = CompanySerializer(company_user.company).data
                 except CompanyUser.DoesNotExist:
@@ -274,16 +272,17 @@ class ProfilePictureView(APIView):
             }, status=status.HTTP_200_OK)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
 
-
-class ChangePassword(APIView):
+class PasswordChangeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
-    def post(self,request,*args, **kwargs):
-        serializer = PasswordChangeSerializer(data=request.data, context={'request':request})
+    def post(self, request, *args, **kwargs):
+        print("DEBUG: Reached PasswordChangeView POST")
+        serializer = PasswordChangeSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
-            user=request.user
+            user = request.user
             user.set_password(serializer.validated_data['new_password'])
-            user.save
-            return Response({"detail":'password change successfully !'}, status=status.HTTP_200_OK)
+            user.save()
+            return Response({'detail': 'Password changed successfully.'}, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

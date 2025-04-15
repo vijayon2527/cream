@@ -2,9 +2,8 @@ from rest_framework.response import Response
 import os
 from rest_framework import status
 from rest_framework import viewsets
-from .serializers import StudentRecordSerializer
 from .models import StudentRecord
-from .serializers import StudentRecordSerializer, StudentCSVUploadSerializer,StudentAssessmentSerializer
+from .serializers import *
 import csv
 from rest_framework.parsers import MultiPartParser,JSONParser,FormParser
 from django.shortcuts import render
@@ -20,6 +19,7 @@ from rest_framework.decorators import action
 from assessments.models import Assessment
 import logging
 logger = logging.getLogger(__name__)
+from datetime import datetime,timedelta
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from assessments.models import AssessmentAttempt
@@ -31,46 +31,47 @@ from users.models import User
 
 
 class StudentRecordViewSet(viewsets.ModelViewSet):
-    parser_classes = [JSONParser, MultiPartParser, FormParser]  # Allows file uploads
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
     serializer_class = StudentRecordSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated]  
+    
+    queryset = StudentRecord.objects.all()
 
-    queryset = StudentRecord.objects.all()  # Required for DRF router
     def get_queryset(self):
+        """Get the student records for the logged-in user's college"""
         user = self.request.user
         college = user.get_company_or_college()
+
         if hasattr(user, 'college_user'):
-            # return StudentRecord.objects.filter(college=user.college_user.college)  # ✅ Filter by college
-            return StudentRecord.objects.filter(collegeid=college.collegeid)
-        return StudentRecord.objects.none()
+            return StudentRecord.objects.filter(college=college)
+        return StudentRecord.objects.none()  
 
     def get_serializer_context(self):
         return {'request': self.request}
 
     def perform_create(self, serializer):
-        """Ensure the logged-in user's college is assigned to the student record."""
-        """Override instance creation to automatically set the logged-in user's college."""
-        
+        """Override to link student record to the logged-in user's college"""
         user = self.request.user
         college = user.get_company_or_college()
+
         if hasattr(user, 'college_user'):
-            # serializer.save(college=user.college_user.college)  
             serializer.save(college=college)
         else:
             return Response({"error": "User does not have an associated college."}, status=400)
-        
+
     @action(detail=False, methods=['POST'])
     def bulk_upload_students(self, request):
-        """Handles bulk student upload via CSV."""
+        """Handle bulk upload of student records via CSV"""
         file = request.data.get("file")
         
         if not file:
             return Response({"error": "No file uploaded"}, status=status.HTTP_400_BAD_REQUEST)
 
-        serializer = StudentCSVUploadSerializer(data=request.data)
+        serializer = StudentCSVUploadSerializer(data=request.data, context={'request': request})
+
         if serializer.is_valid():
             try:
-                validated_data = serializer.save()  # Calls `create()` in serializer
+                validated_data = serializer.save()  
                 return Response(validated_data, status=status.HTTP_201_CREATED)
             except Exception as e:
                 return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
@@ -125,6 +126,7 @@ class StudentListView(APIView):
         serializer = StudentRecordSerializer(students, many=True)
         return Response(serializer.data)
 
+
         
 class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = StudentAssessmentSerializer
@@ -134,15 +136,18 @@ class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
         user = self.request.user
         student = getattr(user, 'student', None)
 
-        if student and student.college:
+        if student and student.college and student.course:
             completed_ids = AssessmentAttempt.objects.filter(student=user).values_list('assessment_id', flat=True)
+
             return Assessment.objects.filter(
                 assigned_to=student.college,
-                confirmed_by=student.college
+                confirmed_by=student.college,
+                courses=student.course  
             ).exclude(id__in=completed_ids)
+
         return Assessment.objects.none()
 
-# Student: Submit assessment attempts and answers
+
 class AssessmentAttemptViewSet(viewsets.ModelViewSet):
     serializer_class = AssessmentAttemptSerializer
     permission_classes = [IsAuthenticated]
@@ -152,24 +157,28 @@ class AssessmentAttemptViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         assessment = serializer.validated_data['assessment']
+        current_user = self.request.user
+        student = getattr(current_user, 'student', None)
+       
+        if not student:
+            raise serializers.ValidationError("Student record not found.")
+        if student.college not in assessment.assigned_to.all() :
+           raise serializers.ValidationError("Assessment is not assigned to your college.")
+
+        if student.course not in assessment.courses.all():
+            raise serializers.ValidationError("Assessment is not assigned to your course.")
 
         assigned_datetime = datetime.combine(assessment.assigned_date, assessment.assigned_time)
-
         assigned_datetime = timezone.make_aware(assigned_datetime)
 
-        allowed_end_time = assigned_datetime + timedelta(minutes=assessment.duration.total_seconds() / 60)
-
+        one_hour_after = assigned_datetime + timedelta(hours=1)
         current_time = timezone.now()
 
-        if current_time > allowed_end_time:
-            raise serializers.ValidationError("Time limit for this assessment has expired.")
+        if current_time < assigned_datetime or current_time > one_hour_after:
+            raise serializers.ValidationError("You can only attempt this assessment within 1 hour of the assigned time.")
 
-        serializer.save(started_at=current_time)
+        serializer.save(student=current_user, started_at=current_time)
 
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        context['request'] = self.request  
-        return context
 
 
 class SuperAdminAssessmentResultsViewSet(viewsets.ViewSet):
@@ -189,7 +198,7 @@ class SuperAdminAssessmentResultsViewSet(viewsets.ViewSet):
             result_list = []
             for attempt in attempts:
                 student = attempt.student
-                user = getattr(student, 'user', student)  # in case `student` is linked to a `User`
+                user = getattr(student, 'user', student) 
 
                 result_list.append({
                     'student_email': user.email,
@@ -219,7 +228,6 @@ class TpoAssessmentResultViewSet(viewsets.ViewSet):
 
     def list(self, request):
         try:
-            # Get the logged-in user's associated college
             college_user = CollegeUser.objects.get(user=request.user)
             college = college_user.college
         except CollegeUser.DoesNotExist:
@@ -227,7 +235,6 @@ class TpoAssessmentResultViewSet(viewsets.ViewSet):
 
         results_data = []
 
-        # Filter assessments assigned to this college
         assessments = Assessment.objects.filter(assigned_to=college)
 
         for assessment in assessments:

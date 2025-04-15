@@ -1,13 +1,13 @@
 from rest_framework import serializers
-from .models import StudentRecord, Course, College
-from assessments.models import AssessmentAttempt,AssessmentAnswer,Assessment,Question,Option
+from .models import StudentRecord, Course
+from assessments.models import *
 from rest_framework import serializers
 import csv
 import io
 from .models import StudentRecord, Course, College
 from django.db import transaction
-from rest_framework import generics
-
+from django.utils.dateparse import parse_date
+from users.models import *
 
 
 class CourseSerializer(serializers.ModelSerializer):
@@ -19,11 +19,11 @@ class CourseSerializer(serializers.ModelSerializer):
 class StudentRecordSerializer(serializers.ModelSerializer):
     course = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), required=True)  
     college = serializers.PrimaryKeyRelatedField(read_only=True)  
-    available_courses = serializers.SerializerMethodField()  # Fetch only available courses
+    available_courses = serializers.SerializerMethodField()  
 
     class Meta:
         model = StudentRecord
-        fields = '__all__'  # Include available_courses in API response
+        fields = '__all__'  
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -31,7 +31,7 @@ class StudentRecordSerializer(serializers.ModelSerializer):
         if request and request.user.is_authenticated:
             if hasattr(request.user, 'college_user'):  
                 college = request.user.college_user.college
-                self.fields['course'].queryset = Course.objects.filter(colleges=college)  # ✅ Fix: ManyToMany filter
+                self.fields['course'].queryset = Course.objects.filter(colleges=college)  
 
     def get_available_courses(self, obj):
         """Return courses linked to the logged-in user's college."""
@@ -39,19 +39,15 @@ class StudentRecordSerializer(serializers.ModelSerializer):
         if request and request.user.is_authenticated:
             if hasattr(request.user, 'college_user'):  
                 college = request.user.college_user.college
-                courses = Course.objects.filter(colleges=college)  # ✅ Fix: ManyToMany filter
+                courses = Course.objects.filter(colleges=college)  
                 return CourseSerializer(courses, many=True).data
         return []
-        super().__init__(*args, **kwargs)
-        request = self.context.get('request')
-        if request and request.user.is_authenticated:
-            if hasattr(request.user, 'college'):  # Assuming the user has a 'college' field
-                self.fields['course'].queryset = Course.objects.filter(college=request.user.college)
+        
 
 
 class StudentCSVUploadSerializer(serializers.Serializer):
     file = serializers.FileField()
-    course_code = serializers.CharField(write_only=True)  # Expecting course code instead of course ID
+    course_code = serializers.CharField(write_only=True)  
 
     def validate_file(self, file):
         """Ensure the uploaded file is a CSV."""
@@ -81,55 +77,99 @@ class StudentCSVUploadSerializer(serializers.Serializer):
     def validate_course_code(self, course_code):
         """Ensure the provided course code exists."""
         try:
-            return Course.objects.get(id=course_code)  # Lookup by code instead of ID
+            return Course.objects.get(id=course_code)  
         except Course.DoesNotExist:
             raise serializers.ValidationError(f"Course with code '{course_code}' does not exist.")
-
+            
+   
+    
     def create(self, validated_data):
-        """Read CSV file and create student records efficiently."""
-        file = validated_data['file']
-        course = validated_data['course_code']  # Course object itself
-        course_code = course.code
+        file = validated_data.get("file")
+        course = validated_data.get("course_code")
+        course_code=course.code
+        request = self.context.get("request")
 
-        decoded_file = file.read().decode('utf-8')
-        reader = csv.DictReader(io.StringIO(decoded_file))
-        
-        students = []
-        errors = []
+        if not request or not hasattr(request.user, "college_user"):
+            raise serializers.ValidationError("User must be a college user to upload students.")
+
+        college = request.user.college_user.college
+        decoded_file = file.read().decode("utf-8")
+        io_string = io.StringIO(decoded_file)
+        reader = csv.DictReader(io_string)
+
+        created_students = []
+        skipped_students = []
 
         for row in reader:
             try:
-                regnumber = row.get("regnumber")
-                first_name = row.get("firstname")
-                college_id = row.get("collegeid")  # If needed
+                email = (row.get("email") or "").strip()
+                regnumber = (row.get("regnumber") or "").strip()
+                first_name = (row.get("first_name") or "Unknown").strip()
+                last_name = (row.get("last_name") or "").strip()
+                aadhar = (row.get("aadhar") or "").strip()
+                mobile = (row.get("phone_number") or "").strip()
+                date_of_birth = (row.get("date_of_birth") or "").strip()
+                collegeid = (row.get("collegeid") or "").strip()
+                gender = (row.get("gender") or "").strip()
 
-                if not regnumber or not first_name:
-                    raise ValueError("Missing required fields.")
-                
-                students.append(StudentRecord(
-                    regnumber=regnumber,
-                    first_name=first_name,
-                    last_name=row.get("lastname"),
-                    date_of_birth=row.get("birthdate"),
-                    gender=row.get("gender"),
-                    aadhar=row.get("aadhar"),
-                    mobile=row.get("mobile"),
-                    email=row.get("email"),
-                    collegeid=row.get("collegeid"),
-                    courseid=course_code,
-                    date=row.get("date"),
-                ))
+                if not email or not regnumber:
+                    skipped_students.append({"reason": "Missing email or regnumber", "row": row})
+                    continue
+
+                if User.objects.filter(email=email).exists():
+                    skipped_students.append({"reason": "Email already exists", "email": email})
+                    continue
+
+                if StudentRecord.objects.filter(regnumber=regnumber).exists():
+                    skipped_students.append({"reason": "Regnumber already exists", "regnumber": regnumber})
+                    continue
+
+                if aadhar and StudentRecord.objects.filter(aadhar=aadhar).exists():
+                    skipped_students.append({"reason": "Aadhar already exists", "aadhar": aadhar})
+                    continue
+
+                if mobile and StudentRecord.objects.filter(mobile=mobile).exists():
+                    skipped_students.append({"reason": "Phone number already exists", "mobile": mobile})
+                    continue
+
+                with transaction.atomic():
+                    student_user = User.objects.create_user(
+                        email=email,
+                        password="vijay",
+                        first_name=first_name,
+                        last_name=last_name,
+                        user_type=User.UserType.STUDENT,
+                    )
+
+                    student = StudentRecord.objects.create(
+                        user=student_user,
+                        email=email,
+                        regnumber=regnumber,
+                        first_name=first_name,
+                        last_name=last_name,
+                        date_of_birth=date_of_birth,
+                        aadhar=aadhar,
+                        mobile=mobile,
+                        college=college,
+                        collegeid=collegeid,
+                        course=course,
+                        courseid=course_code,
+                        gender=gender
+
+                    )
+
+                    created_students.append({
+                        "email": email,
+                        "student_id": student.id
+                    })
 
             except Exception as e:
-                errors.append({"row": row, "error": str(e)})
+                skipped_students.append({"error": str(e), "row": row})
 
-        if errors:
-            raise serializers.ValidationError({"errors": errors})
-
-        with transaction.atomic():
-            StudentRecord.objects.bulk_create(students)
-
-        return {"message": f"{len(students)} students uploaded successfully!"}
+        return {
+            "students_created": created_students,
+            "students_skipped": skipped_students
+        }
     
 
 class OptionSerializer(serializers.ModelSerializer):
@@ -137,7 +177,6 @@ class OptionSerializer(serializers.ModelSerializer):
         model = Option
         fields = ['id', 'text', 'is_correct']
 
-# Question with options
 class QuestionSerializer(serializers.ModelSerializer):
     options = OptionSerializer(many=True, read_only=True)
 
@@ -146,19 +185,23 @@ class QuestionSerializer(serializers.ModelSerializer):
         fields = ['id', 'question_type', 'content', 'points', 'options']
         
 
-# Assessment for students with related questions
 class StudentAssessmentSerializer(serializers.ModelSerializer):
     is_confirmed = serializers.SerializerMethodField()
     questions = QuestionSerializer(many=True, read_only=True)
     courses = serializers.SerializerMethodField()
+    assigned_to = serializers.SerializerMethodField()
 
 
     class Meta:
         model = Assessment
         fields = [
             'id', 'title', 'subject', 'duration',
-            'assigned_date', 'assigned_time', 'is_confirmed', 'questions','courses'
+            'assigned_date', 'assigned_time', 'is_confirmed', 'questions','courses','assigned_to'
         ]
+    
+    def get_assigned_to(self, obj):
+        return [college.college for college in obj.assigned_to.all()]
+
 
     def get_is_confirmed(self, obj):
         user = self.context['request'].user
@@ -175,7 +218,6 @@ class StudentAssessmentSerializer(serializers.ModelSerializer):
 
 
 
-# Each student answer (submitted option for a question)
 class StudentAnswerSerializer(serializers.ModelSerializer):
     class Meta:
         model = AssessmentAnswer
@@ -183,14 +225,13 @@ class StudentAnswerSerializer(serializers.ModelSerializer):
 
 
 class CourseSerializer(serializers.ModelSerializer):
-    colleges = serializers.StringRelatedField(many=True)  # or use another serializer if you want more info
+    colleges = serializers.StringRelatedField(many=True) 
 
     class Meta:
         model = Course
         fields = ['id', 'name', 'colleges']
 
 
-# Submit assessment attempt along with answers
 class AssessmentAttemptSerializer(serializers.ModelSerializer):
     answers = StudentAnswerSerializer(many=True)
 
@@ -201,13 +242,11 @@ class AssessmentAttemptSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         answers_data = validated_data.pop('answers')
-        student = self.context['request'].user
-        attempt = AssessmentAttempt.objects.create(student=student, **validated_data)
+        attempt = AssessmentAttempt.objects.create(**validated_data)
 
         for answer_data in answers_data:
             AssessmentAnswer.objects.create(attempt=attempt, **answer_data)
 
-        # Optionally trigger auto-completion and scoring
         attempt.complete()
 
         return attempt
@@ -217,6 +256,8 @@ class CollegeSerializer(serializers.ModelSerializer):
     class Meta:
         model = College
         fields = ['id', 'name']
+
+from rest_framework import generics
 
 class CourseListByCollegeView(generics.ListAPIView):
     serializer_class = CourseSerializer
@@ -229,7 +270,7 @@ class CourseListByCollegeView(generics.ListAPIView):
 
 class AssessmentResultSerializer(serializers.Serializer):
     student_email = serializers.EmailField()
-    student_name = serializers.CharField()  # Add this if not present
+    student_name = serializers.CharField() 
     assessment_title = serializers.CharField()
     score = serializers.IntegerField()
     percentage = serializers.FloatField()

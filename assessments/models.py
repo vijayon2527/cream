@@ -105,12 +105,11 @@ class Assessment(models.Model):
     
     def save(self, *args, **kwargs):
         if not self.question_paper_id:
-            base_prefix = f"{self.company.companyid}"  # e.g., "C002"
-            new_number = 1  # Default starting number
+            base_prefix = f"{self.company.companyid}"  
+            new_number = 1  
 
             try:
-                with transaction.atomic():  # Lock inside a transaction block
-                    # Lock the table for this company to avoid duplicates
+                with transaction.atomic():  
                     last_assessment = (
                         Assessment.objects
                         .select_for_update()
@@ -124,9 +123,8 @@ class Assessment(models.Model):
                             last_number = int(last_assessment.question_paper_id.split('-')[-1])
                             new_number = last_number + 1
                         except ValueError:
-                            new_number = 1  # fallback if parsing fails
+                            new_number = 1 
 
-                    # Assign formatted ID
                     self.question_paper_id = f"{base_prefix}-{str(new_number).zfill(3)}"
 
             except Exception as e:
@@ -137,7 +135,6 @@ class Assessment(models.Model):
 
 
     def calculate_max_score(self):
-        # Assuming each question has a `score` field, sum the scores of all related questions
         return sum(question.points for question in self.questions.all())
 
 
@@ -275,7 +272,7 @@ class Notification(models.Model):
         on_delete=models.CASCADE,
          null=True,  
          blank=True, 
-        related_name='notifications'
+        related_name='notifications' 
     )
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     message = models.TextField()

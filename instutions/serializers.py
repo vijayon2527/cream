@@ -12,14 +12,13 @@ class CourseSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class CollegeSerializer(serializers.ModelSerializer):
-    courses = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), many=True)  # Use PKs as the selection field
+    courses = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), many=True)
 
     class Meta:
         model = College
         fields = '__all__'
 
 class CollegeListSerializer(serializers.ModelSerializer):
-    # ✅ Nested serializer for read operations
     courses = CourseSerializer(many=True, read_only=True)
 
     class Meta:
@@ -28,7 +27,7 @@ class CollegeListSerializer(serializers.ModelSerializer):
     
 
 class CollegeUserSerializer(serializers.ModelSerializer):
-    college = CollegeSerializer()  # Nested serializer to include college details
+    college = CollegeSerializer()  
 
     class Meta:
         model = CollegeUser
@@ -41,5 +40,5 @@ class AssignCourseSerializer(serializers.Serializer):
 
     def update(self, instance, validated_data):
         courses = validated_data.get('courses', [])
-        instance.courses.set(courses)  # Assign courses to college
+        instance.courses.set(courses)  
         return instance
