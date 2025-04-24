@@ -64,7 +64,7 @@ const CompanyCollegeList = () => {
   const fetchStudents = async (course) => {
     setSelectedCourse(course);
     try {
-      const response = await axiosInstance.get(`/api/students/company/courses/${course.id}/`);
+      const response = await axiosInstance.get(`/api/students/company/courses/${course.id}/?college_id=${selectedCollege.id}`);
       setStudents(response.data.students);
       setView("students");
       setTimeout(() => $("#studentsTable").DataTable(), 0);

@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import axiosInstance from '../../utils/axiosInstance';
 import {
   CCard, CCardBody, CCardHeader, CButton, CAlert, CFormCheck, CSpinner,
-  CContainer, CRow, CCol, CBadge
+  CContainer, CRow, CCol,CBadge
 } from '@coreui/react';
 
-const StudentAssessment = () => {
+const QuestionPaper = () => {
   const [assessments, setAssessments] = useState([]);
   const [selectedAssessment, setSelectedAssessment] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -19,10 +19,7 @@ const StudentAssessment = () => {
   const [expiredTime, setExpiredTime] = useState(null);
 
   useEffect(() => {
-    axiosInstance
-      .get('/api/students/student/assessments/', {
-        // headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      })
+    axiosInstance.get('/api/students/student/assessments/')
       .then(res => {
         const data = Array.isArray(res.data) ? res.data : [];
         const submitted = data.filter(a => a.submitted).map(a => a.id);
@@ -68,10 +65,9 @@ const StudentAssessment = () => {
   };
 
   const formatTime = (seconds) => {
-    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
-    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
     const s = String(seconds % 60).padStart(2, '0');
-    return `${h}:${m}:${s}`;
+    return `${m}:${s}`;
   };
 
   const handleOptionChange = (questionId, optionId) => {
@@ -91,22 +87,16 @@ const StudentAssessment = () => {
       }))
     };
 
-    axiosInstance
-      .post('/api/students/assessment-attempts/', payload, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      })
+    axiosInstance.post('/api/students/assessment-attempts/', payload)
       .then(() => {
-        setNotification(auto ? "⌛ Time's up! Assessment auto-submitted." : "✅ Assessment submitted successfully.");
+        setNotification(auto ? "⌛ Time's up! Auto-submitted." : "✅ Submitted successfully.");
         setSubmittedIds(prev => [...prev, selectedAssessment.id]);
         setSelectedAssessment(null);
         setAnswers({});
         setTimeLeft(null);
         setExpiredTime(null);
       })
-      .catch(err => {
-        console.error(err);
-        setNotification('❌ Submission failed.');
-      })
+      .catch(() => setNotification('❌ Submission failed.'))
       .finally(() => setSubmitting(false));
   };
 
@@ -122,91 +112,78 @@ const StudentAssessment = () => {
             </CAlert>
           )}
 
-          {!selectedAssessment && assessments.length === 0 && (
-            <CAlert color="warning">No assessments available for you.</CAlert>
-          )}
+          {!selectedAssessment ? (
+            assessments.map((a) => {
+              const now = new Date();
+              const deadline = new Date(`${a.assigned_date}T${a.assigned_time}`);
+              deadline.setMinutes(deadline.getMinutes() + a.duration);
+              const expired = now > deadline;
+              const submitted = submittedIds.includes(a.id);
 
-          {!selectedAssessment && assessments.map((assessment) => (
-            <CCard key={assessment.id} className="mb-3">
-              <CCardHeader>
-                <strong>{assessment.title}</strong>
-                {submittedIds.includes(assessment.id) && (
-                  <CBadge color="success" className="ms-3">Submitted</CBadge>
-                )}
-              </CCardHeader>
-              <CCardBody>
-                <p><strong>College:</strong> {assessment.assigned_to || 'N/A'}</p>
-                <p><strong>Course:</strong> {assessment.courses || 'N/A'}</p>
-                <p><strong>Scheduled:</strong> {assessment.assigned_date} at {assessment.assigned_time}</p>
-                <p><strong>Duration:</strong> {assessment.duration} minutes</p>
-
-                {(() => {
-                  const now = new Date();
-                  const deadline = new Date(`${assessment.assigned_date}T${assessment.assigned_time}`);
-                  deadline.setMinutes(deadline.getMinutes() + assessment.duration);
-                  const isExpired = now > deadline;
-                  const isSubmitted = submittedIds.includes(assessment.id);
-
-                  if (isSubmitted) {
-                    return <CBadge color="success">✅ Submitted successfully!</CBadge>;
-                  } else if (isExpired) {
-                    return <CBadge color="danger">⛔ Assessment Expired</CBadge>;
-                  } else {
-                    return (
-                      <CButton
-                        color="primary"
-                        onClick={() => handleSelectAssessment(assessment)}
-                      >
-                        Attempt Assessment
-                      </CButton>
-                    );
-                  }
-                })()}
-              </CCardBody>
-            </CCard>
-          ))}
-
-          {selectedAssessment && (
+              return (
+                <CCard key={a.id} className="mb-3">
+                  <CCardHeader className="d-flex justify-content-between">
+                    <div>
+                      <h5>{a.title}</h5>
+                      <p><strong>College:</strong> {a.assigned_to || 'N/A'}</p>
+                      <p><strong>Course:</strong> {a.courses || 'N/A'}</p>
+                      <p><strong>Subject:</strong> {a.subject || 'N/A'}</p>
+                      <p><strong>Date & Time:</strong> {a.assigned_date} at {a.assigned_time}</p>
+                    </div>
+                    <div>
+                      {submitted ? (
+                        <span className="text-success">✅ Submitted</span>
+                      ) : expired ? (
+                        <span className="text-danger">⛔ Expired</span>
+                      ) : (
+                        <CButton color="primary" onClick={() => handleSelectAssessment(a)}>
+                          Attend Test
+                        </CButton>
+                      )}
+                    </div>
+                  </CCardHeader>
+                </CCard>
+              );
+            })
+          ) : (
             <CCard>
-              <CCardHeader className="d-flex justify-content-between align-items-center">
-                <div>
-                  <h5 className="mb-0">{selectedAssessment.title}</h5>
-                  <p className="mb-0"><strong>College:</strong> {selectedAssessment.assigned_to || 'N/A'}</p>
-                  <p className="mb-0"><strong>Course:</strong> {selectedAssessment.courses || 'N/A'}</p>
-                  <p className="mb-0"><strong>Scheduled:</strong> {selectedAssessment.assigned_date} at {selectedAssessment.assigned_time}</p>
-                  {expiredTime && (
-                    <p className="text-danger mb-0">
-                      ⏰ Expires at: <strong>{expiredTime.toLocaleTimeString()}</strong>
-                    </p>
-                  )}
-                </div>
+             <CCardHeader className="position-relative text-center">
+              <div className="position-absolute top-0 end-0 p-2">
                 <CBadge color="dark" className="fs-6">
-                  Time Left: {formatTime(timeLeft || 0)}
+                  ⏳ Time Left: {formatTime(timeLeft || 0)}
                 </CBadge>
-              </CCardHeader>
+              </div>
+              <div>
+                <h4 className="mb-0">{selectedAssessment.title}</h4>
+               
+                <p className="text-muted mb-1"><strong>College:</strong>{selectedAssessment.assigned_to}</p>
+                <p className="text-muted mb-0"><strong>Course:</strong>{selectedAssessment.courses}</p>
+                <p className="text-muted mb-1"><strong>Subject:</strong>{selectedAssessment.subject}</p>
+              </div>
+            </CCardHeader>
+
               <CCardBody>
-                <p><strong>Subject:</strong> {selectedAssessment.subject || 'N/A'}</p>
-                {selectedAssessment.questions.map((question) => (
-                  <div key={question.id} className="mb-4">
-                    <strong>{question.content}</strong>
-                    {question.options.map((option) => (
+                {selectedAssessment.questions.map((q, idx) => (
+                  <div key={q.id} className="mb-4">
+                    <p><strong>Q{idx + 1}. {q.content}</strong></p>
+                    {q.options.map((opt) => (
                       <CFormCheck
-                        key={option.id}
+                        key={opt.id}
                         type="radio"
-                        name={`question-${question.id}`}
-                        label={option.text}
-                        checked={answers[question.id] === option.id}
-                        onChange={() => handleOptionChange(question.id, option.id)}
+                        name={`q-${q.id}`}
+                        label={opt.text}
+                        checked={answers[q.id] === opt.id}
+                        onChange={() => handleOptionChange(q.id, opt.id)}
                       />
                     ))}
                   </div>
                 ))}
-                <div className="d-flex gap-2 mt-4">
+                <div className="d-flex gap-2 mt-4 justify-content-end">
                   <CButton color="success" onClick={() => handleSubmitAttempt(false)} disabled={submitting}>
-                    {submitting ? 'Submitting...' : 'Submit'}
+                    {submitting ? 'Submitting...' : 'Submit Exam'}
                   </CButton>
                   <CButton
-                    color="danger"
+                    color="secondary"
                     onClick={() => {
                       if (timerInterval) clearInterval(timerInterval);
                       setSelectedAssessment(null);
@@ -226,4 +203,4 @@ const StudentAssessment = () => {
   );
 };
 
-export default StudentAssessment;
+export default QuestionPaper;

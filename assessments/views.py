@@ -87,7 +87,7 @@ class AssessmentViewSet(viewsets.ModelViewSet):
             college = college_user.college
 
             if college in assessment.confirmed_by.all():
-                return Response({'message': 'Assessment already confirmed by this college.'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'message': 'Assessment already confirmed by this college.'}, status=status.HTTP_200_OK)
 
             assigned_date = request.data.get("assigned_date")
             assigned_time = request.data.get("assigned_time")
@@ -95,8 +95,13 @@ class AssessmentViewSet(viewsets.ModelViewSet):
             if not assigned_date or not assigned_time:
                 return Response({'error': 'assigned_date and assigned_time are required'}, status=status.HTTP_400_BAD_REQUEST)
 
-            assessment.assigned_date = assigned_date
-            assessment.assigned_time = assigned_time
+            try:
+                from datetime import datetime
+                assessment.assigned_date = datetime.strptime(assigned_date, '%Y-%m-%d').date()
+                assessment.assigned_time = datetime.strptime(assigned_time, '%H:%M').time()
+            except ValueError:
+                return Response({'error': 'Invalid date or time format.'}, status=status.HTTP_400_BAD_REQUEST)
+
             assessment.confirmed_by.add(college)
             assessment.save()
 
