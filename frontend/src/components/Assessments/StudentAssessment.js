@@ -18,6 +18,15 @@ const QuestionPaper = () => {
   const [submittedIds, setSubmittedIds] = useState([]);
   const [expiredTime, setExpiredTime] = useState(null);
 
+  const [studentInfo, setStudentInfo] = useState(null);
+
+useEffect(() => {
+  axiosInstance.get('/api/students/student-info/')
+    .then(res => setStudentInfo(res.data))
+    .catch(err => console.error('Failed to load student info:', err));
+}, []);
+
+
   useEffect(() => {
     axiosInstance.get('/api/students/student/assessments/')
       .then(res => {
@@ -148,14 +157,20 @@ const QuestionPaper = () => {
           ) : (
             <CCard>
              <CCardHeader className="position-relative text-center">
-              <div className="position-absolute top-0 end-0 p-2">
-                <CBadge color="dark" className="fs-6">
-                  ⏳ Time Left: {formatTime(timeLeft || 0)}
+             <div className="position-absolute top-0 end-0 p-2 d-flex flex-column align-items-end gap-2">
+              {studentInfo && (
+                <div className="text-end bg-light p-2 rounded shadow-sm" style={{ minWidth: '220px' }}>
+                  <div className="fw-bold mb-1">🧑‍🎓 Student Info</div>
+                  <div><strong>Name:</strong> {studentInfo.first_name} {studentInfo.last_name}</div>
+                  <div><strong>Reg. No:</strong> {studentInfo.regnumber}</div>
+                </div>
+              )}
+              <CBadge color="dark" className="fs-6">
+                ⏳ Time Left: {formatTime(timeLeft || 0)}
                 </CBadge>
               </div>
               <div>
                 <h4 className="mb-0">{selectedAssessment.title}</h4>
-               
                 <p className="text-muted mb-1"><strong>College:</strong>{selectedAssessment.assigned_to}</p>
                 <p className="text-muted mb-0"><strong>Course:</strong>{selectedAssessment.courses}</p>
                 <p className="text-muted mb-1"><strong>Subject:</strong>{selectedAssessment.subject}</p>
