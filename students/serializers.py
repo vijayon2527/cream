@@ -293,18 +293,3 @@ class AssessmentResultSerializer(serializers.Serializer):
 class CollegeResultsSerializer(serializers.Serializer):
     course_name = serializers.CharField()
     results = AssessmentResultSerializer(many=True)
-
-
-
-
-
-        
-# class AssessmentResultSerializer(serializers.Serializer):
-#     student_email = serializers.EmailField()
-#     student_name = serializers.CharField()
-#     assessment_title = serializers.CharField()
-#     score = serializers.IntegerField()
-#     percentage = serializers.FloatField()
-#     company = serializers.CharField(allow_null=True)
-#     college = serializers.CharField()
-#     course = serializers.CharField()

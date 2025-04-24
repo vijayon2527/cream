@@ -79,7 +79,6 @@ class StudentRecordViewSet(viewsets.ModelViewSet):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
 
-
 class StudentsByCompanyView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -97,29 +96,6 @@ class StudentsByCompanyView(APIView):
             return Response({"course": course.name, "students": student_data}, status=200)
         except Course.DoesNotExist:
             return Response({"error": "Course not found."}, status=404)
-
-
-# class StudentsByCompanyView(APIView):
-#     permission_classes = [IsAuthenticated]
-
-#     def get(self, request, course_id):
-#         college_id = request.query_params.get('college_id')
-
-#         if not college_id:
-#             return Response({"error": "College ID is required."}, status=400)
-
-#         try:
-#             course = Course.objects.get(id=course_id)
-#         except Course.DoesNotExist:
-#             return Response({"error": "Course not found."}, status=404)
-
-#         students = StudentRecord.objects.filter(courseid=course.code, college_id=college_id)
-#         student_data = StudentRecordSerializer(students, many=True).data
-
-#         return Response({
-#             "course": course.name,
-#             "students": student_data
-#         }, status=200)
 
 
 class StudentsByCourseView(APIView):
@@ -151,7 +127,6 @@ class StudentListView(APIView):
 
         serializer = StudentRecordSerializer(students, many=True)
         return Response(serializer.data)
-
 
         
 class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
@@ -441,3 +416,14 @@ class TpoAssessmentResultViewSet(viewsets.ViewSet):
         serializer = AssessmentResultSerializer(results, many=True)
         return Response(serializer.data)
 
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def student_info(request):
+    try:
+        student = StudentRecord.objects.get(user=request.user)
+        serializer = StudentRecordSerializer(student)
+        return Response(serializer.data)
+    except StudentRecord.DoesNotExist:
+        return Response({"detail": "Student record not found"}, status=404)

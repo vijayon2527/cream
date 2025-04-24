@@ -27,11 +27,7 @@ function TpoAssessment() {
 
   const fetchAssessments = () => {
     axiosInstance
-      .get("/api/assessments/college-user-assessments/", {
-        // headers: {
-        //   Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-        // },
-      })
+      .get("/api/assessments/college-user-assessments/")
       .then((response) => {
         setAssessments(response.data);
         setLoading(false);
@@ -52,18 +48,23 @@ function TpoAssessment() {
     setSubmitted(false);
     setAnswers({});
 
-    axiosInstance
-      .get(`/api/assessments/questions/by-question-paper/${questionPaperId}/`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-        },
-      })
-      .then((response) => {
-        setQuestions(response.data);
-      })
-      .catch((error) => {
-        console.error("Error fetching questions:", error);
-      });
+    // Only fetch questions if assessment is confirmed
+    if (meta?.is_confirmed) {
+      axiosInstance
+        .get(`/api/assessments/questions/by-question-paper/${questionPaperId}/`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+          },
+        })
+        .then((response) => {
+          setQuestions(response.data);
+        })
+        .catch((error) => {
+          console.error("Error fetching questions:", error);
+        });
+    } else {
+      setQuestions([]);
+    }
   };
 
   const handleOptionChange = (questionId, selectedOption) => {
@@ -163,7 +164,7 @@ function TpoAssessment() {
           ⬅ Back to Assessments
         </button>
 
-         <div className="row text-center mb-4">
+        <div className="row text-center mb-4">
           <div className="col-md-4"><strong>College:</strong> {assessmentMeta.assigned_to || "—"}</div>
           <div className="col-md-4"><strong>Company:</strong> {assessmentMeta.company_detail?.company || "—"}</div>
           <div className="col-md-4"><strong>Courses:</strong> {assessmentMeta.courses?.join(", ") || "—"}</div>
@@ -172,37 +173,43 @@ function TpoAssessment() {
         <div className="card p-4 position-relative">
           <h3 className="mb-3">Question Paper (ID: {selectedAssessment})</h3>
 
-          {submitted ? (
-            <p className="alert alert-success">Exam submitted successfully!</p>
+          {assessmentMeta.is_confirmed ? (
+            submitted ? (
+              <p className="alert alert-success">Exam submitted successfully!</p>
+            ) : (
+              <form>
+                {questions.map((question, index) => (
+                  <div key={question.id} className="mb-4 p-3 border rounded">
+                    <p className="fw-bold">
+                      {index + 1}. {question.content}
+                    </p>
+                    {question.options?.map((option) => (
+                      <div key={option.id} className="form-check">
+                        <input
+                          type="radio"
+                          id={`question-${question.id}-option-${option.id}`}
+                          name={`question-${question.id}`}
+                          value={option.id}
+                          checked={answers[question.id] === option.id}
+                          onChange={() => handleOptionChange(question.id, option.id)}
+                          className="form-check-input"
+                        />
+                        <label
+                          htmlFor={`question-${question.id}-option-${option.id}`}
+                          className="form-check-label"
+                        >
+                          {option.text}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </form>
+            )
           ) : (
-            <form>
-              {questions.map((question, index) => (
-                <div key={question.id} className="mb-4 p-3 border rounded">
-                  <p className="fw-bold">
-                    {index + 1}. {question.content}
-                  </p>
-                  {question.options?.map((option) => (
-                    <div key={option.id} className="form-check">
-                      <input
-                        type="radio"
-                        id={`question-${question.id}-option-${option.id}`}
-                        name={`question-${question.id}`}
-                        value={option.id}
-                        checked={answers[question.id] === option.id}
-                        onChange={() => handleOptionChange(question.id, option.id)}
-                        className="form-check-input"
-                      />
-                      <label
-                        htmlFor={`question-${question.id}-option-${option.id}`}
-                        className="form-check-label"
-                      >
-                        {option.text}
-                      </label>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </form>
+            <p className="alert alert-warning">
+              This assessment has not been confirmed yet. Please confirm to view questions.
+            </p>
           )}
 
           {/* Confirmation Section */}
@@ -303,7 +310,7 @@ function TpoAssessment() {
                     <td>{assessment.title}</td>
                     <td>{assessment.subject}</td>
                     <td>{assessment.courses?.join(", ")}</td>
-                    <td>{assessment.duration} min</td>
+                    <td>{assessment.duration} minutes</td>
                     <td>{assessment.assigned_date || "—"}</td>
                     <td>{assessment.assigned_time || "—"}</td>
                     <td>
@@ -327,4 +334,3 @@ function TpoAssessment() {
 }
 
 export default TpoAssessment;
-
