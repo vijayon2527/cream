@@ -15,8 +15,7 @@ const AdminAssessment = React.lazy(() => import('../Assessments/AdminAssessment'
 const ChangePassword = React.lazy(() => import('../pages/ChangePassword'));
 const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
 const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssessment'));
-const AdminStudentResults = React.lazy(() => import('../Results/AdminResults'));
-const CompanyStudentResult = React.lazy(() => import('../Results/CompanyResult'));
+const CollegeCourseStudentResults = React.lazy(() => import('../Results/AdminResults'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -26,6 +25,7 @@ const CreateQuestion = React.lazy(() => import('../Assessments/CreateQuestion ')
 const QuestionPaper = React.lazy(() => import('../Assessments/QuestionPaper'));
 const Results = React.lazy(() => import('../Assessments/Results'));
 const TpoAssessment = React.lazy(() => import('../Assessments/TpoAssessment'));
+const RecruiterAssessmentResults = React.lazy(() => import('../Results/CompanyResult'));
 
 
 const routes = [
@@ -184,8 +184,8 @@ const routes = [
 
 {
   path: '/dashboard/companystudentresults',
-  name: 'Admin Results',
-  element: AdminStudentResults,
+  name: 'Recruiter Results',
+  element: RecruiterAssessmentResults,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]
@@ -194,7 +194,7 @@ const routes = [
 {
   path: '/dashboard/adminstudentresults',
   name: 'Admin Results',
-  element: CompanyStudentResult,
+  element: CollegeCourseStudentResults,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]

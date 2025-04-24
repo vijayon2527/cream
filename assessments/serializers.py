@@ -82,8 +82,8 @@ class AssessmentSerializer(serializers.ModelSerializer):
         if courses:
             assessment.courses.set(courses)
         return assessment
-
     def update(self, instance, validated_data):
+        # Update basic fields
         instance.title = validated_data.get("title", instance.title)
         instance.subject = validated_data.get("subject", instance.subject)
         instance.description = validated_data.get("description", instance.description)
@@ -91,19 +91,23 @@ class AssessmentSerializer(serializers.ModelSerializer):
         instance.is_timed = validated_data.get("is_timed", instance.is_timed)
         instance.duration = validated_data.get("duration", instance.duration)
 
+        # Add to assigned_to (colleges)
         if "assigned_to" in validated_data:
-            instance.assigned_to.set(validated_data.pop("assigned_to"))
+            assigned_to = validated_data.pop("assigned_to")
+            instance.assigned_to.add(*assigned_to)
 
+        # Add to courses
         if "courses" in validated_data:
             courses = validated_data.pop("courses")
-            instance.courses.set(courses)
+            instance.courses.add(*courses)
 
+        # Update category
         if "category" in validated_data:
             instance.category = validated_data["category"]
 
+        # Save and return
         instance.save()
         return instance
-
 
 class CourseSerializer(serializers.ModelSerializer):
     colleges = serializers.StringRelatedField(many=True)  

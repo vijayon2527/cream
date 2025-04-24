@@ -16,32 +16,20 @@ import { toast } from "react-toastify";
 
 const notify = (message) => toast(message);
 
-const CreateQuestion = ({ onQuestionCreated, onClose }) => {
+const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
   const [questions, setQuestions] = useState([
     {
-      assessment: "",
+      assessment: assessmentId, // Use the provided assessmentId
       question_type: "mcq",
       content: "",
       points: 1,
       options: [],
     },
   ]);
+  const [assessmentTitle, setAssessmentTitle] = useState("");
 
-  const [assessments, setAssessments] = useState([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const fetchAssessments = async () => {
-      try {
-        const response = await axiosInstance.get("/api/assessments/assessments/");
-        setAssessments(response.data);
-      } catch (err) {
-        console.error("Error fetching assessments:", err);
-      }
-    };
-    fetchAssessments();
-  }, []);
 
   const handleInputChange = (index, e) => {
     const { name, value } = e.target;
@@ -87,7 +75,7 @@ const CreateQuestion = ({ onQuestionCreated, onClose }) => {
   const addQuestion = () => {
     setQuestions([
       ...questions,
-      { assessment: "", question_type: "mcq", content: "", points: 1, options: [] },
+      { assessment: assessmentId, question_type: "mcq", content: "", points: 1, options: [] },
     ]);
   };
 
@@ -102,11 +90,26 @@ const CreateQuestion = ({ onQuestionCreated, onClose }) => {
       notify("Questions created successfully!");
       setMessage("Questions created successfully!");
       setError("");
-      setQuestions([{ assessment: "", question_type: "mcq", content: "", points: 1, options: [] }]);
+      setQuestions([{ assessment: assessmentId, question_type: "mcq", content: "", points: 1, options: [] }]);
     } catch (err) {
       setError("Failed to create questions.");
     }
   };
+  useEffect(() => {
+    const fetchAssessmentTitle = async () => {
+      try {
+        const response = await axiosInstance.get(`/api/assessments/assessments/${assessmentId}/`);
+        setAssessmentTitle(response.data.title);
+      } catch (error) {
+        console.error("Failed to fetch assessment title:", error);
+      }
+    };
+  
+    if (assessmentId) {
+      fetchAssessmentTitle();
+    }
+  }, [assessmentId]);
+  
 
   return (
     <CCardBody>
@@ -115,20 +118,11 @@ const CreateQuestion = ({ onQuestionCreated, onClose }) => {
       <CForm onSubmit={handleSubmit}>
         {questions.map((question, qIndex) => (
           <div key={qIndex} className="mb-4 p-3 border rounded position-relative">
+            {/* Removed the assessment dropdown */}
             <CInputGroup className="mb-3">
               <CInputGroupText><CIcon icon={cilEducation} /></CInputGroupText>
-              <select
-                name="assessment"
-                value={question.assessment}
-                onChange={(e) => handleInputChange(qIndex, e)}
-                className="form-control"
-              >
-                <option value="">Select Assessment</option>
-                {assessments.map((assessment) => (
-                  <option key={assessment.id} value={assessment.id}>{assessment.title}</option>
-                ))}
-              </select>
-            </CInputGroup>
+              <span className="form-control">Assessment: {assessmentTitle || assessmentId}</span>
+              </CInputGroup>
             
             <CInputGroup className="mb-3">
               <CInputGroupText><CIcon icon={cilDescription} /></CInputGroupText>

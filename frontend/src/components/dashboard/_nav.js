@@ -144,7 +144,7 @@ const recruiterNavItems = [
   {
   component: CNavItem,
   name: 'Results',
-  to: '/dashboard/adminstudentresults',
+  to: '/dashboard/companystudentresults',
   icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
   requiredRoles: [Roles.RECRUITER],
 },

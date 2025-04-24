@@ -1,231 +1,151 @@
-import React, { useEffect, useState, useRef } from 'react';
-import {
-  CCard,
-  CCardBody,
-  CCardHeader,
-  CSpinner,
-  CFormSelect,
-  CRow,
-  CCol,
-  CButton,
-  CFormInput
-} from '@coreui/react';
-import DataTable from 'react-data-table-component';
-import { CSVLink } from 'react-csv';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import React, { useEffect, useState } from 'react';
 import axiosInstance from '../../utils/axiosInstance';
 
-const CompanyStudentResult = () => {
-  const [colleges, setColleges] = useState([]);
-  const [selectedCollege, setSelectedCollege] = useState('');
-  const [courses, setCourses] = useState([]);
-  const [selectedCourse, setSelectedCourse] = useState('');
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [allAssessments, setAllAssessments] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const csvRef = useRef();
+const RecruiterAssessmentResults = () => {
+  const [assessments, setAssessments] = useState([]);
+  const [selectedAssessment, setSelectedAssessment] = useState(null);
+  const [selectedAssessmentTitle, setSelectedAssessmentTitle] = useState('');
+  const [results, setResults] = useState([]);
+  const [loadingResults, setLoadingResults] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    setLoading(true);
     axiosInstance
-      .get('/api/students/college-assessment-results/')
+      .get('/api/students/recruiter-assessment-results/')
+      .then(response => setAssessments(response.data))
+      .catch(error => console.error('Error fetching assessments:', error));
+  }, []);
+
+  const handleAssessmentClick = (assessmentId, title) => {
+    setSelectedAssessment(assessmentId);
+    setSelectedAssessmentTitle(title);
+    setLoadingResults(true);
+    setResults([]);
+    setSearchTerm('');
+
+    axiosInstance
+      .get(`/api/students/recruiter-assessment-results/assessment/${assessmentId}/`)
       .then(response => {
-        const data = response.data || [];
-
-        setAllAssessments(data);
-
-        const collegeSet = new Set();
-        data.forEach(assessment => {
-          assessment.assigned_colleges.forEach(college => {
-            collegeSet.add(college);
-          });
-        });
-        setColleges(Array.from(collegeSet));
-        setLoading(false);
+        setResults(response.data);
+        setLoadingResults(false);
       })
       .catch(error => {
         console.error('Error fetching results:', error);
-        setLoading(false);
+        setLoadingResults(false);
       });
-  }, []);
-
-  useEffect(() => {
-    if (selectedCollege) {
-      const courseSet = new Set();
-      allAssessments.forEach(assessment => {
-        if (assessment.assigned_colleges.includes(selectedCollege)) {
-          assessment.assigned_courses.forEach(course => {
-            courseSet.add(course);
-          });
-        }
-      });
-      setCourses(Array.from(courseSet));
-      setSelectedCourse('');
-      setStudents([]);
-    }
-  }, [selectedCollege, allAssessments]);
-
-  useEffect(() => {
-    if (selectedCollege && selectedCourse) {
-      const filteredStudents = [];
-
-      allAssessments.forEach(assessment => {
-        if (
-          assessment.assigned_colleges.includes(selectedCollege) &&
-          assessment.assigned_courses.includes(selectedCourse)
-        ) {
-          assessment.results.forEach(result => {
-            filteredStudents.push({
-              student_name: result.student_name,
-              score: result.score,
-              percentage: result.percentage,
-              assessment_title: assessment.assessment_title,
-              subject: assessment.subject,
-              company: assessment.company,
-            });
-          });
-        }
-      });
-
-      setStudents(filteredStudents);
-    }
-  }, [selectedCollege, selectedCourse, allAssessments]);
-
-  const exportExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(students);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Results');
-    XLSX.writeFile(workbook, 'student_results.xlsx');
   };
-
-  const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.autoTable({
-      head: [['Assessment', 'Company', 'Subject', 'Student', 'Score', 'Percentage']],
-      body: students.map(s => [
-        s.assessment_title,
-        s.company,
-        s.subject,
-        s.student_name,
-        s.score,
-        `${s.percentage}%`
-      ])
-    });
-    doc.save('student_results.pdf');
-  };
-
-  const filteredStudents = students.filter(
-    s =>
-      s.assessment_title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.student_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      selectedCollege.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      selectedCourse.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  console.log(results);
   
 
-  const columns = [
-    { name: 'Assessment', selector: row => row.assessment_title, sortable: true },
-    { name: 'Company', selector: row => row.company, sortable: true },
-    { name: 'Subject', selector: row => row.subject, sortable: true },
-    { name: 'Student Name', selector: row => row.student_name, sortable: true },
-    { name: 'Score', selector: row => row.score, sortable: true },
-    { name: 'Percentage', selector: row => `${row.percentage}%`, sortable: true },
-  ];
+  const handleBack = () => {
+    setSelectedAssessment(null);
+    setSelectedAssessmentTitle('');
+    setResults([]);
+  };
+
+  const filteredResults = results.filter((result) => {
+    const combined = `${result.student_name} ${result.student_email} ${result.college} ${result.course} ${result.score}`.toLowerCase();
+    return combined.includes(searchTerm.toLowerCase());
+  });
 
   return (
-    <CCard>
-      <CCardHeader>
-        <h5>College Course Student Results</h5>
-      </CCardHeader>
-      <CCardBody>
-
-        {/* Export Buttons at Top */}
-        <CRow className="mb-3">
-          <CCol xs="12" md="6" className="d-flex gap-2 flex-wrap">
-            <CButton color="primary" onClick={exportExcel}>Excel</CButton>
-            <CButton color="success" onClick={() => csvRef.current.link.click()}>CSV</CButton>
-            <CButton color="danger" onClick={exportPDF}>PDF</CButton>
-            <CButton color="secondary" onClick={() => window.print()}>Print</CButton>
-            <CSVLink
-              data={students}
-              filename={'student_results.csv'}
-              className="d-none"
-              ref={csvRef}
-              target="_blank"
-            />
-          </CCol>
-          <CCol xs="12" md="6">
-            <CFormInput
-              placeholder="Search by College, Course, Assessment..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-            />
-          </CCol>
-        </CRow>
-
-        {/* Selectors */}
-        <CRow>
-          <CCol xs="12" md="4">
-            <label>Select College</label>
-            <CFormSelect
-              value={selectedCollege}
-              onChange={e => setSelectedCollege(e.target.value)}
-            >
-              <option value="">Select College</option>
-              {colleges.map((college, index) => (
-                <option key={index} value={college}>
-                  {college}
-                </option>
+    <div className="p-6 max-w-6xl mx-auto">
+      {!selectedAssessment ? (
+        <>
+          <h2 className="text-2xl font-bold mb-6 text-gray-800">Recruiter Assessments Results</h2>
+          <table className="w-full border border-gray-300 shadow-sm rounded-lg overflow-hidden">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="border px-4 py-2 text-left">Assessment</th>
+                <th className="border px-4 py-2 text-left">Colleges</th>
+                <th className="border px-4 py-2 text-left">Courses</th>
+              </tr>
+            </thead>
+            <tbody>
+              {assessments.map((assessment) => (
+                <tr key={assessment.id} className="hover:bg-gray-50 transition-all">
+                  <td className="border px-4 py-2">
+                    <a
+                      href="#"
+                      className="text-blue-600 hover:underline"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleAssessmentClick(assessment.id, assessment.title);
+                      }}
+                    >
+                      {assessment.title}
+                    </a>
+                  </td>
+                  <td className="border px-4 py-2">{assessment.colleges.join(', ')}</td>
+                  <td className="border px-4 py-2">{assessment.courses.join(', ')}</td>
+                </tr>
               ))}
-            </CFormSelect>
-          </CCol>
+            </tbody>
+          </table>
+        </>
+      ) : (
+        <>
+          {/* Back Link */}
+          <div className="mb-2">
+            <button className="btn btn-secondary mb-4" onClick={() => setSelectedAssessment(null)}>
+                      ⬅ Back to Assessments
+                    </button>
+          </div>
 
-          {selectedCollege && (
-            <CCol xs="12" md="4">
-              <label>Select Course</label>
-              <CFormSelect
-                value={selectedCourse}
-                onChange={e => setSelectedCourse(e.target.value)}
-              >
-                <option value="">Select Course</option>
-                {courses.map((course, index) => (
-                  <option key={index} value={course}>
-                    {course}
-                  </option>
-                ))}
-              </CFormSelect>
-            </CCol>
+          {/* Header and Search */}
+          <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-4 gap-3">
+            <h3 className="text-xl font-semibold text-gray-800">
+              Students Who Attempted: <span className="text-blue-700">{selectedAssessmentTitle}</span>
+            </h3>
+
+            <input
+              type="text"
+              placeholder="Search by student, email, college, course, or score"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="border px-3 py-2 rounded shadow-sm focus:ring-2 focus:ring-blue-200 w-full md:w-96"
+            />
+          </div>
+
+          {/* Results Table */}
+          {loadingResults ? (
+            <p>Loading results...</p>
+          ) : results.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full border border-gray-300 shadow-sm rounded">
+                <thead className="bg-gray-100">
+                  <tr>
+                  <th className="border px-4 py-2 text-left">Reg. No</th>
+                    <th className="border px-4 py-2 text-left">Student</th>
+                    <th className="border px-4 py-2 text-left">Email</th>
+                    <th className="border px-4 py-2 text-left">College</th>
+                    <th className="border px-4 py-2 text-left">Course</th>
+                    <th className="border px-4 py-2 text-left">Score</th>
+                    <th className="border px-4 py-2 text-left">Percentage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredResults.map((result, index) => (
+                    <tr key={index} className="hover:bg-gray-50">
+                      <td className="border px-4 py-2">{result.regnumber}</td>
+                        <td className="border px-4 py-2">{result.student_name}</td>
+                      <td className="border px-4 py-2">{result.student_email}</td>
+                      <td className="border px-4 py-2">{result.college}</td>
+                      <td className="border px-4 py-2">{result.course}</td>
+                      <td className="border px-4 py-2">{result.score}</td>
+                      <td className="border px-4 py-2">{result.percentage}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p>No students have attempted this assessment.</p>
           )}
-        </CRow>
-
-        {/* Table */}
-        <CRow className="mt-3">
-          <CCol xs="12">
-            {loading ? (
-              <div className="text-center"><CSpinner /></div>
-            ) : (
-              selectedCourse && (
-                <DataTable
-                  columns={columns}
-                  data={students}
-                  pagination
-                  highlightOnHover
-                  responsive
-                  striped
-                  persistTableHead
-                />
-              )
-            )}
-          </CCol>
-        </CRow>
-      </CCardBody>
-    </CCard>
+        </>
+      )}
+    </div>
   );
 };
 
-export default CompanyStudentResult;
+export default RecruiterAssessmentResults;

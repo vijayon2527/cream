@@ -523,7 +523,11 @@ const Assessments = () => {
           </CCard>
 
           <Modal isOpen={isCreateModalOpen} onClose={closeQModal} title="Create Question" size="lg">
-            <CreateQuestion onClose={closeQModal} onUpdate={() => fetchQuestionPaper(assessmentId)} />
+          <CreateQuestion  
+          isOpen={isCreateModalOpen} onClose={closeQModal}  
+          assessmentId={assessmentId}  
+          onQuestionCreated={(newQuestion) => setQuestions((prev) => [...prev, newQuestion])}
+          />
           </Modal>
           <Modal isOpen={isEditModalOpen} onClose={closeQModal} title="Edit Question" size="lg">
             <UpdateQuestion question={selectedQuestion} onClose={closeQModal} onUpdate={() => fetchQuestionPaper(assessmentId)} />

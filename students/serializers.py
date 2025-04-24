@@ -200,7 +200,12 @@ class StudentAssessmentSerializer(serializers.ModelSerializer):
         ]
     
     def get_assigned_to(self, obj):
-        return [college.college for college in obj.assigned_to.all()]
+        user = self.context['request'].user
+        student = getattr(user, 'student', None)
+        if student and student.college in obj.assigned_to.all():
+            return [student.college.college]  # show only that one college
+        return []
+
 
 
     def get_is_confirmed(self, obj):
@@ -214,8 +219,12 @@ class StudentAssessmentSerializer(serializers.ModelSerializer):
         return AssessmentAttempt.objects.filter(student=user, assessment=obj).exists()
     
     def get_courses(self, obj):
-        return [course.name for course in obj.courses.all()]
-
+        user = self.context['request'].user
+        if hasattr(user, 'student'):
+            course = user.student.course
+            if course in obj.courses.all():
+                return [course.name]  # Only the student's course name
+        return []
 
 
 class StudentAnswerSerializer(serializers.ModelSerializer):
@@ -268,13 +277,34 @@ class CourseListByCollegeView(generics.ListAPIView):
             return Course.objects.filter(colleges__id=college_id)
         return Course.objects.all()
 
+
 class AssessmentResultSerializer(serializers.Serializer):
     student_email = serializers.EmailField()
-    student_name = serializers.CharField() 
+    student_name = serializers.CharField()
+    regnumber = serializers.CharField() 
     assessment_title = serializers.CharField()
     score = serializers.IntegerField()
     percentage = serializers.FloatField()
+    company = serializers.CharField()
+    college = serializers.CharField()
+    course = serializers.CharField()
+
 
 class CollegeResultsSerializer(serializers.Serializer):
     course_name = serializers.CharField()
     results = AssessmentResultSerializer(many=True)
+
+
+
+
+
+        
+# class AssessmentResultSerializer(serializers.Serializer):
+#     student_email = serializers.EmailField()
+#     student_name = serializers.CharField()
+#     assessment_title = serializers.CharField()
+#     score = serializers.IntegerField()
+#     percentage = serializers.FloatField()
+#     company = serializers.CharField(allow_null=True)
+#     college = serializers.CharField()
+#     course = serializers.CharField()

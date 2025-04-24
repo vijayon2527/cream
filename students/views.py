@@ -77,23 +77,49 @@ class StudentRecordViewSet(viewsets.ModelViewSet):
                 return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
 
 
 class StudentsByCompanyView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, course_id):
-        """Fetch students assigned to a specific course"""
+        """Fetch students assigned to a specific course under a specific college"""
         try:
             course = Course.objects.get(id=course_id)
-            logger.info(f"Course found: {course.name}")
-            students = StudentRecord.objects.filter(courseid=course.code)
+            college_id = request.query_params.get("college_id")
+
+            if not college_id:
+                return Response({"error": "College ID is required."}, status=400)
+
+            students = StudentRecord.objects.filter(courseid=course.code, college__id=college_id)
             student_data = StudentRecordSerializer(students, many=True).data
-            logger.info(f"Found {len(student_data)} students for course {course.name}")
             return Response({"course": course.name, "students": student_data}, status=200)
         except Course.DoesNotExist:
-            logger.error(f"Course with id {course_id} not found")
             return Response({"error": "Course not found."}, status=404)
+
+
+# class StudentsByCompanyView(APIView):
+#     permission_classes = [IsAuthenticated]
+
+#     def get(self, request, course_id):
+#         college_id = request.query_params.get('college_id')
+
+#         if not college_id:
+#             return Response({"error": "College ID is required."}, status=400)
+
+#         try:
+#             course = Course.objects.get(id=course_id)
+#         except Course.DoesNotExist:
+#             return Response({"error": "Course not found."}, status=404)
+
+#         students = StudentRecord.objects.filter(courseid=course.code, college_id=college_id)
+#         student_data = StudentRecordSerializer(students, many=True).data
+
+#         return Response({
+#             "course": course.name,
+#             "students": student_data
+#         }, status=200)
 
 
 class StudentsByCourseView(APIView):
@@ -180,62 +206,169 @@ class AssessmentAttemptViewSet(viewsets.ModelViewSet):
         serializer.save(student=current_user, started_at=current_time)
 
 
-
 class SuperAdminAssessmentResultsViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
     def list(self, request):
         if not request.user.is_superuser:
-            return Response({"detail": "You are not authorized to access this."}, status=403)
-
-        results_data = []
+            return Response({"detail": "Unauthorized"}, status=403)
 
         assessments = Assessment.objects.all()
+        response = []
 
         for assessment in assessments:
-            attempts = AssessmentAttempt.objects.filter(assessment=assessment)
+            # Assuming company is a ForeignKey
+            company_name = assessment.company.company if assessment.company else None
 
-            result_list = []
-            for attempt in attempts:
-                student = attempt.student
-                user = getattr(student, 'user', student) 
+            # If assigned_to is a ManyToMany of colleges
+            colleges = assessment.assigned_to.all()  # ManyToManyField
+            college_names = [college.college for college in colleges]
 
-                result_list.append({
-                    'student_email': user.email,
-                    'student_name': getattr(user, 'name', user.get_full_name()),
-                    'register_number': getattr(user, 'register_number', 'N/A'),
-                    'score': attempt.score,
-                    'percentage': round((attempt.score / assessment.calculate_max_score()) * 100, 2) if assessment.calculate_max_score() > 0 else 0
-                })
+            # If courses is ManyToManyField
+            course_names = [course.name for course in assessment.courses.all()]
 
-            results_data.append({
-                'assessment_id': assessment.id,
-                'assessment_title': assessment.title,
-                'subject': assessment.subject,
-                'assigned_colleges': [college.college for college in assessment.assigned_to.all()],
-                'assigned_courses': [course.name for course in assessment.courses.all()],
-                'company': assessment.company.company if assessment.company else None,
-                'results': result_list
+            response.append({
+                'id': assessment.id,
+                'title': assessment.title,
+                'company': company_name,
+                'colleges': college_names,
+                'courses': course_names,
             })
 
-        return Response(results_data)
-    
+        return Response(response)
+
+    @action(detail=False, methods=['get'], url_path='assessment/(?P<assessment_id>[^/.]+)')
+    def assessment_results(self, request, assessment_id=None):
+        if not request.user.is_superuser:
+            return Response({"detail": "Unauthorized"}, status=403)
+
+        try:
+            assessment = Assessment.objects.get(id=assessment_id)
+        except Assessment.DoesNotExist:
+            return Response({"detail": "Assessment not found"}, status=404)
+
+        attempts = AssessmentAttempt.objects.filter(assessment=assessment)
+
+        results = []
+        for attempt in attempts:
+            user = attempt.student  # this might be a User instance
+            student = getattr(user, 'student', None) 
+
+            result_data = {
+                'student_email': user.email,
+                'student_name': getattr(user, 'name', user.get_full_name()),
+                'regnumber': student.regnumber if student else 'N/A',
+                'assessment_title': assessment.title,
+                'score': attempt.score,
+                'percentage': round((attempt.score / assessment.calculate_max_score()) * 100, 2)
+                    if assessment.calculate_max_score() > 0 else 0,
+                'company': assessment.company.company if assessment.company else "N/A",
+                'college': student.college if hasattr(student, 'college') and student.college else "N/A",
+                'course': student.course.name if hasattr(student, 'course') and student.course else "N/A",
+            }
+            results.append(result_data)
+
+        serializer = AssessmentResultSerializer(results, many=True)
+        return Response(serializer.data)
+
+
+
+class RecruiterAssessmentResultsViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated]
+
+    def get_company(self, user):
+        """Return the company for a recruiter user."""
+        if user.user_type == 'COMPANY' and hasattr(user, 'company_user'):
+            return user.company_user.company
+        return None
+
+    def list(self, request):
+        """
+        List all assessments created by the currently logged-in recruiter (company user).
+        """
+        company = self.get_company(request.user)
+        if not company:
+            return Response({"detail": "Unauthorized or company not found"}, status=403)
+
+        # Filter assessments by the recruiter's company
+        assessments = Assessment.objects.filter(company=company).prefetch_related('assigned_to', 'courses')
+
+        response = []
+        for assessment in assessments:
+            college_names = [college.college for college in assessment.assigned_to.all()]
+            course_names = [course.name for course in assessment.courses.all()]
+            response.append({
+                'id': assessment.id,
+                'title': assessment.title,
+                'company': company.company,
+                'colleges': college_names,
+                'courses': course_names,
+            })
+
+        return Response(response)
+
+    @action(detail=False, methods=['get'], url_path='assessment/(?P<assessment_id>[^/.]+)')
+    def assessment_results(self, request, assessment_id=None):
+        """
+        Return student results for a specific assessment created by the recruiter.
+        Only results from assessments belonging to the recruiter's company are shown.
+        """
+        company = self.get_company(request.user)
+        if not company:
+            return Response({"detail": "Unauthorized or company not found"}, status=403)
+
+        try:
+            assessment = Assessment.objects.get(id=assessment_id, company=company)
+        except Assessment.DoesNotExist:
+            return Response({"detail": "Assessment not found or not authorized"}, status=404)
+
+        attempts = AssessmentAttempt.objects.filter(assessment=assessment)
+
+        results = []
+        for attempt in attempts:
+            user = attempt.student  # this might be a User instance
+            student = getattr(user, 'student', None) 
+
+            result_data = {
+                'student_email': user.email,
+                'student_name': getattr(user, 'name', user.get_full_name()),
+                'regnumber': student.regnumber if student else 'N/A',
+                'assessment_title': assessment.title,
+                'score': attempt.score,
+                'percentage': round((attempt.score / assessment.calculate_max_score()) * 100, 2)
+                    if assessment.calculate_max_score() > 0 else 0,
+                'company': company.company,
+                'college': student.college if hasattr(student, 'college') and student.college else "N/A",
+                'course': student.course.name if hasattr(student, 'course') and student.course else "N/A",
+            }
+
+            results.append(result_data)
+
+        serializer = AssessmentResultSerializer(results, many=True)
+        return Response(serializer.data)
 
 
 
 class TpoAssessmentResultViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
+    def get_college(self, user):
+        """Return the college for a placement officer (TPO) user."""
+        if user.user_type == 'COLLEGE' and hasattr(user, 'college_user'):
+            return user.college_user.college
+        return None
+
     def list(self, request):
-        try:
-            college_user = CollegeUser.objects.get(user=request.user)
-            college = college_user.college
-        except CollegeUser.DoesNotExist:
-            return Response({"error": "User is not associated with any college."}, status=404)
+        """
+        List all assessments assigned to the TPO's college with student results.
+        """
+        college = self.get_college(request.user)
+        if not college:
+            return Response({"error": "User is not associated with any college."}, status=403)
 
         results_data = []
 
-        assessments = Assessment.objects.filter(assigned_to=college)
+        assessments = Assessment.objects.filter(assigned_to=college).prefetch_related('assigned_to', 'courses', 'company')
 
         for assessment in assessments:
             attempts = AssessmentAttempt.objects.filter(assessment=assessment)
@@ -248,7 +381,6 @@ class TpoAssessmentResultViewSet(viewsets.ViewSet):
                 result_list.append({
                     'student_email': user.email,
                     'student_name': getattr(user, 'name', user.get_full_name()),
-                    'register_number': getattr(user, 'register_number', 'N/A'),
                     'score': attempt.score,
                     'percentage': round((attempt.score / assessment.calculate_max_score()) * 100, 2)
                     if assessment.calculate_max_score() > 0 else 0
@@ -258,10 +390,54 @@ class TpoAssessmentResultViewSet(viewsets.ViewSet):
                 'assessment_id': assessment.id,
                 'assessment_title': assessment.title,
                 'subject': assessment.subject,
-                'assigned_colleges': [college.college for college in assessment.assigned_to.all()],
+                'assigned_colleges': [c.college for c in assessment.assigned_to.all()],
                 'assigned_courses': [course.name for course in assessment.courses.all()],
                 'company': assessment.company.company if assessment.company else None,
                 'results': result_list
             })
 
         return Response(results_data)
+
+    @action(detail=False, methods=['get'], url_path='assessment/(?P<assessment_id>\d+)')
+    def assessment_results(self, request, assessment_id=None):
+        """
+        Return student results for a specific assessment, only if the assessment was assigned to the TPO's college.
+        """
+        college = self.get_college(request.user)
+        if not college:
+            return Response({"detail": "Unauthorized or college not found"}, status=403)
+
+        try:
+            assessment = Assessment.objects.get(id=int(assessment_id), assigned_to=college)
+        except Assessment.DoesNotExist:
+            return Response({"detail": "Assessment not found or not assigned to your college"}, status=404)
+
+        
+        attempts = AssessmentAttempt.objects.filter(
+            assessment=assessment,
+            student__in=StudentRecord.objects.filter(collegeid=request.user.get_profile().college.collegeid).values('user')
+        )
+        results = []
+        for attempt in attempts:
+            user = attempt.student  # this might be a User instance
+            student = getattr(user, 'student', None)
+
+
+            result_data = {
+                'student_email': student.email,
+                'student_name': getattr(user, 'name', user.get_full_name()),
+                'regnumber':student.regnumber if student else 'N/A',
+                'assessment_title': assessment.title,
+                'score': attempt.score,
+                'percentage': round((attempt.score / assessment.calculate_max_score()) * 100, 2)
+                    if assessment.calculate_max_score() > 0 else 0,
+                'company': assessment.company.company if assessment.company else None,
+                'college': student.college if hasattr(student, 'college') and student.college else "N/A",
+                'course': student.course.name if hasattr(student, 'course') and student.course else "N/A",
+            }
+
+            results.append(result_data)
+
+        serializer = AssessmentResultSerializer(results, many=True)
+        return Response(serializer.data)
+
