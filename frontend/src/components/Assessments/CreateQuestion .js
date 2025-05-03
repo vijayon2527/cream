@@ -14,9 +14,9 @@ import CIcon from "@coreui/icons-react";
 import axiosInstance from "../../utils/axiosInstance";
 import { toast } from "react-toastify";
 
-const notify = (message) => toast(message);
+const notify = (message) => toast.success(message);
 
-const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
+const CreateQuestion = ({ onClose, assessmentId, onQuestionCreated, fetchQuestionPaper }) => {
   const [questions, setQuestions] = useState([
     {
       assessment: assessmentId,
@@ -99,28 +99,39 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
     }
 
     try {
-      const responses = await Promise.all(
-        questions.map((question) =>
-          axiosInstance.post("api/assessments/questions/", question)
-        )
+      const createdQuestions = await Promise.all(
+        questions.map((question) => axiosInstance.post("api/assessments/questions/", question))
       );
-
-      const createdQuestions = responses.map((res) => res.data);
-
-      setMessage("Questions created successfully!");
-      setError("");
-      setQuestions([
-        {
-          assessment: assessmentId,
-          question_type: "mcq",
-          content: "",
-          points: 1,
-          options: [],
-        },
-      ]);
-
-      handleQuestionCreated(createdQuestions);
+      notify("Questions created successfully!");
+      // Immediately update question paper
+      if (fetchQuestionPaper) {
+        await fetchQuestionPaper(assessmentId);
+      }
+  
+      if (onQuestionCreated) {
+        createdQuestions.forEach((res) => {
+          onQuestionCreated(res.data);
+        });
+      }
+  
+      // Close modal
+      console.log('Closing modal...');
+  
+      if (onClose) {
+        onClose();  // This should trigger modal close
+      }
+  
+      // Reset questions
+      setQuestions([{
+        assessment: assessmentId,
+        question_type: "mcq",
+        content: "",
+        points: 1,
+        options: [],
+      }]);
+  
     } catch (err) {
+      console.error(err);
       setError("Failed to create questions.");
     }
   };
@@ -135,7 +146,9 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
       }
     };
 
-    if (assessmentId) fetchAssessmentTitle();
+    if (assessmentId) {
+      fetchAssessmentTitle();
+    }
   }, [assessmentId]);
 
   return (
@@ -145,6 +158,7 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
       <CForm onSubmit={handleSubmit}>
         {questions.map((question, qIndex) => (
           <div key={qIndex} className="mb-4 p-3 border rounded position-relative">
+            {/* Assessment title */}
             <CInputGroup className="mb-3">
               <CInputGroupText>
                 <CIcon icon={cilEducation} />
@@ -154,6 +168,7 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
               </span>
             </CInputGroup>
 
+            {/* Question content */}
             <CInputGroup className="mb-3">
               <CInputGroupText>
                 <CIcon icon={cilDescription} />
@@ -166,7 +181,8 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
               />
             </CInputGroup>
 
-            <CInputGroup>
+            {/* Points */}
+            <CInputGroup className="mb-3">
               <CInputGroupText>Points</CInputGroupText>
               <CFormInput
                 type="number"
@@ -202,12 +218,13 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
                     </CInputGroupText>
                   </CInputGroup>
                 ))}
-                <CButton color="primary" onClick={() => addOption(qIndex)}>
+                <CButton color="primary" className="mt-2" onClick={() => addOption(qIndex)}>
                   Add Option
                 </CButton>
               </div>
             )}
 
+            {/* Remove Question */}
             {questions.length > 1 && (
               <div className="d-flex justify-content-end mt-3">
                 <CButton color="danger" onClick={() => removeQuestion(qIndex)}>
@@ -218,16 +235,11 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
           </div>
         ))}
 
+        {/* Buttons */}
         <CButton color="success" className="mt-3" onClick={addQuestion}>
           Add Question
         </CButton>
-
-        <CButton
-          type="submit"
-          color="info"
-          className="w-100 mt-3"
-          disabled={!isFormValid}
-        >
+        <CButton type="submit" color="info" className="w-100 mt-3">
           Create Questions
         </CButton>
       </CForm>

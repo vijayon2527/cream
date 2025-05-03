@@ -12,17 +12,18 @@ import {
   CCard,
   CCardBody,
   CCardHeader,
-  CListGroup,
-  CListGroupItem
 } from "@coreui/react";
 import { toast } from "react-toastify";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPencilAlt, faCamera, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { faCamera } from "@fortawesome/free-solid-svg-icons";
 import axiosInstance from "../../../utils/axiosInstance";
+import { useNavigate } from "react-router-dom";
+import ReactQuill from "react-quill";
+import "react-quill/dist/quill.snow.css";
 
 const notify = (message, type = "error") => toast[type](message);
 
-const CollegeProfile = () => {
+const CollegeProfileUpdate = () => {
   const [formData, setFormData] = useState({
     college: "",
     affiliation: "",
@@ -36,15 +37,13 @@ const CollegeProfile = () => {
     courses: [],
   });
 
-  const [originalData, setOriginalData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [collegeId, setCollegeId] = useState(null);
-  const [logoPreview, setLogoPreview] = useState(null);
   const [selectedLogo, setSelectedLogo] = useState(null);
-  const [isEditing, setIsEditing] = useState(false);
   const [courseList, setCourseList] = useState([]);
 
   const BASE_URL = "http://127.0.0.1:8000";
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchCollegeData = async () => {
@@ -52,11 +51,7 @@ const CollegeProfile = () => {
         const response = await axiosInstance.get("/api/instutions/profile/");
         if (response.data) {
           setFormData(response.data);
-          setOriginalData(response.data);
           setCollegeId(response.data.id);
-          if (response.data.logo) {
-            // setLogoPreview(BASE_URL + response.data.logo);
-          }
         }
       } catch (err) {
         notify("Error fetching college data.");
@@ -77,7 +72,7 @@ const CollegeProfile = () => {
     fetchCollegeData();
     fetchCourses();
   }, []);
-  console.log("dsffdsfsdfsdf", formData);
+
   const handleInputChange = (event) => {
     const { name, value } = event.target;
     setFormData((prevState) => ({
@@ -87,7 +82,9 @@ const CollegeProfile = () => {
   };
 
   const handleCourseChange = (event) => {
-    const selectedOptions = Array.from(event.target.selectedOptions, (option) => Number(option.value));
+    const selectedOptions = Array.from(event.target.selectedOptions, (option) =>
+      Number(option.value)
+    );
     setFormData((prevState) => ({
       ...prevState,
       courses: selectedOptions,
@@ -98,58 +95,47 @@ const CollegeProfile = () => {
     const file = event.target.files[0];
     if (file) {
       setSelectedLogo(file);
-      // setLogoPreview(URL.createObjectURL(file));
     }
   };
 
   const handleFormSubmit = async (event) => {
     event.preventDefault();
     setIsLoading(true);
-  
-    // Log formData to check its contents
-    console.log("Form data being submitted:", formData);
-    
-    // Basic validation: check if required fields are not empty
+
     if (!formData.college || !formData.affiliation || !formData.university) {
       notify("College name, affiliation, and university are required!", "error");
       setIsLoading(false);
       return;
     }
-  
+
     try {
       const formDataToSend = new FormData();
-  
-      // Append normal fields to FormData
+
       Object.keys(formData).forEach((key) => {
         if (key === "courses") {
-          // Append courses as individual form-data values
-          formData[key].forEach((course) => formDataToSend.append("courses", course));
+          formData[key].forEach((course) =>
+            formDataToSend.append("courses", course)
+          );
         } else if (key !== "logo") {
           formDataToSend.append(key, formData[key]);
         }
       });
-  
-      // Handle logo if there's a new one selected
+
       if (selectedLogo) {
         formDataToSend.append("logo", selectedLogo);
       }
-  
-      // Send PUT request with FormData
+
       const response = await axiosInstance.put(
         `/api/instutions/colleges/${collegeId}/`,
         formDataToSend,
-        { headers: { "Content-Type": "multipart/form-data" } }
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
       );
-      console.log(formDataToSend);
-      console.log("BASE_URL:", BASE_URL);
-      console.log("formData.logo:", formData.logo);
-      console.log("logoPreview:", logoPreview);
 
-      // Handle successful response
       if (response.status === 200) {
         notify("College updated successfully!", "success");
-        setIsEditing(false);
-        setOriginalData({ ...formData });
+        navigate("/dashboard/college-profile");
       } else {
         notify("Failed to update college", "error");
       }
@@ -160,35 +146,22 @@ const CollegeProfile = () => {
       setIsLoading(false);
     }
   };
-  
-  const handleCancel = () => {
-    setFormData(originalData);
-    setLogoPreview(originalData.logo ? BASE_URL + originalData.logo : null);
-    setIsEditing(false);
-  };
 
   return (
     <CContainer>
       <CCard className="shadow-lg">
         <CCardHeader className="text-center d-flex justify-content-between">
-          <h2>College Profile</h2>
-          {!isEditing ? (
-            <CButton color="warning" onClick={() => setIsEditing(true)}>
-              <FontAwesomeIcon icon={faPencilAlt} /> Edit
-            </CButton>
-          ) : (
-            <CButton color="secondary" onClick={handleCancel}>
-              <FontAwesomeIcon icon={faArrowLeft} /> Back
-            </CButton>
-          )}
+          <h2>Update College Profile</h2>
+          <CButton color="secondary" onClick={() => navigate("/dashboard/college-profile")}>
+            ⬅ Back
+          </CButton>
         </CCardHeader>
         <CCardBody>
           <div className="text-center mb-4">
             <h3>{formData.college || "College Name"}</h3>
             <div style={{ display: "inline-block", position: "relative" }}>
               <img
-                // src={logoPreview || "https://via.placeholder.com/150"}
-                src={ `${BASE_URL}${formData.logo}`}
+                src={selectedLogo ? URL.createObjectURL(selectedLogo) : `${BASE_URL}${formData.logo}`}
                 className="rounded-circle"
                 style={{
                   width: "150px",
@@ -196,86 +169,96 @@ const CollegeProfile = () => {
                   objectFit: "cover",
                   border: "2px solid #ddd",
                 }}
+                alt="College Logo"
               />
-              {isEditing && (
-                <>
-                  <input
-                    type="file"
-                    id="logoUpload"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    style={{ display: "none" }}
-                  />
-                  <div
-                    className="rounded-circle d-flex justify-content-center align-items-center"
-                    style={{
-                      position: "absolute",
-                      bottom: "0",
-                      right: "0",
-                      backgroundColor: "#fff",
-                      padding: "10px",
-                      borderRadius: "50%",
-                      cursor: "pointer",
-                    }}
-                    onClick={() => document.getElementById("logoUpload").click()}
-                  >
-                    <FontAwesomeIcon icon={faCamera} style={{ fontSize: "20px", color: "#555" }} />
-                  </div>
-                </>
-              )}
+              <input
+                type="file"
+                id="logoUpload"
+                accept="image/*"
+                onChange={handleFileChange}
+                style={{ display: "none" }}
+              />
+              <div
+                className="rounded-circle d-flex justify-content-center align-items-center"
+                style={{
+                  position: "absolute",
+                  bottom: "0",
+                  right: "0",
+                  backgroundColor: "#fff",
+                  padding: "10px",
+                  borderRadius: "50%",
+                  cursor: "pointer",
+                }}
+                onClick={() => document.getElementById("logoUpload").click()}
+              >
+                <FontAwesomeIcon
+                  icon={faCamera}
+                  style={{ fontSize: "20px", color: "#555" }}
+                />
+              </div>
             </div>
           </div>
 
           <CForm onSubmit={handleFormSubmit} noValidate>
-            <CRow>
-              {Object.keys(formData).map(
-                (field) =>
-                  field !== "id" &&
-                  field !== "logo" &&
-                  field !== "courses" && (
-                    <CCol md="6" key={field} className="mb-3">
-                      <CFormLabel style={{ fontWeight: "bold" }}>
-                        {field.charAt(0).toUpperCase() + field.slice(1)}
-                      </CFormLabel>
-                      <CFormInput
-                        type="text"
-                        name={field}
-                        value={formData[field] || ""}
-                        onChange={handleInputChange}
-                        disabled={!isEditing}
-                      />
-                    </CCol>
-                  )
-              )}
-            </CRow>
+          <CRow>
+            {Object.keys(formData).map((field) => {
+              // Exclude brief, id, logo, and courses fields
+              if (["id", "logo", "courses", "brief"].includes(field)) return null;
 
+              return (
+                <CCol md="6" key={field} className="mb-3">
+                  <CFormLabel style={{ fontWeight: "bold" }}>
+                    {field.charAt(0).toUpperCase() + field.slice(1)}
+                  </CFormLabel>
+                  <CFormInput
+                    type="text"
+                    name={field}
+                    value={formData[field] || ""}
+                    onChange={handleInputChange}
+                  />
+                </CCol>
+              );
+            })}
+          </CRow>
             <CRow>
               <CCol md="6">
                 <CFormLabel>Courses</CFormLabel>
-                {isEditing ? (
-                  <CFormSelect multiple name="courses" value={formData.courses} onChange={handleCourseChange}>
-                    {courseList.map((course) => (
-                      <option key={course.id} value={course.id}>
-                        {course.name}
-                      </option>
-                    ))}
-                  </CFormSelect>
-                ) : (
-                  <CListGroup>
-                    {formData.courses.map((courseId) => {
-                      const course = courseList.find((c) => c.id === courseId);
-                      return <CListGroupItem key={courseId}>{course ? course.name : "Unknown Course"}</CListGroupItem>;
-                    })}
-                  </CListGroup>
-                )}
+                <CFormSelect
+                  multiple
+                  name="courses"
+                  value={formData.courses}
+                  onChange={handleCourseChange}
+                >
+                  {courseList.map((course) => (
+                    <option key={course.id} value={course.id}>
+                      {course.name}
+                    </option>
+                  ))}
+                </CFormSelect>
               </CCol>
             </CRow>
 
-            {isEditing && (
-              <CButton type="submit" color="info" className="w-100 mt-3" disabled={isLoading}>
-                {isLoading ? <CSpinner size="sm" /> : "Update College"}
-              </CButton>
-            )}
+            <CRow className="mb-3">
+            <CCol md="12">
+              <CFormLabel style={{ fontWeight: "bold" }}>Brief</CFormLabel>
+              <ReactQuill
+                value={formData.brief}
+                onChange={(value) =>
+                  setFormData((prevState) => ({ ...prevState, brief: value }))
+                }
+                theme="snow"
+              />
+            </CCol>
+          </CRow>
+
+            <CButton
+              type="submit"
+              color="info"
+              className="w-100 mt-3"
+              disabled={isLoading}
+            >
+              {isLoading ? <CSpinner size="sm" /> : "Update College"}
+            </CButton>
           </CForm>
         </CCardBody>
       </CCard>
@@ -283,4 +266,4 @@ const CollegeProfile = () => {
   );
 };
 
-export default CollegeProfile;
+export default CollegeProfileUpdate;

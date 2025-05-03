@@ -127,7 +127,6 @@ class StudentListView(APIView):
         serializer = StudentRecordSerializer(students, many=True)
         return Response(serializer.data)
 
-        
 class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = StudentAssessmentSerializer
     permission_classes = [IsAuthenticated]
