@@ -4,7 +4,6 @@ from rest_framework import status
 from rest_framework import viewsets
 from .models import StudentRecord
 from .serializers import *
-import csv
 from rest_framework.parsers import MultiPartParser,JSONParser,FormParser
 from django.shortcuts import render
 import io
@@ -166,7 +165,6 @@ class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
 
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
-
 
 class AssessmentAttemptViewSet(viewsets.ModelViewSet):
     serializer_class = AssessmentAttemptSerializer

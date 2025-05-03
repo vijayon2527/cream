@@ -247,6 +247,12 @@ const Assessments = () => {
     setQuestions((prev) => prev.filter((q) => q.id !== qid));
     notify("Question deleted!");
   };
+  
+  const handleQuestionCreated = (newQuestion) => {
+    setQuestions((prev) => [...prev, newQuestion]);
+    closeQModal(); // Close the modal after creation
+  };
+  
 
   // ----- Export Functions -----
   const exportToExcel = () => {

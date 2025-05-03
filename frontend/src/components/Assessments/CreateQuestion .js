@@ -27,7 +27,6 @@ const CreateQuestion = ({ onClose, assessmentId, onQuestionCreated, fetchQuestio
     },
   ]);
   const [assessmentTitle, setAssessmentTitle] = useState("");
-
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -45,11 +44,6 @@ const CreateQuestion = ({ onClose, assessmentId, onQuestionCreated, fetchQuestio
 
     if (type === "checkbox") {
       newOptions[oIndex][name] = checked;
-      if (checked) {
-        newOptions.forEach((option, i) => {
-          if (i !== oIndex) option.is_correct = false;
-        });
-      }
     } else {
       newOptions[oIndex][name] = value;
     }
@@ -83,8 +77,27 @@ const CreateQuestion = ({ onClose, assessmentId, onQuestionCreated, fetchQuestio
     setQuestions(questions.filter((_, i) => i !== index));
   };
 
+  const handleQuestionCreated = (createdQuestions) => {
+    notify("Questions created successfully!");
+    if (onQuestionCreated) onQuestionCreated(createdQuestions);
+    if (onClose) onClose();
+  };
+
+  const isFormValid = questions.every(
+    (q) =>
+      q.content.trim() &&
+      q.options.length >= 2 &&
+      q.options.some((opt) => opt.is_correct)
+  );
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!isFormValid) {
+      setError("Please ensure all questions have content, at least 2 options, and 1 correct answer.");
+      return;
+    }
+
     try {
       const createdQuestions = await Promise.all(
         questions.map((question) => axiosInstance.post("api/assessments/questions/", question))
@@ -137,7 +150,6 @@ const CreateQuestion = ({ onClose, assessmentId, onQuestionCreated, fetchQuestio
       fetchAssessmentTitle();
     }
   }, [assessmentId]);
-  
 
   return (
     <CCardBody>
@@ -181,7 +193,7 @@ const CreateQuestion = ({ onClose, assessmentId, onQuestionCreated, fetchQuestio
             </CInputGroup>
 
             {question.question_type === "mcq" && (
-              <div>
+              <div className="mt-3">
                 <h6>Options</h6>
                 {question.options.map((option, oIndex) => (
                   <CInputGroup className="mb-2" key={oIndex}>
@@ -192,7 +204,9 @@ const CreateQuestion = ({ onClose, assessmentId, onQuestionCreated, fetchQuestio
                       value={option.text}
                       onChange={(e) => handleOptionChange(qIndex, oIndex, e)}
                     />
-                    <CButton color="danger" onClick={() => removeOption(qIndex, oIndex)}>Remove</CButton>
+                    <CButton color="danger" onClick={() => removeOption(qIndex, oIndex)}>
+                      Remove
+                    </CButton>
                     <CInputGroupText>
                       <input
                         type="checkbox"

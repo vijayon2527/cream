@@ -78,7 +78,15 @@ const QuestionPaper = () => {
       setShowModal(true);
       return;
     }
+    
+    if (now > deadline) {
+      setModalMessage('⛔ The time for this test has expired.');
+      setShowModal(true);
+      return;
+    }
+    
 
+    const remaining = Math.floor((deadline - now) / 1000);
     setSelectedAssessment(assessment);
     setAnswers({});
     setShowInstructions(true); // show instruction modal
@@ -179,11 +187,12 @@ const QuestionPaper = () => {
 
       <CRow>
         <CCol>
-          {notification && (
-            <CAlert color="info" dismissible onClose={() => setNotification('')}>
-              {notification}
-            </CAlert>
-          )}
+        {notification && (
+          <CAlert color="info" dismissible onClose={() => setNotification('')}>
+            {notification}
+          </CAlert>
+        )}
+
 
           {!selectedAssessment ? (
             assessments.map((a) => {
@@ -195,7 +204,7 @@ const QuestionPaper = () => {
               const expired = now > deadline;
               const notStarted = now < assignedDateTime;
               const submitted = submittedIds.includes(a.id);
-
+                
               return (
                 <CCard key={a.id} className="mb-3">
                   <CCardHeader className="d-flex justify-content-between">
