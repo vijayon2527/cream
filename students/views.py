@@ -128,7 +128,6 @@ class StudentListView(APIView):
         serializer = StudentRecordSerializer(students, many=True)
         return Response(serializer.data)
 
-        
 class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = StudentAssessmentSerializer
     permission_classes = [IsAuthenticated]
@@ -139,7 +138,6 @@ class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
 
         if student and student.college and student.course:
             completed_ids = AssessmentAttempt.objects.filter(student=user).values_list('assessment_id', flat=True)
-
             return Assessment.objects.filter(
                 assigned_to=student.college,
                 confirmed_by=student.college,
@@ -147,6 +145,27 @@ class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
             ).exclude(id__in=completed_ids)
 
         return Assessment.objects.none()
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        now = timezone.now()
+
+        if not instance.assigned_date or not instance.assigned_time:
+            return Response({"detail": "Assessment not yet scheduled."}, status=status.HTTP_403_FORBIDDEN)
+
+        # Combine assigned date and time
+        scheduled_datetime = datetime.combine(instance.assigned_date, instance.assigned_time)
+        scheduled_datetime = timezone.make_aware(scheduled_datetime)
+
+        # Student can access only within 30 minutes window
+        access_start = scheduled_datetime
+        access_end = scheduled_datetime + timedelta(minutes=30)
+
+        if not (access_start <= now <= access_end):
+            return Response({"detail": "Assessment access window closed or not yet started."}, status=status.HTTP_403_FORBIDDEN)
+
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
 
 
 class AssessmentAttemptViewSet(viewsets.ModelViewSet):

@@ -25,7 +25,7 @@ const Roles = {
   SALES_REPRESENTATIVE: 'SALES_REPRESENTATIVE',
   TECHNICAL_SUPPORT: 'TECHNICAL_SUPPORT',
 
-  NO_ROLE: null
+ STUDENT: 'STUDENT', 
 };
 
 export default Roles;

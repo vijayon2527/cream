@@ -15,6 +15,7 @@ class Company(models.Model):
     recruiter_email = models.EmailField(blank=True, null=True)
     date = models.DateField(auto_created=True, blank=True, null=True)
     logo = models.ImageField(upload_to="logos/", blank=True, null=True)
+    description = models.TextField(null= True, blank=True)
 
 
     def __str__(self):

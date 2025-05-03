@@ -16,6 +16,9 @@ const ChangePassword = React.lazy(() => import('../pages/ChangePassword'));
 const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
 const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssessment'));
 const CollegeCourseStudentResults = React.lazy(() => import('../Results/AdminResults'));
+const CollegeDetail = React.lazy(() => import('./Colleges/CollegeDetails'));
+const CollegeProfileUpdate = React.lazy(() => import('./Colleges/CollegeProfile'));
+const InternShipsList = React.lazy(() => import('./Colleges/InternShipsList'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -100,7 +103,15 @@ const routes = [
   { 
     path: '/dashboard/college-profile', 
     name: 'college profile', 
-    element: CollegeProfile, 
+    element: CollegeDetail, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  { 
+    path: '/dashboard/college-profile-update', 
+    name: 'college profile', 
+    element: CollegeProfileUpdate, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 
@@ -195,6 +206,15 @@ const routes = [
   path: '/dashboard/adminstudentresults',
   name: 'Admin Results',
   element: CollegeCourseStudentResults,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+},
+
+{
+  path: '/dashboard/internships',
+  name: 'InternShips',
+  element: InternShipsList,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]

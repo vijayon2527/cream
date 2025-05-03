@@ -11,7 +11,10 @@ import {
   cilEducation, 
   cilIndustry,
   cilUser,
-  cilUserFollow
+  cilUserFollow,
+  cilBriefcase,
+  cilLibraryAdd,
+  cilChart,
 } from '@coreui/icons';
 import { CNavItem } from '@coreui/react';
 import Roles from '../common/Roles';
@@ -99,21 +102,28 @@ const placementOfficerNavItems = [
     component: CNavItem,
     name: 'Students',
     to: '/dashboard/student-list',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilUser} customClassName="nav-icon" />, // user icon
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
+  },
+  {
+    component: CNavItem,
+    name: 'Internships',
+    to: '/dashboard/internships',
+    icon: <CIcon icon={cilBriefcase} customClassName="nav-icon" />, // briefcase for internships
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
   {
     component: CNavItem,
     name: 'Assessment',
     to: '/dashboard/placementofficerassessment',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilLibraryAdd} customClassName="nav-icon" />, // clipboard/assessment icon
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
   {
     component: CNavItem,
     name: 'Results',
     to: '/dashboard/results',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilChart} customClassName="nav-icon" />, // chart icon for results
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
 ];
