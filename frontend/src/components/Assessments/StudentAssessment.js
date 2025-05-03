@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import axiosInstance from '../../utils/axiosInstance';
 import {
   CCard, CCardBody, CCardHeader, CButton, CAlert, CFormCheck, CSpinner,
-  CContainer, CRow, CCol,CBadge
+  CContainer, CRow, CCol, CBadge, CModal, CModalHeader, CModalBody, CModalFooter
 } from '@coreui/react';
 
 const QuestionPaper = () => {
@@ -13,19 +13,37 @@ const QuestionPaper = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [timeLeft, setTimeLeft] = useState(null);
-  const [timerInterval, setTimerInterval] = useState(null);
   const [notification, setNotification] = useState('');
   const [submittedIds, setSubmittedIds] = useState([]);
-  const [expiredTime, setExpiredTime] = useState(null);
-
   const [studentInfo, setStudentInfo] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [modalMessage, setModalMessage] = useState('');
+  const timerRef = useRef(null);
 
-useEffect(() => {
-  axiosInstance.get('/api/students/student-info/')
-    .then(res => setStudentInfo(res.data))
-    .catch(err => console.error('Failed to load student info:', err));
-}, []);
+  // Function to update the timer every second
+  useEffect(() => {
+    if (timeLeft !== null && timeLeft > 0) {
+      timerRef.current = setInterval(() => {
+        setTimeLeft((prev) => {
+          if (prev <= 1) {
+            clearInterval(timerRef.current); // Stop the timer when it reaches 0
+            handleSubmitAttempt(true); // Auto-submit when time runs out
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current); // Clean up the timer when the component unmounts
+    };
+  }, [timeLeft]);
 
+  useEffect(() => {
+    axiosInstance.get('/api/students/student-info/')
+      .then(res => setStudentInfo(res.data))
+      .catch(err => console.error('Failed to load student info:', err));
+  }, []);
 
   useEffect(() => {
     axiosInstance.get('/api/students/student/assessments/')
@@ -44,39 +62,29 @@ useEffect(() => {
 
   const handleSelectAssessment = (assessment) => {
     const now = new Date();
-    const deadline = new Date(`${assessment.assigned_date}T${assessment.assigned_time}`);
-    deadline.setMinutes(deadline.getMinutes() + assessment.duration);
-    const remaining = Math.floor((deadline - now) / 1000); 
+    const assignedDateTime = new Date(`${assessment.assigned_date}T${assessment.assigned_time}`);
+    const durationParts = assessment.duration.split(':');
+    const durationSeconds = (+durationParts[0]) * 3600 + (+durationParts[1]) * 60 + (+durationParts[2]);
+    const deadline = new Date(assignedDateTime.getTime() + durationSeconds * 1000);
 
-    if (remaining <= 0) {
-      setNotification('⛔ Time limit for this assessment has expired.');
+    // Check if the current time is within the allowed time window for the assessment
+    if (now < assignedDateTime) {
+      setModalMessage('⛔ Your exam has not started yet.');
+      setShowModal(true);
       return;
     }
+    
+    if (now > deadline) {
+      setModalMessage('⛔ The time for this test has expired.');
+      setShowModal(true);
+      return;
+    }
+    
 
+    const remaining = Math.floor((deadline - now) / 1000);
     setSelectedAssessment(assessment);
     setAnswers({});
     setTimeLeft(remaining);
-    setExpiredTime(deadline);
-
-    const interval = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setExpiredTime(new Date());
-          handleSubmitAttempt(true);  
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    setTimerInterval(interval);
-  };
-
-  const formatTime = (seconds) => {
-    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-    const s = String(seconds % 60).padStart(2, '0');
-    return `${m}:${s}`;
   };
 
   const handleOptionChange = (questionId, optionId) => {
@@ -84,8 +92,8 @@ useEffect(() => {
   };
 
   const handleSubmitAttempt = (auto = false) => {
-    if (!selectedAssessment) return;
-    if (timerInterval) clearInterval(timerInterval);
+    if (!selectedAssessment || submitting) return;
+    if (timerRef.current) clearInterval(timerRef.current);
     setSubmitting(true);
 
     const payload = {
@@ -98,15 +106,31 @@ useEffect(() => {
 
     axiosInstance.post('/api/students/assessment-attempts/', payload)
       .then(() => {
-        setNotification(auto ? "⌛ Time's up! Auto-submitted." : "✅ Submitted successfully.");
+        const message = auto ? "✅ Time's up! Exam submitted successfully." : "✅ Exam submitted successfully.";
+        setModalMessage(message);
+        setShowModal(true);
+        setNotification('');
         setSubmittedIds(prev => [...prev, selectedAssessment.id]);
         setSelectedAssessment(null);
         setAnswers({});
         setTimeLeft(null);
-        setExpiredTime(null);
       })
-      .catch(() => setNotification('❌ Submission failed.'))
+      .catch(() => {
+        setNotification('❌ Submission failed. Please try again.');
+      })
       .finally(() => setSubmitting(false));
+  };
+
+  const handleCancel = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    setSelectedAssessment(null);
+    setTimeLeft(null);
+  };
+
+  const formatTime = (seconds) => {
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    return `${m}:${s}`;
   };
 
   if (loading) return <CSpinner color="primary" />;
@@ -115,20 +139,24 @@ useEffect(() => {
     <CContainer className="py-4">
       <CRow>
         <CCol>
-          {notification && (
-            <CAlert color="info" dismissible onClose={() => setNotification('')}>
-              {notification}
-            </CAlert>
-          )}
+        {notification && (
+          <CAlert color="info" dismissible onClose={() => setNotification('')}>
+            {notification}
+          </CAlert>
+        )}
+
 
           {!selectedAssessment ? (
             assessments.map((a) => {
               const now = new Date();
-              const deadline = new Date(`${a.assigned_date}T${a.assigned_time}`);
-              deadline.setMinutes(deadline.getMinutes() + a.duration);
+              const assignedDateTime = new Date(`${a.assigned_date}T${a.assigned_time}`);
+              const durationParts = a.duration.split(':');
+              const durationSeconds = (+durationParts[0]) * 3600 + (+durationParts[1]) * 60 + (+durationParts[2]);
+              const deadline = new Date(assignedDateTime.getTime() + durationSeconds * 1000);
               const expired = now > deadline;
+              const notStarted = now < assignedDateTime;
               const submitted = submittedIds.includes(a.id);
-
+                
               return (
                 <CCard key={a.id} className="mb-3">
                   <CCardHeader className="d-flex justify-content-between">
@@ -156,26 +184,29 @@ useEffect(() => {
             })
           ) : (
             <CCard>
-             <CCardHeader className="position-relative text-center">
-             <div className="position-absolute top-0 end-0 p-2 d-flex flex-column align-items-end gap-2">
-              {studentInfo && (
-                <div className="text-end bg-light p-2 rounded shadow-sm" style={{ minWidth: '220px' }}>
-                  <div className="fw-bold mb-1">🧑‍🎓 Student Info</div>
-                  <div><strong>Name:</strong> {studentInfo.first_name} {studentInfo.last_name}</div>
-                  <div><strong>Reg. No:</strong> {studentInfo.regnumber}</div>
+              <CCardHeader className="position-relative">
+                <div className="d-flex justify-content-start">
+                  <div>
+                    <h4 className="mb-0">{selectedAssessment.title}</h4>
+                    <p className="text-muted mb-1"><strong>College:</strong> {selectedAssessment.assigned_to}</p>
+                    <p className="text-muted mb-0"><strong>Course:</strong> {selectedAssessment.courses}</p>
+                    <p className="text-muted mb-1"><strong>Subject:</strong> {selectedAssessment.subject}</p>
+                  </div>
                 </div>
-              )}
-              <CBadge color="dark" className="fs-6">
-                ⏳ Time Left: {formatTime(timeLeft || 0)}
-                </CBadge>
-              </div>
-              <div>
-                <h4 className="mb-0">{selectedAssessment.title}</h4>
-                <p className="text-muted mb-1"><strong>College:</strong>{selectedAssessment.assigned_to}</p>
-                <p className="text-muted mb-0"><strong>Course:</strong>{selectedAssessment.courses}</p>
-                <p className="text-muted mb-1"><strong>Subject:</strong>{selectedAssessment.subject}</p>
-              </div>
-            </CCardHeader>
+
+                <div className="position-absolute top-0 end-0 p-2 d-flex flex-column align-items-end gap-2">
+                  {studentInfo && (
+                    <div className="text-end bg-light p-2 rounded shadow-sm" style={{ minWidth: '220px' }}>
+                      <div className="fw-bold mb-1">🧑‍🎓 Student Info</div>
+                      <div><strong>Name:</strong> {studentInfo.first_name} {studentInfo.last_name}</div>
+                      <div><strong>Reg. No:</strong> {studentInfo.regnumber}</div>
+                    </div>
+                  )}
+                  <CBadge color="dark" className="fs-6">
+                    ⏳ Time Left: {formatTime(timeLeft || 0)}
+                  </CBadge>
+                </div>
+              </CCardHeader>
 
               <CCardBody>
                 {selectedAssessment.questions.map((q, idx) => (
@@ -194,17 +225,17 @@ useEffect(() => {
                   </div>
                 ))}
                 <div className="d-flex gap-2 mt-4 justify-content-end">
-                  <CButton color="success" onClick={() => handleSubmitAttempt(false)} disabled={submitting}>
+                  <CButton
+                    color="success"
+                    onClick={() => handleSubmitAttempt(false)}
+                    disabled={submitting || timeLeft === 0}
+                  >
                     {submitting ? 'Submitting...' : 'Submit Exam'}
                   </CButton>
+
                   <CButton
-                    color="secondary"
-                    onClick={() => {
-                      if (timerInterval) clearInterval(timerInterval);
-                      setSelectedAssessment(null);
-                      setTimeLeft(null);
-                      setExpiredTime(null);
-                    }}
+                    color="danger"
+                    onClick={handleCancel}
                   >
                     Cancel
                   </CButton>
@@ -214,6 +245,20 @@ useEffect(() => {
           )}
         </CCol>
       </CRow>
+
+      <CModal visible={showModal} onClose={() => setShowModal(false)}>
+        <CModalHeader>
+          <h5>Confirmation</h5>
+        </CModalHeader>
+        <CModalBody>
+          {modalMessage}
+        </CModalBody>
+        <CModalFooter>
+          <CButton color="primary" onClick={() => setShowModal(false)}>
+            Ok
+          </CButton>
+        </CModalFooter>
+      </CModal>
     </CContainer>
   );
 };

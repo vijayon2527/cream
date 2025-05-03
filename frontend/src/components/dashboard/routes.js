@@ -4,8 +4,11 @@ import Roles from '../common/Roles'
 import CollegeProfile from './Colleges/CollegeProfile'
 import StudentsList from './Students/StudentsList';
 import CompanyCollegeList from './Companies/CompanyCollegeList';
+import Applications from '../Internships/Applications';
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
+const TpoDashboard = React.lazy(() => import('../Institutions/TpoDashboard'))
+const RecruiterDashboard = React.lazy(() => import('../Companies/CompanyDashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
 const CollegeCourses = React.lazy(() => import('./Colleges/CollegeCourses'));
@@ -16,6 +19,7 @@ const ChangePassword = React.lazy(() => import('../pages/ChangePassword'));
 const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
 const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssessment'));
 const CollegeCourseStudentResults = React.lazy(() => import('../Results/AdminResults'));
+const InternshipList = React.lazy(() => import('../Internships/InternshipList'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -31,6 +35,8 @@ const RecruiterAssessmentResults = React.lazy(() => import('../Results/CompanyRe
 const routes = [
   { path: '/', exact: true, name: 'Home' },
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
+  { path: '/tpodashboard', name: 'Dashboard', element: TpoDashboard },
+  { path: '/recruiterdashboard', name: 'Dashboard', element: RecruiterDashboard },
   { 
     path: '/dashboard/users-list/', 
     name: 'UserList', 
@@ -126,6 +132,22 @@ const routes = [
   path: '/dashboard/assessment', 
   name: 'Assessment', 
   element:Assessments, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/internships', 
+  name: 'Internship', 
+  element:InternshipList, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/applications', 
+  name: 'Applications', 
+  element:Applications, 
   requiredRoles: [
     Roles.VIEW_ROLE,
   ] 

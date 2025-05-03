@@ -17,6 +17,10 @@ import Testimonial from "./Pages/Testimonial";
 import Blog from "./Pages/Blog";
 import Contact from "./Pages/Contact";
 import Colleges from "./Pages/Colleges";
+import Companies from "./Pages/Companies";
+import Internship from "./Pages/Internship";
+import ApplyInternship from "./Pages/ApplyInternship";
+
 
 // Routes
 import DashboardRoutes from "./routes/DashboardRoutes";
@@ -28,7 +32,6 @@ import UserRoutes from "./routes/UserRoutes";
 import "./components/dashboard/scss/style.scss";
 import "./components/dashboard/scss/examples.scss";
 import "./style.css";
-import Companies from "./Pages/Companies";
 
 const App = () => {
   const { isColorModeSet, setColorMode } = useColorModes("coreui-free-react-admin-template-theme");
@@ -66,6 +69,8 @@ const App = () => {
               <Route path="testimonial" element={<Testimonial />} />
               <Route path="blog" element={<Blog />} />
               <Route path="contact" element={<Contact />} />
+              <Route path="internships" element={<Internship />} />
+              <Route path="/apply/:internshipId" element={<ApplyInternship />} />
               {PageRoutes}
               {UserRoutes}
             </Route>
