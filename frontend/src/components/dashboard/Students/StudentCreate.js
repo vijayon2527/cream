@@ -19,7 +19,7 @@ import axiosInstance from "../../../utils/axiosInstance";
 
 const notify = (message) => toast(message);
 
-const FileUpload = () => {
+const FileUpload = ({ refreshStudents, onStudentCreated, onClose }) => {
   const [courses, setCourses] = useState([]);
   const [loadingCourses, setLoadingCourses] = useState(false);
   const [file, setFile] = useState(null);
@@ -100,11 +100,20 @@ const FileUpload = () => {
     formData.append("course_code", selectedCourse.value);
 
     try {
-      await axiosInstance.post("/api/students/students/bulk_upload_students/", formData, {
+      const response = await axiosInstance.post("/api/students/students/bulk_upload_students/", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       notify("File uploaded successfully!");
+      refreshStudents();
       setMessage("File uploaded successfully!");
+
+      if (onStudentCreated) {
+        onStudentCreated(response.data); // Send the created student back to parent
+      }
+  
+      if (onClose) {
+        onClose(); // Close the modal
+      }
       setError("");
     } catch (err) {
       setError("File upload failed. Please try again.");
@@ -130,12 +139,12 @@ const FileUpload = () => {
       <CForm>
         <CRow>
           <CCol md={6}>
-            <Select 
-              options={courses} 
-              placeholder="Select Course" 
-              isLoading={loadingCourses} 
-              className="mb-3" 
-              onChange={setSelectedCourse} 
+            <Select
+              options={courses}
+              placeholder="Select Course"
+              isLoading={loadingCourses}
+              className="mb-3"
+              onChange={setSelectedCourse}
             />
           </CCol>
         </CRow>

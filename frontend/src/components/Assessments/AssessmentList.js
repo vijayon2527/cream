@@ -72,6 +72,22 @@ const Assessments = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState(null);
 
+  const [showCreateQuestionModal, setShowCreateQuestionModal] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+
+  const handleModalClose = () => {
+    setShowCreateQuestionModal(false);  
+    setIsCreateModalOpen(false);         
+    setIsEditModalOpen(false);            
+    setIsDeleteModalOpen(false);          
+    setShowModal(false);                  
+    setModalAction(null);                 
+    setSelectedAssessment(null);         
+    setSelectedQuestion(null);            
+  };
+  
+
+
   // When in list view, fetch assessments
   useEffect(() => {
     if (view === "list") {
@@ -154,8 +170,8 @@ const Assessments = () => {
 
   // Modal handlers for assessments
   const openModal = (action, assessment = null) => {
-    setModalAction(action);
-    setSelectedAssessment(assessment);
+  setModalAction(action);
+  setSelectedAssessment(assessment);
   };
 
   const closeModal = () => {
@@ -231,6 +247,12 @@ const Assessments = () => {
     setQuestions((prev) => prev.filter((q) => q.id !== qid));
     notify("Question deleted!");
   };
+  
+  const handleQuestionCreated = (newQuestion) => {
+    setQuestions((prev) => [...prev, newQuestion]);
+    closeQModal(); // Close the modal after creation
+  };
+  
 
   // ----- Export Functions -----
   const exportToExcel = () => {
@@ -522,12 +544,16 @@ const Assessments = () => {
             </CCardBody>
           </CCard>
 
-          <Modal isOpen={isCreateModalOpen} onClose={closeQModal} title="Create Question" size="lg">
-          <CreateQuestion  
-          isOpen={isCreateModalOpen} onClose={closeQModal}  
-          assessmentId={assessmentId}  
-          onQuestionCreated={(newQuestion) => setQuestions((prev) => [...prev, newQuestion])}
-          />
+          <Modal isOpen={isCreateModalOpen} visible={showModal} onClose={() => setShowModal(false)} title="Create Question" size="lg">
+          <CreateQuestion
+          assessmentId={assessmentId}
+          fetchQuestionPaper={fetchQuestionPaper}
+          onClose={handleModalClose}
+          onQuestionCreated={(newQuestion) => {
+            console.log("Question created:", newQuestion);
+          }}
+        />
+
           </Modal>
           <Modal isOpen={isEditModalOpen} onClose={closeQModal} title="Edit Question" size="lg">
             <UpdateQuestion question={selectedQuestion} onClose={closeQModal} onUpdate={() => fetchQuestionPaper(assessmentId)} />

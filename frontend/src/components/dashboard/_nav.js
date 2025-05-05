@@ -11,7 +11,10 @@ import {
   cilEducation, 
   cilIndustry,
   cilUser,
-  cilUserFollow
+  cilUserFollow,
+  cilBriefcase,
+  cilLibraryAdd,
+  cilChart,
 } from '@coreui/icons';
 import { CNavItem } from '@coreui/react';
 import Roles from '../common/Roles';
@@ -113,21 +116,28 @@ const placementOfficerNavItems = [
     component: CNavItem,
     name: 'Students',
     to: '/dashboard/student-list',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilUser} customClassName="nav-icon" />, // user icon
+    requiredRoles: [Roles.PLACEMENT_OFFICER],
+  },
+  {
+    component: CNavItem,
+    name: 'Internships',
+    to: '/dashboard/internships',
+    icon: <CIcon icon={cilBriefcase} customClassName="nav-icon" />, // briefcase for internships
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
   {
     component: CNavItem,
     name: 'Assessment',
     to: '/dashboard/placementofficerassessment',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilLibraryAdd} customClassName="nav-icon" />, // clipboard/assessment icon
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
   {
     component: CNavItem,
     name: 'Results',
     to: '/dashboard/results',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilChart} customClassName="nav-icon" />, // chart icon for results
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
 ];
@@ -152,6 +162,20 @@ const recruiterNavItems = [
     component: CNavItem,
     name: 'Assessment',
     to: '/dashboard/assessment',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.RECRUITER],
+  },
+  {
+    component: CNavItem,
+    name: 'Internships',
+    to: '/dashboard/internships',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.RECRUITER],
+  },
+  {
+    component: CNavItem,
+    name: 'Applications',
+    to: '/dashboard/applications',
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.RECRUITER],
   },
@@ -183,10 +207,31 @@ const _nav = (userRole) => {
     // Dynamic dashboard name based on user role
     {
       component: CNavItem,
+      name: dashboardNames[userRole] || 'TpoDashboard',
+      to: '/tpodashboard',
+      icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
+      requiredRoles: [Roles.PLACEMENT_OFFICER],
+    },
+    {
+      component: CNavItem,
       name: dashboardNames[userRole] || 'Dashboard',
       to: '/dashboard',
       icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
-      requiredRoles: [Roles.PLACEMENT_OFFICER, Roles.SUPER_ADMIN, Roles.RECRUITER, Roles.DEAN, Roles.STUDENT, Roles.HR_MANAGER],
+      requiredRoles: [Roles.SUPER_ADMIN],
+    },
+    {
+      component: CNavItem,
+      name: dashboardNames[userRole] || 'RecruiterDashboard',
+      to: '/recruiterdashboard',
+      icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
+      requiredRoles: [Roles.RECRUITER],
+    },
+    {
+      component: CNavItem,
+      name: dashboardNames[userRole] || 'Dashboard',
+      to: '/dashboard',
+      icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
+      requiredRoles: [Roles.STUDENT],
     },
     ...addOnClick(adminNavItems.filter((item) => item.requiredRoles.includes(userRole))),
     ...addOnClick(placementOfficerNavItems.filter((item) => item.requiredRoles.includes(userRole))),

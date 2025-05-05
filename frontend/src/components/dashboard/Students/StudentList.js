@@ -20,18 +20,18 @@ const StudentList = () => {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
 
+  const fetchStudents = async () => {
+    setLoading(true);
+    try {
+      const response = await axiosInstance.get("/api/students/students/");
+      setStudents(response.data);
+    } catch (error) {
+      console.error("Error fetching students:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const fetchStudents = async () => {
-      setLoading(true);
-      try {
-        const response = await axiosInstance.get("/api/students/students/");
-        setStudents(response.data);
-      } catch (error) {
-        console.error("Error fetching students:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchStudents();
   }, []);
 
@@ -109,11 +109,11 @@ const StudentList = () => {
 
   const filteredStudents = students.filter((student) => {
     return (
-      student.regnumber.toLowerCase().includes(search.toLowerCase()) ||
-      student.first_name.toLowerCase().includes(search.toLowerCase()) ||
-      student.last_name.toLowerCase().includes(search.toLowerCase()) ||
-      student.email.toLowerCase().includes(search.toLowerCase()) ||
-      student.mobile.toLowerCase().includes(search.toLowerCase())
+      student.regnumber?.toLowerCase().includes(search.toLowerCase()) ||
+      student.first_name?.toLowerCase().includes(search.toLowerCase()) ||
+      student.last_name?.toLowerCase().includes(search.toLowerCase()) ||
+      student.email?.toLowerCase().includes(search.toLowerCase()) ||
+      student.mobile?.toLowerCase().includes(search.toLowerCase())
     );
   });
 
@@ -241,17 +241,16 @@ const StudentList = () => {
       >
         {modalAction === "create" && (
           <CreateStudent
-            onStudentCreated={handleStudentCreated}
-            onClose={closeModal}
-            students={students}
-          />
+          onStudentCreated={handleStudentCreated}
+          onClose={closeModal}
+          refreshStudents={fetchStudents}  // <-- Good idea
+        />
         )}
         {modalAction === "update" && (
           <StudentUpdate
             studentId={selectedStudent?.id}
             onClose={closeModal}
             onStudentUpdated={handleStudentUpdated}
-            students={students}
           />
         )}
         {modalAction === "delete" && (

@@ -14,12 +14,12 @@ import CIcon from "@coreui/icons-react";
 import axiosInstance from "../../utils/axiosInstance";
 import { toast } from "react-toastify";
 
-const notify = (message) => toast(message);
+const notify = (message) => toast.success(message);
 
-const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
+const CreateQuestion = ({ onClose, assessmentId, onQuestionCreated, fetchQuestionPaper }) => {
   const [questions, setQuestions] = useState([
     {
-      assessment: assessmentId, // Use the provided assessmentId
+      assessment: assessmentId,
       question_type: "mcq",
       content: "",
       points: 1,
@@ -27,7 +27,6 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
     },
   ]);
   const [assessmentTitle, setAssessmentTitle] = useState("");
-
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -45,11 +44,6 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
 
     if (type === "checkbox") {
       newOptions[oIndex][name] = checked;
-      if (checked) {
-        newOptions.forEach((option, i) => {
-          if (i !== oIndex) option.is_correct = false;
-        });
-      }
     } else {
       newOptions[oIndex][name] = value;
     }
@@ -83,18 +77,65 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
     setQuestions(questions.filter((_, i) => i !== index));
   };
 
+  const handleQuestionCreated = (createdQuestions) => {
+    notify("Questions created successfully!");
+    if (onQuestionCreated) onQuestionCreated(createdQuestions);
+    if (onClose) onClose();
+  };
+
+  const isFormValid = questions.every(
+    (q) =>
+      q.content.trim() &&
+      q.options.length >= 2 &&
+      q.options.some((opt) => opt.is_correct)
+  );
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!isFormValid) {
+      setError("Please ensure all questions have content, at least 2 options, and 1 correct answer.");
+      return;
+    }
+
     try {
-      await Promise.all(questions.map((question) => axiosInstance.post("api/assessments/questions/", question)));
+      const createdQuestions = await Promise.all(
+        questions.map((question) => axiosInstance.post("api/assessments/questions/", question))
+      );
       notify("Questions created successfully!");
-      setMessage("Questions created successfully!");
-      setError("");
-      setQuestions([{ assessment: assessmentId, question_type: "mcq", content: "", points: 1, options: [] }]);
+      // Immediately update question paper
+      if (fetchQuestionPaper) {
+        await fetchQuestionPaper(assessmentId);
+      }
+  
+      if (onQuestionCreated) {
+        createdQuestions.forEach((res) => {
+          onQuestionCreated(res.data);
+        });
+      }
+  
+      // Close modal
+      console.log('Closing modal...');
+  
+      if (onClose) {
+        onClose();  // This should trigger modal close
+      }
+  
+      // Reset questions
+      setQuestions([{
+        assessment: assessmentId,
+        question_type: "mcq",
+        content: "",
+        points: 1,
+        options: [],
+      }]);
+  
     } catch (err) {
+      console.error(err);
       setError("Failed to create questions.");
     }
   };
+
   useEffect(() => {
     const fetchAssessmentTitle = async () => {
       try {
@@ -104,12 +145,11 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
         console.error("Failed to fetch assessment title:", error);
       }
     };
-  
+
     if (assessmentId) {
       fetchAssessmentTitle();
     }
   }, [assessmentId]);
-  
 
   return (
     <CCardBody>
@@ -118,14 +158,21 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
       <CForm onSubmit={handleSubmit}>
         {questions.map((question, qIndex) => (
           <div key={qIndex} className="mb-4 p-3 border rounded position-relative">
-            {/* Removed the assessment dropdown */}
+            {/* Assessment title */}
             <CInputGroup className="mb-3">
-              <CInputGroupText><CIcon icon={cilEducation} /></CInputGroupText>
-              <span className="form-control">Assessment: {assessmentTitle || assessmentId}</span>
-              </CInputGroup>
-            
+              <CInputGroupText>
+                <CIcon icon={cilEducation} />
+              </CInputGroupText>
+              <span className="form-control">
+                Assessment: {assessmentTitle || assessmentId}
+              </span>
+            </CInputGroup>
+
+            {/* Question content */}
             <CInputGroup className="mb-3">
-              <CInputGroupText><CIcon icon={cilDescription} /></CInputGroupText>
+              <CInputGroupText>
+                <CIcon icon={cilDescription} />
+              </CInputGroupText>
               <CFormTextarea
                 name="content"
                 placeholder="Question Content"
@@ -133,7 +180,9 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
                 onChange={(e) => handleInputChange(qIndex, e)}
               />
             </CInputGroup>
-            <CInputGroup>
+
+            {/* Points */}
+            <CInputGroup className="mb-3">
               <CInputGroupText>Points</CInputGroupText>
               <CFormInput
                 type="number"
@@ -142,9 +191,9 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
                 onChange={(e) => handleInputChange(qIndex, e)}
               />
             </CInputGroup>
-            
+
             {question.question_type === "mcq" && (
-              <div>
+              <div className="mt-3">
                 <h6>Options</h6>
                 {question.options.map((option, oIndex) => (
                   <CInputGroup className="mb-2" key={oIndex}>
@@ -155,7 +204,9 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
                       value={option.text}
                       onChange={(e) => handleOptionChange(qIndex, oIndex, e)}
                     />
-                    <CButton color="danger" onClick={() => removeOption(qIndex, oIndex)}>Remove</CButton>
+                    <CButton color="danger" onClick={() => removeOption(qIndex, oIndex)}>
+                      Remove
+                    </CButton>
                     <CInputGroupText>
                       <input
                         type="checkbox"
@@ -167,11 +218,13 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
                     </CInputGroupText>
                   </CInputGroup>
                 ))}
-                <CButton color="primary" onClick={() => addOption(qIndex)}>Add Option</CButton>
+                <CButton color="primary" className="mt-2" onClick={() => addOption(qIndex)}>
+                  Add Option
+                </CButton>
               </div>
             )}
 
-            {/* Remove Button at Bottom-Right */}
+            {/* Remove Question */}
             {questions.length > 1 && (
               <div className="d-flex justify-content-end mt-3">
                 <CButton color="danger" onClick={() => removeQuestion(qIndex)}>
@@ -182,8 +235,13 @@ const CreateQuestion = ({ assessmentId, onQuestionCreated, onClose }) => {
           </div>
         ))}
 
-        <CButton color="success" className="mt-3" onClick={addQuestion}>Add Question</CButton>
-        <CButton type="submit" color="info" className="w-100 mt-3">Create Questions</CButton>
+        {/* Buttons */}
+        <CButton color="success" className="mt-3" onClick={addQuestion}>
+          Add Question
+        </CButton>
+        <CButton type="submit" color="info" className="w-100 mt-3">
+          Create Questions
+        </CButton>
       </CForm>
     </CCardBody>
   );
