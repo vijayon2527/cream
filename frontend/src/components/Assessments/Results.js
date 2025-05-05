@@ -418,7 +418,7 @@ const TpoStudentResult = () => {
       </CRow>
       {results.length > 0 && (
         <CRow className="mb-3">
-          <CCol md={6} className="ms-auto">
+          <CCol md={4} className="ms-auto">
             <CFormInput
               type="text"
               placeholder="Search by Name or Email..."

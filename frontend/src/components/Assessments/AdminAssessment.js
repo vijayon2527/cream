@@ -146,6 +146,7 @@ function AdminAssessment() {
               <thead className="table-dark">
                 <tr>
                   <th>Question Paper ID</th>
+                  <th>Assessment</th>
                   <th>Subject</th>
                   <th>Company</th>
                   <th>Assigned Colleges</th>
@@ -169,6 +170,7 @@ function AdminAssessment() {
                           "-"
                         )}
                       </td>
+                      <td>{assessment.title}</td>
                       <td>{assessment.subject}</td>
                       <td>{assessment.company?.company || "—"}</td>
                       <td>{assessment.assigned_to?.join(", ") || "—"}</td>
