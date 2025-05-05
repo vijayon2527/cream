@@ -20,6 +20,7 @@ const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPa
 const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssessment'));
 const CollegeCourseStudentResults = React.lazy(() => import('../Results/AdminResults'));
 const InternshipList = React.lazy(() => import('../Internships/InternshipList'));
+const ApplicantDetail = React.lazy(() => import('../Internships/ApplicantDetail'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -148,6 +149,14 @@ const routes = [
   path: '/dashboard/applications', 
   name: 'Applications', 
   element:Applications, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/applicant-details/:id', 
+  name: 'Applicant Detail', 
+  element:ApplicantDetail, 
   requiredRoles: [
     Roles.VIEW_ROLE,
   ] 
