@@ -293,3 +293,28 @@ class AssessmentResultSerializer(serializers.Serializer):
 class CollegeResultsSerializer(serializers.Serializer):
     course_name = serializers.CharField()
     results = AssessmentResultSerializer(many=True)
+
+
+
+
+class StudentProfileSerializer(serializers.ModelSerializer):
+    user = serializers.StringRelatedField(read_only=True)
+    college = serializers.CharField(source='college.college', read_only=True)
+    course_name = serializers.CharField(source='course.name', read_only=True)
+    profile_pic = serializers.ImageField(required=False)  # Writable
+
+    class Meta:
+        model = StudentRecord
+        fields = [
+            'id', 'user', 'first_name', 'last_name', 'regnumber', 'email',
+            'mobile', 'aadhar', 'date_of_birth', 'gender',
+            'collegeid', 'college', 'courseid', 'course_name', 'profile_pic'
+        ]
+        extra_kwargs = {
+            field: {'required': False, 'allow_null': True}
+            for field in [
+                'first_name', 'last_name', 'regnumber', 'email',
+                'mobile', 'aadhar', 'date_of_birth', 'gender',
+                'collegeid', 'courseid', 'profile_pic'
+            ]
+        }

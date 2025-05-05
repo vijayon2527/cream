@@ -48,6 +48,17 @@ class ApplicantSerializer(serializers.ModelSerializer):
         representation['internship_name'] = instance.internship.job_title
         return representation
 
+    def validate(self, data):
+        internship = data.get('internship')
+        email = data.get('email')
+        phone_number = data.get('phone_number')
+
+        if Applicant.objects.filter(internship=internship, email=email).exists():
+            raise serializers.ValidationError("You have already applied with this email for this internship.")
+        if Applicant.objects.filter(internship=internship, phone_number=phone_number).exists():
+            raise serializers.ValidationError("You have already applied with this phone number for this internship.")
+        return data
+
 
 class ApplicationSerializer(serializers.ModelSerializer):
     applicant = ApplicantSerializer(read_only=True)

@@ -108,7 +108,7 @@ const placementOfficerNavItems = [
   {
     component: CNavItem,
     name: 'Internships',
-    to: '/dashboard/internships',
+    to: '/dashboard/tpo-internships',
     icon: <CIcon icon={cilBriefcase} customClassName="nav-icon" />, // briefcase for internships
     requiredRoles: [Roles.PLACEMENT_OFFICER],
   },
@@ -172,6 +172,20 @@ const recruiterNavItems = [
   icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
   requiredRoles: [Roles.RECRUITER],
 },
+{
+  component: CNavItem,
+  name: 'Profile',
+  to: '/dashboard/student-profile',
+  icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+  requiredRoles: [Roles.SUPER_ADMIN],
+},
+{
+  component: CNavItem,
+  name: 'Assessments',
+  to: '/dashboard/student-assessment',
+  icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+  requiredRoles: [Roles.SUPER_ADMIN],
+}
 ];
 
 // Combine nav items based on user role
@@ -201,7 +215,7 @@ const _nav = (userRole) => {
     {
       component: CNavItem,
       name: dashboardNames[userRole] || 'Dashboard',
-      to: '/dashboard',
+      to: '/admindashboard',
       icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
       requiredRoles: [Roles.SUPER_ADMIN],
     },

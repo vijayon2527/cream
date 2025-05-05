@@ -10,6 +10,7 @@ from .views import (
     SuperAdminAssessmentResultsViewSet,
     TpoAssessmentResultViewSet,
     RecruiterAssessmentResultsViewSet,
+    StudentProfileView,
     student_info
     )
 
@@ -34,6 +35,7 @@ urlpatterns = [
 
 
     path('student-info/', student_info,name='student_info'),
+    path('student/profile/', StudentProfileView.as_view(), name='student-profile'),
     
 
 ]
