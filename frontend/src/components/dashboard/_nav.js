@@ -70,6 +70,20 @@ const adminNavItems = [
     icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
+  {
+    component: CNavItem,
+    name: 'Internship',
+    to: 'dashboard/superadmininternship',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN],
+  },
+  {
+    component: CNavItem,
+    name: 'Applications',
+    to: 'dashboard/Superadminapplications',
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    requiredRoles: [Roles.SUPER_ADMIN],
+  },
 
   {
     component: CNavItem,

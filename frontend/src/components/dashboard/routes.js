@@ -16,6 +16,7 @@ const ChangePassword = React.lazy(() => import('../pages/ChangePassword'));
 const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
 const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssessment'));
 const CollegeCourseStudentResults = React.lazy(() => import('../Results/AdminResults'));
+const SuperAdminCompanyDetail = React.lazy(() => import('./Companies/SuperAdminCompanyDetail'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -26,6 +27,8 @@ const QuestionPaper = React.lazy(() => import('../Assessments/QuestionPaper'));
 const Results = React.lazy(() => import('../Assessments/Results'));
 const TpoAssessment = React.lazy(() => import('../Assessments/TpoAssessment'));
 const RecruiterAssessmentResults = React.lazy(() => import('../Results/CompanyResult'));
+const SuperAdminInternship = React.lazy(() => import ( './Companies/SuperAdminInternship'))
+const SuperAdminApplications = React.lazy(() => import ( './Companies/SuperAdminApplications'))
 
 
 const routes = [
@@ -43,6 +46,22 @@ const routes = [
     path: '/dashboard/companies-list', 
     name: 'companies list', 
     element: CompanyList, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  { 
+    path: '/dashboard/Superadminapplications', 
+    name: 'SuperAdmin Applications', 
+    element: SuperAdminApplications, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  { 
+    path: '/dashboard/superadmininternship', 
+    name: 'Super Admin Internship', 
+    element:SuperAdminInternship, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 
@@ -176,6 +195,14 @@ const routes = [
   path: '/dashboard/student-assessment',
   name: 'Student Assessment',
   element: StudentAssessments,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+},
+{
+  path: '/dashboard/company-details/:companyId',
+  name: 'Company Detail',
+  element: SuperAdminCompanyDetail,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]
