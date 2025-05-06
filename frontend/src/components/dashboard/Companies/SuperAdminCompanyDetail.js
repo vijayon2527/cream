@@ -87,25 +87,63 @@ const CompanyDetails = () => {
       notify("Failed to update company.");
     }
   };
-  
+
 
   if (isLoading) return <CSpinner color="primary" />;
   if (!company) return <div>No company data found</div>;
 
-  const logoUrl = company.logo ? `${BASE_URL}${company.logo}` : "https://via.placeholder.com/150";
+  const logoUrl = logo
+    ? URL.createObjectURL(logo)
+    : company.logo
+    ? `${BASE_URL}${company.logo}`
+    : "https://via.placeholder.com/150";
 
   return (
     <CContainer fluid className="py-4">
-      <h5 className="mb-4">Super Admin Dashboard</h5>
+ <h5 className="mb-4">Super Admin Dashboard</h5>
       <CRow>
         <CCol md={4}>
           <CCard>
             <CCardBody className="text-center">
-              <img
-                src={logoUrl}
-                alt="Company Logo"
-                style={{ width: "120px", height: "120px", objectFit: "contain" }}
-              />
+            <div style={{ position: "relative", width: "120px", margin: "0 auto" }}>
+            <img
+              src={logoUrl}
+              alt="Company Logo"
+              style={{
+                width: "120px",
+                height: "120px",
+                objectFit: "cover",
+                borderRadius: "50%",
+                border: "2px solid #ddd",
+              }}
+            />
+            {editMode && (
+              <>
+                <label
+                  htmlFor="logoUpload"
+                  style={{
+                    position: "absolute",
+                    bottom: "0",
+                    right: "0",
+                    backgroundColor: "#fff",
+                    borderRadius: "50%",
+                    padding: "6px",
+                    cursor: "pointer",
+                    boxShadow: "0 0 6px rgba(0,0,0,0.2)",
+                  }}
+                >
+                  <i className="fa fa-camera" />
+                </label>
+                <input
+                  type="file"
+                  id="logoUpload"
+                  name="logo"
+                  onChange={handleFileChange}
+                  style={{ display: "none" }}
+                />
+              </>
+                )}
+              </div>
               <h5 className="mt-3">{company.company}</h5>
               <hr />
               <p><strong>Address:</strong><br />{company.city}, {company.state}</p>
@@ -139,20 +177,15 @@ const CompanyDetails = () => {
                     <CCol md={6}><CFormInput name="city" label="City" value={formData.city || ""} onChange={handleInputChange} /></CCol>
                   </CRow>
 
-                  <CFormInput type="file" name="logo" label="Company Logo" onChange={handleFileChange} className="mb-2" />
-
                   <div className="mb-3">
                     <CFormLabel>Description</CFormLabel>
                     <ReactQuill
                       theme="snow"
                       value={formData.description || ""}
                       onChange={(content) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          description: content,
-                        }))
+                        setFormData((prev) => ({ ...prev, description: content }))
                       }
-                      className={formErrors.description ? 'is-invalid' : ''}
+                      className={formErrors.description ? "is-invalid" : ""}
                     />
                     {formErrors.description && (
                       <div className="invalid-feedback d-block">
@@ -161,8 +194,8 @@ const CompanyDetails = () => {
                     )}
                   </div>
 
-                  <CButton color="success" onClick={handleSave} className="me-2">Save</CButton>
-                  <CButton color="secondary" onClick={() => setEditMode(false)}>Cancel</CButton>
+                  <CButton color="success" onClick={handleSave} className="me-2">Update</CButton>
+                  <CButton color="secondary" onClick={() => setEditMode(false)}>Back</CButton>
                 </CForm>
               ) : (
                 <>

@@ -27,6 +27,12 @@ import CreateCourse from "./CreateCourse";
 import Modal from "../../common/AGPModal";
 import axiosInstance from "../../../utils/axiosInstance";
 
+const stripHTML = (html) => {
+  const div = document.createElement("div");
+  div.innerHTML = html || "";
+  return div.textContent || div.innerText || "";
+};
+
 const CourseList = () => {
   const [courses, setCourses] = useState([]);
   const [filteredCourses, setFilteredCourses] = useState([]);
@@ -100,7 +106,7 @@ const CourseList = () => {
       index + 1,
       course.name,
       course.code,
-      course.highlights,
+      stripHTML(course.highlights), 
     ]);
     autoTable(doc, {
       head: [tableColumn],
@@ -163,7 +169,7 @@ const CourseList = () => {
     },
     {
       name: "Highlights",
-      selector: (row) => row.highlights,
+      selector: (row) => stripHTML(row.highlights), // Strip HTML when displaying in table
       sortable: true,
     },
     
@@ -242,10 +248,10 @@ const CourseList = () => {
         <DataTable
           columns={columns}
           data={filteredCourses}
-          pagination
           highlightOnHover
           striped
           responsive
+          pagination={false} // Disable pagination/footer
         />
       )}
 

@@ -1,72 +1,158 @@
-// src/components/SuperAdminInternship.js
-import React from 'react';
+import React, { useEffect, useState } from "react";
+import {
+  CContainer,
+  CButton,
+  CFormInput,
+  CRow,
+  CCol,
+  CSpinner,
+  CTooltip,
+} from "@coreui/react";
+import CIcon from "@coreui/icons-react";
+import { cilPrint, cilDescription } from "@coreui/icons";
+import { CSVLink } from "react-csv";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
+import axiosInstance from "../../../utils/axiosInstance";
+import { toast } from "react-toastify";
+import DataTable from "react-data-table-component";
 
-const SuperAdminInternship = () => {
-  // Sample internship data
-  const internships = [
-    {
-      id: 1,
-      title: 'Frontend Developer Intern',
-      company: 'Tech Corp',
-      qualification: 'BSc in Computer Science',
-      salary: '₹20,000/month',
-      location: 'Remote',
-      positions: 5,
-      date: '2025-06-01',
-    },
-    {
-      id: 2,
-      title: 'Backend Developer Intern',
-      company: 'Dev Solutions',
-      qualification: 'B.Tech in IT',
-      salary: '₹25,000/month',
-      location: 'Bangalore',
-      positions: 3,
-      date: '2025-06-15',
-    },
-    {
-      id: 3,
-      title: 'Full Stack Intern',
-      company: 'Innovate Labs',
-      qualification: 'MCA',
-      salary: '₹22,000/month',
-      location: 'Hyderabad',
-      positions: 2,
-      date: '2025-07-01',
-    },
+const InternshipList = () => {
+  const [internships, setInternships] = useState([]);
+  const [filteredInternships, setFilteredInternships] = useState([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchInternships = async () => {
+      setLoading(true);
+      try {
+        const response = await axiosInstance.get("/api/companies/companies/internships/");
+        setInternships(response.data);
+        setFilteredInternships(response.data);
+      } catch (err) {
+        console.error("Error fetching internships:", err);
+        toast.error("Failed to fetch internships.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInternships();
+  }, []);
+
+  useEffect(() => {
+    const lowerSearch = search.toLowerCase();
+    const filtered = internships.filter((item) =>
+      item.job_title?.toLowerCase().includes(lowerSearch) ||
+      item.company_detail?.company?.toLowerCase().includes(lowerSearch) ||
+      item.job_location?.toLowerCase().includes(lowerSearch)
+    );
+    setFilteredInternships(filtered);
+  }, [search, internships]);
+
+  const columns = [
+    { name: "Job Title", selector: row => row.job_title, sortable: true, wrap: true },
+    { name: "Company", selector: row => row.company_detail?.company || "N/A", sortable: true },
+    { name: "Location", selector: row => row.job_location, sortable: true },
+    { name: "Last Date", selector: row => row.last_date, sortable: true },
+    { name: "Salary", selector: row => row.salary, sortable: true },
+    { name: "Qualification", selector: row => row.qualification, sortable: true },
+    { name: "Positions", selector: row => row.positions, sortable: true },
+  ];
+
+  const exportToExcel = () => {
+    const worksheet = XLSX.utils.json_to_sheet(filteredInternships);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Internships");
+    XLSX.writeFile(workbook, "internship_list.xlsx");
+  };
+
+  const exportPDF = () => {
+    const doc = new jsPDF();
+    doc.text("Internship List", 14, 10);
+    const tableColumn = ["Job Title", "Company", "Location", "Last Date", "Salary", "Qualification", "Positions"];
+    const tableRows = filteredInternships.map((i) => [
+      i.job_title,
+      i.company_detail?.company || "N/A",
+      i.job_location,
+      i.last_date,
+      i.salary,
+      i.qualification,
+      i.positions,
+    ]);
+    autoTable(doc, { head: [tableColumn], body: tableRows, startY: 20 });
+    doc.save("internships.pdf");
+  };
+
+  const printTable = () => {
+    const printableContent = document.getElementById("printable-area").innerHTML;
+    const win = window.open("", "", "width=900,height=700");
+    win.document.write(`<html><head><title>Print</title></head><body>${printableContent}</body></html>`);
+    win.document.close();
+    win.print();
+  };
+
+  const csvHeaders = [
+    { label: "Job Title", key: "job_title" },
+    { label: "Company", key: "company_detail.company" },
+    { label: "Location", key: "job_location" },
+    { label: "Last Date", key: "last_date" },
+    { label: "Salary", key: "salary" },
+    { label: "Qualification", key: "qualification" },
+    { label: "Positions", key: "positions" },
   ];
 
   return (
-    <div>
-      <h2>Internship Listings</h2>
-      <table border="1" style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr>
-            <th>Job Title</th>
-            <th>Company Name</th>
-            <th>Qualification</th>
-            <th>Salary</th>
-            <th>Location</th>
-            <th>Positions</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {internships.map((intern) => (
-            <tr key={intern.id}>
-              <td>{intern.title}</td>
-              <td>{intern.company}</td>
-              <td>{intern.qualification}</td>
-              <td>{intern.salary}</td>
-              <td>{intern.location}</td>
-              <td>{intern.positions}</td>
-              <td>{intern.date}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <CContainer className="my-4">
+      <h4 className="mb-3"> SuperAdmin Internship List</h4>
+
+      <CRow className="mb-3">
+       
+        <CCol className="d-flex gap-2">
+          <CSVLink data={filteredInternships} headers={csvHeaders} filename={"internship_list.csv"}>
+            <CButton color="info">Export CSV</CButton>
+          </CSVLink>
+          <CButton color="success" onClick={exportToExcel}>
+            Export Excel
+          </CButton>
+          <CButton color="danger" onClick={exportPDF}>
+            Export PDF
+          </CButton>
+          <CTooltip content="Print Table">
+            <CButton color="dark" onClick={printTable}>
+              <CIcon icon={cilPrint} />
+            </CButton>
+          </CTooltip>
+        </CCol>
+        <CCol md={4}>
+          <CFormInput
+            type="text"
+            placeholder="Search by job title, company, or location..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </CCol>
+      </CRow>
+
+      {loading ? (
+        <CSpinner color="primary" />
+      ) : (
+        <div id="printable-area">
+          <DataTable
+            columns={columns}
+            data={filteredInternships}
+            pagination
+            highlightOnHover
+            striped
+            responsive
+            noDataComponent="No internships found"
+          />
+        </div>
+      )}
+    </CContainer>
   );
 };
 
-export default SuperAdminInternship;
+export default InternshipList;
