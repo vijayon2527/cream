@@ -14,6 +14,8 @@ import {
 } from '@coreui/react';
 import { toast } from 'react-toastify';
 import axiosInstance from '../../../utils/axiosInstance';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 const notify = (message) => toast(message);
 
@@ -149,15 +151,23 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
               <CCol md="6" key={field} className="mb-3">
                 <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
                 {field === 'brief' || field === 'address' ? (
-                  <CFormTextarea
-                    rows={3}
-                    placeholder={`Enter ${field}`}
-                    name={field}
+                <div>
+                  <ReactQuill
+                    theme="snow"
                     value={formData[field] || ''}
-                    onChange={handleInputChange}
-                    invalid={!!formErrors[field]}
+                    onChange={(value) =>
+                      setFormData((prevState) => ({
+                        ...prevState,
+                        [field]: value,
+                      }))
+                    }
                   />
-                ) : field === 'logo' ? (
+                  {formErrors[field] && (
+                    <div className="invalid-feedback d-block">{formErrors[field]}</div>
+                  )}
+                </div>
+              ) :
+              field === 'logo' ? (
                   <>
                     {formData.logoUrl && (
                       <div className="mb-2">
