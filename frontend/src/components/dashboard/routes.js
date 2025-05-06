@@ -5,6 +5,8 @@ import CollegeProfile from './Colleges/CollegeProfile'
 import StudentsList from './Students/StudentsList';
 import CompanyCollegeList from './Companies/CompanyCollegeList';
 import Applications from '../Internships/Applications';
+import TopInternships from './Colleges/TpoInternShipsList';
+import CompanyProfileUpdate from './Companies/CompanyProfileUpdate';
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const TpoDashboard = React.lazy(() => import('../Institutions/TpoDashboard'))
@@ -21,8 +23,9 @@ const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssess
 const CollegeCourseStudentResults = React.lazy(() => import('../Results/AdminResults'));
 const CollegeDetail = React.lazy(() => import('./Colleges/CollegeDetails'));
 const CollegeProfileUpdate = React.lazy(() => import('./Colleges/CollegeProfile'));
-const InternShipsList = React.lazy(() => import('./Colleges/InternShipsList'));
+const InternShipsList = React.lazy(() => import('./Colleges/TpoInternShipsList'));
 const InternshipList = React.lazy(() => import('../Internships/InternshipList'));
+const StudentProfile = React.lazy(() => import('../Assessments/StudentProfile'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -37,9 +40,9 @@ const RecruiterAssessmentResults = React.lazy(() => import('../Results/CompanyRe
 
 const routes = [
   { path: '/', exact: true, name: 'Home' },
-  { path: '/dashboard', name: 'Dashboard', element: Dashboard },
-  { path: '/tpodashboard', name: 'Dashboard', element: TpoDashboard },
-  { path: '/recruiterdashboard', name: 'Dashboard', element: RecruiterDashboard },
+  { path: '/admindashboard', name: 'Dashboard', element: Dashboard },
+  { path: '/tpodashboard', name: 'TpoDashboard', element: TpoDashboard },
+  { path: '/recruiterdashboard', name: 'CompanyDashboard', element: RecruiterDashboard },
   { 
     path: '/dashboard/users-list/', 
     name: 'UserList', 
@@ -69,6 +72,14 @@ const routes = [
     path: '/dashboard/companies-profile', 
     name: 'companies profile', 
     element: CompanyProfile, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  { 
+    path: '/dashboard/companies-profile-update', 
+    name: 'companies-profile', 
+    element: CompanyProfileUpdate, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 
@@ -156,6 +167,14 @@ const routes = [
   ] 
 },
 {
+  path: '/dashboard/tpo-internships', 
+  name: 'Internship', 
+  element:TopInternships, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
   path: '/dashboard/applications', 
   name: 'Applications', 
   element:Applications, 
@@ -207,8 +226,16 @@ const routes = [
 
 {
   path: '/dashboard/student-assessment',
-  name: 'Student Assessment',
+  name: 'Assessment',
   element: StudentAssessments,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+},
+{
+  path: '/dashboard/student-profile',
+  name: 'Profile',
+  element: StudentProfile,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]

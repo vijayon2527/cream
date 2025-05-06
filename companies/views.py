@@ -12,7 +12,10 @@ from rest_framework.exceptions import NotFound
 from .serializers import CompanySerializer
 from rest_framework import generics, permissions
 from rest_framework.exceptions import ValidationError
-
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.viewsets import ModelViewSet
+from .models import Internships
+from .serializers import InternshipSerializer
 
 
 class CompanyViewSet(viewsets.ModelViewSet):
@@ -38,10 +41,7 @@ class CompanyProfileView(generics.RetrieveUpdateAPIView):  # Allows GET, PUT, PA
 
         return company
     
-from rest_framework.permissions import IsAuthenticated, AllowAny
-from rest_framework.viewsets import ModelViewSet
-from .models import Internships
-from .serializers import InternshipSerializer
+
 
 class InternshipViewSet(ModelViewSet):
     queryset = Internships.objects.all()

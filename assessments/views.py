@@ -242,6 +242,19 @@ class MarkNotificationAsReadView(APIView):
 
 
 
+class DashboardCountsView(APIView):
+    permission_classes = [IsAuthenticated]  # optional: use if auth is required
+
+    def get(self, request):
+        counts = {
+            'students': User.objects.filter(user_type='STUDENT').count(),
+            'colleges': College.objects.count(),
+            'courses': Course.objects.count(),
+            'interships': Internships.objects.count(),
+            'companies': Company.objects.count(),
+            'assessments': Assessment.objects.count(),
+        }
+        return Response(counts, status=status.HTTP_200_OK)
 
 
 
