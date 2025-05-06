@@ -35,7 +35,7 @@ const adminNavItems = [
     component: CNavItem,
     name: 'Colleges',
     to: '/dashboard/colleges-list',
-    icon: <CIcon icon={cilBook} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilBuilding} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
   {
@@ -63,7 +63,7 @@ const adminNavItems = [
     component: CNavItem,
     name: 'StudentsList',
     to: '/dashboard/students-list',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
   {
@@ -78,7 +78,7 @@ const adminNavItems = [
     component: CNavItem,
     name: 'Results',
     to: '/dashboard/adminstudentresults',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilChart} customClassName="nav-icon" />,
     requiredRoles: [Roles.SUPER_ADMIN],
   },
 ];
@@ -148,14 +148,14 @@ const recruiterNavItems = [
     component: CNavItem,
     name: 'Assessment',
     to: '/dashboard/assessment',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilLibraryAdd} customClassName="nav-icon" />,
     requiredRoles: [Roles.RECRUITER],
   },
   {
     component: CNavItem,
     name: 'Internships',
     to: '/dashboard/internships',
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilBriefcase} customClassName="nav-icon" />,
     requiredRoles: [Roles.RECRUITER],
   },
   {
@@ -169,7 +169,7 @@ const recruiterNavItems = [
   component: CNavItem,
   name: 'Results',
   to: '/dashboard/companystudentresults',
-  icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+  icon: <CIcon icon={cilChart} customClassName="nav-icon" />,
   requiredRoles: [Roles.RECRUITER],
 },
 {
@@ -183,7 +183,7 @@ const recruiterNavItems = [
   component: CNavItem,
   name: 'Assessments',
   to: '/dashboard/student-assessment',
-  icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
+  icon: <CIcon icon={cilLibraryAdd} customClassName="nav-icon" />,
   requiredRoles: [Roles.SUPER_ADMIN],
 }
 ];

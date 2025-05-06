@@ -41,10 +41,6 @@ const TpoInternShipsList = () => {
       sortable: true,
     },
     {
-      name: "Qualification",
-      selector: (row) => row.qualification,
-    },
-    {
       name: "Salary",
       selector: (row) => row.salary,
     },
@@ -60,7 +56,7 @@ const TpoInternShipsList = () => {
 
   return (
     <div className="container py-4">
-      <h2 className="mb-4">Recruiter-Created Internships</h2>
+      <h2 className="mb-4">Companies Internships</h2>
       <DataTable
         columns={columns}
         data={internships}

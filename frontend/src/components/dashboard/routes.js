@@ -6,6 +6,7 @@ import StudentsList from './Students/StudentsList';
 import CompanyCollegeList from './Companies/CompanyCollegeList';
 import Applications from '../Internships/Applications';
 import TopInternships from './Colleges/TpoInternShipsList';
+import CompanyProfileUpdate from './Companies/CompanyProfileUpdate';
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const TpoDashboard = React.lazy(() => import('../Institutions/TpoDashboard'))
@@ -71,6 +72,14 @@ const routes = [
     path: '/dashboard/companies-profile', 
     name: 'companies profile', 
     element: CompanyProfile, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  { 
+    path: '/dashboard/companies-profile-update', 
+    name: 'companies-profile', 
+    element: CompanyProfileUpdate, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 

@@ -36,8 +36,8 @@ const StudentProfile = () => {
           first_name, last_name, regnumber, email, mobile,
           date_of_birth, gender, aadhar, course_name, college, profile_pic
         } = response.data;
-
-        setFormData({
+  
+        const cleanedData = {
           first_name,
           last_name,
           regnumber,
@@ -48,14 +48,16 @@ const StudentProfile = () => {
           mobile,
           course_name,
           college,
-        });
-        setOriginalData(response.data);
+        };
+  
+        setFormData(cleanedData);
+        setOriginalData(cleanedData); // store only the clean fields
         setLogoPreview(profile_pic || 'https://via.placeholder.com/150');
       } catch (err) {
         toast.error('Failed to load student data.');
       }
     };
-
+  
     fetchStudentData();
   }, []);
 
@@ -134,7 +136,7 @@ const StudentProfile = () => {
           )}
         </CCardHeader>
         <CCardBody>
-          <div className="d-flex justify-content-center mb-4 position-relative">
+        <div className="d-flex justify-content-center mb-4 position-relative" style={{ width: '150px', margin: '0 auto' }}>
             <img
               src={logoPreview}
               alt="Profile"
@@ -151,13 +153,19 @@ const StudentProfile = () => {
                 htmlFor="profilePicUpload"
                 style={{
                   position: 'absolute',
-                  bottom: '0',
-                  right: '0',
+                  bottom: '10px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
                   backgroundColor: '#fff',
-                  padding: '10px',
+                  padding: '8px',
                   borderRadius: '50%',
                   cursor: 'pointer',
-                  boxShadow: '0 0 4px rgba(0, 0, 0, 0.2)',
+                  boxShadow: '0 0 6px rgba(0, 0, 0, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '40px',
+                  height: '40px',
                 }}
               >
                 <FontAwesomeIcon icon={faCamera} style={{ fontSize: '20px', color: '#555' }} />

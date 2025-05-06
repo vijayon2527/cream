@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import {
   CRow,
@@ -13,28 +13,40 @@ import { getStyle } from '@coreui/utils'
 import { CChartBar, CChartLine } from '@coreui/react-chartjs'
 import CIcon from '@coreui/icons-react'
 import { cilArrowBottom, cilArrowTop, cilOptions } from '@coreui/icons'
+import axiosInstance from '../../utils/axiosInstance'
 
 const CompanyWidgetsDropdown = (props) => {
   const widgetChartRef1 = useRef(null)
   const widgetChartRef2 = useRef(null)
+  const [counts, setCounts] = useState({
+    students: 0,
+    colleges: 0,
+    interships: 0,
+    companies: 0,
+    assessments: 0,
+  })
 
-  useEffect(() => {
-    document.documentElement.addEventListener('ColorSchemeChange', () => {
-      if (widgetChartRef1.current) {
-        setTimeout(() => {
-          widgetChartRef1.current.data.datasets[0].pointBackgroundColor = getStyle('--cui-primary')
-          widgetChartRef1.current.update()
-        })
-      }
-
-      if (widgetChartRef2.current) {
-        setTimeout(() => {
-          widgetChartRef2.current.data.datasets[0].pointBackgroundColor = getStyle('--cui-info')
-          widgetChartRef2.current.update()
-        })
-      }
+useEffect(() => {
+  // Fetch dashboard counts
+  axiosInstance.get('/api/assessments/dashboard/counts/')
+    .then((response) => {
+      setCounts(response.data)
     })
-  }, [widgetChartRef1, widgetChartRef2])
+    .catch((error) => {
+      console.error('Error fetching dashboard counts:', error)
+    })
+}, [])
+
+useEffect(() => {
+  document.documentElement.addEventListener('ColorSchemeChange', () => {
+    if (widgetChartRef1.current) {
+      setTimeout(() => {
+        widgetChartRef1.current.data.datasets[0].pointBackgroundColor = getStyle('--cui-info')
+        widgetChartRef1.current.update()
+      })
+    }
+  })
+}, [widgetChartRef1])
 
   return (
     <CRow className={props.className} xs={{ gutter: 4 }} md={{ gutter: 5 }}>
@@ -42,7 +54,7 @@ const CompanyWidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="primary"
-          value="1,200"
+          value={`${counts.students || 0}`}
           title="Students"
           action={
             <CDropdown alignment="end">
@@ -101,7 +113,7 @@ const CompanyWidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="info"
-          value="15"
+          value={`${counts.colleges || 0}`}
           title="Colleges"
           action={
             <CDropdown alignment="end">
@@ -164,8 +176,8 @@ const CompanyWidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="warning"
-          value="50"
-          title="Jobs"
+          value={`${counts.interships || 0}`}
+          title="Interships"
           action={
             <CDropdown alignment="end">
               <CDropdownToggle color="transparent" caret={false} className="text-white p-0">
@@ -222,7 +234,7 @@ const CompanyWidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="success"
-          value="8"
+          value={`${counts.companies || 0}`}
           title="Companies"
           action={
             <CDropdown alignment="end">
@@ -281,7 +293,7 @@ const CompanyWidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="danger"
-          value="20"
+          value={`${counts.assessments || 0}`}
           title="Assessments"
           action={
             <CDropdown alignment="end">
@@ -339,7 +351,7 @@ const CompanyWidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="dark"
-          value="30"
+          value={`${counts.courses || 0}`}
           title="Courses"
           action={
             <CDropdown alignment="end">

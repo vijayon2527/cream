@@ -127,6 +127,7 @@ class StudentListView(APIView):
         serializer = StudentRecordSerializer(students, many=True)
         return Response(serializer.data)
 
+
 class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = StudentAssessmentSerializer
     permission_classes = [AllowAny]
@@ -165,6 +166,7 @@ class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
 
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
+
 
 class AssessmentAttemptViewSet(viewsets.ModelViewSet):
     serializer_class = AssessmentAttemptSerializer
@@ -450,7 +452,7 @@ class StudentProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        if request.user.user_type != User.UserType.STUDENT:
+        if request.user.user_type != User.UserType.PLATFORM:
             return Response({"detail": "Not authorized"}, status=status.HTTP_403_FORBIDDEN)
 
         student = getattr(request.user, 'student', None)
@@ -463,7 +465,7 @@ class StudentProfileView(APIView):
         return Response(data)
 
     def put(self, request):
-        if request.user.user_type != User.UserType.STUDENT:
+        if request.user.user_type != User.UserType.PLATFORM:
             return Response({"detail": "Not authorized"}, status=status.HTTP_403_FORBIDDEN)
 
         student = getattr(request.user, 'student', None)

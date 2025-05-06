@@ -122,7 +122,7 @@ const ApplyInternship = () => {
 
   return (
     <div className="container" style={{ maxWidth: '600px', marginTop: '30px' }}>
-      <h2 className="mb-4">Apply for: {internship.job_title}</h2>
+      <h2 className="mb-4">Apply for Intership: {internship.job_title}</h2>
       <form onSubmit={handleSubmit} encType="multipart/form-data">
         <div className="mb-3">
           <label>First Name</label>

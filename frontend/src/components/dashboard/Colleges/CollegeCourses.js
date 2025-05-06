@@ -1,133 +1,3 @@
-// // CollegeCoursesWithStudents.jsx
-// import React, { useEffect, useState } from "react";
-// import { CContainer, CSpinner, CCard, CCardBody, CRow, CCol } from "@coreui/react";
-// import DataTable from "react-data-table-component";
-// import axiosInstance from "../../../utils/axiosInstance";
-
-// const CollegeCoursesWithStudents = () => {
-//   const [courses, setCourses] = useState([]);
-//   const [students, setStudents] = useState([]);
-//   const [loadingCourses, setLoadingCourses] = useState(true);
-//   const [loadingStudents, setLoadingStudents] = useState(false);
-//   const [selectedCourse, setSelectedCourse] = useState(null);
-//   const [studentSearch, setStudentSearch] = useState("");
-
-//   useEffect(() => {
-//     const fetchCourses = async () => {
-//       try {
-//         const response = await axiosInstance.get("/api/instutions/college/courses/");
-//         setCourses(response.data.courses);
-//       } catch (error) {
-//         console.error("Error fetching courses:", error);
-//       } finally {
-//         setLoadingCourses(false);
-//       }
-//     };
-//     fetchCourses();
-//   }, []);
-
-//   const fetchStudentsForCourse = async (courseId) => {
-//     setLoadingStudents(true);
-//     try {
-//       const response = await axiosInstance.get(`/api/students/courses/${courseId}/`);
-//       setStudents(response.data.students || []);
-//     } catch (error) {
-//       console.error("Error fetching students:", error);
-//     } finally {
-//       setLoadingStudents(false);
-//     }
-//   };
-
-//   const handleCourseClick = (course) => {
-//     setSelectedCourse(course);
-//     fetchStudentsForCourse(course.id);
-//   };
-
-//   const studentColumns = [
-//     {
-//       name: "#",
-//       selector: (_, index) => index + 1,
-//       width: "60px",
-//     },
-//     {
-//       name: "Reg Number",
-//       selector: (row) => row.regnumber,
-//     },
-//     {
-//       name: "Name",
-//       selector: (row) => `${row.first_name} ${row.last_name}`,
-//     },
-//     {
-//       name: "Email",
-//       selector: (row) => row.email,
-//     },
-//     {
-//       name: "Mobile",
-//       selector: (row) => row.mobile,
-//     },
-//   ];
-
-//   const filteredStudents = students.filter((student) =>
-//     `${student.first_name} ${student.last_name}`.toLowerCase().includes(studentSearch.toLowerCase())
-//   );
-
-//   return (
-//     <CContainer fluid className="p-4 bg-white">
-//       <h4 className="mb-4">College Courses</h4>
-
-//       {loadingCourses ? (
-//         <CSpinner color="primary" />
-//       ) : (
-//         <CRow>
-//           {courses.map((course) => (
-//             <CCol key={course.id} sm={6} md={4} lg={3} className="mb-3">
-//               <CCard
-//                 onClick={() => handleCourseClick(course)}
-//                 style={{ cursor: "pointer", borderColor: selectedCourse?.id === course.id ? "#007bff" : "#e0e0e0" }}
-//               >
-//                 <CCardBody>
-//                   <div style={{ color: "blue", fontWeight: "bold" }}>{course.name}</div>
-//                   <div className="text-muted">{course.code}</div>
-//                 </CCardBody>
-//               </CCard>
-//             </CCol>
-//           ))}
-//         </CRow>
-//       )}
-
-//       {selectedCourse && (
-//         <>
-//           <h5 className="mt-4 mb-3">Students in <span style={{ color: "blue" }}>{selectedCourse.name}</span></h5>
-
-//           <input
-//             type="text"
-//             placeholder="Search Students..."
-//             className="form-control form-control-sm mb-3 w-50"
-//             value={studentSearch}
-//             onChange={(e) => setStudentSearch(e.target.value)}
-//           />
-
-//           {loadingStudents ? (
-//             <CSpinner color="primary" />
-//           ) : (
-//             <DataTable
-//               columns={studentColumns}
-//               data={filteredStudents}
-//               pagination
-//               highlightOnHover
-//               striped
-//               noDataComponent="No students found."
-//             />
-//           )}
-//         </>
-//       )}
-//     </CContainer>
-//   );
-// };
-
-// export default CollegeCoursesWithStudents;
-
-
 import React, { useEffect, useState } from "react";
 import {
   CContainer,
@@ -269,7 +139,20 @@ const CollegeCourses = () => {
 
   const courseColumns = [
     { name: "#", selector: (_, i) => i + 1, width: "60px" },
-    { name: "Course Name", selector: (row) => row.name, sortable: true },
+    {
+      name: "Course Name",
+      cell: (row) => (
+        <a
+          href="#!"
+          onClick={() => fetchStudentsByCourse(row)}
+          style={{ color: "#0d6efd", cursor: "pointer" }}
+        >
+          {row.name}
+        </a>
+      ),
+      sortable: true,
+    },
+    
     { name: "Code", selector: (row) => row.code },
     { name: "Highlights", selector: (row) => row.highlights, wrap: true },
   ];
