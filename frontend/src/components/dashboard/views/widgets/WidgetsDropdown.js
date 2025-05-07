@@ -1,5 +1,4 @@
-import React, { useEffect, useRef } from 'react'
-import PropTypes from 'prop-types'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   CRow,
   CCol,
@@ -12,29 +11,39 @@ import {
 import { getStyle } from '@coreui/utils'
 import { CChartBar, CChartLine } from '@coreui/react-chartjs'
 import CIcon from '@coreui/icons-react'
-import { cilArrowBottom, cilArrowTop, cilOptions } from '@coreui/icons'
-
+import { cilOptions } from '@coreui/icons'
+import axiosInstance from '../../../../utils/axiosInstance'
 const WidgetsDropdown = (props) => {
   const widgetChartRef1 = useRef(null)
-  const widgetChartRef2 = useRef(null)
+  const [counts, setCounts] = useState({
+    students: 0,
+    colleges: 0,
+    interships: 0,
+    companies: 0,
+    assessments: 0,
+  })
+
+  useEffect(() => {
+    // Fetch dashboard counts
+    axiosInstance.get('/api/assessments/dashboard/counts/')
+      .then((response) => {
+        setCounts(response.data)
+      })
+      .catch((error) => {
+        console.error('Error fetching dashboard counts:', error)
+      })
+  }, [])
 
   useEffect(() => {
     document.documentElement.addEventListener('ColorSchemeChange', () => {
       if (widgetChartRef1.current) {
         setTimeout(() => {
-          widgetChartRef1.current.data.datasets[0].pointBackgroundColor = getStyle('--cui-primary')
+          widgetChartRef1.current.data.datasets[0].pointBackgroundColor = getStyle('--cui-info')
           widgetChartRef1.current.update()
         })
       }
-
-      if (widgetChartRef2.current) {
-        setTimeout(() => {
-          widgetChartRef2.current.data.datasets[0].pointBackgroundColor = getStyle('--cui-info')
-          widgetChartRef2.current.update()
-        })
-      }
     })
-  }, [widgetChartRef1, widgetChartRef2])
+  }, [widgetChartRef1])
 
   return (
     <CRow className={props.className} xs={{ gutter: 4 }} md={{ gutter: 5 }}>
@@ -42,7 +51,7 @@ const WidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="primary"
-          value="1,200"
+          value={counts.students}
           title="Students"
           action={
             <CDropdown alignment="end">
@@ -50,10 +59,7 @@ const WidgetsDropdown = (props) => {
                 <CIcon icon={cilOptions} />
               </CDropdownToggle>
               <CDropdownMenu>
-                <CDropdownItem>Action</CDropdownItem>
-                <CDropdownItem>Another action</CDropdownItem>
-                <CDropdownItem>Something else here...</CDropdownItem>
-                <CDropdownItem disabled>Disabled action</CDropdownItem>
+                <CDropdownItem>View Students</CDropdownItem>
               </CDropdownMenu>
             </CDropdown>
           }
@@ -101,7 +107,7 @@ const WidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="info"
-          value="15"
+          value={counts.colleges}
           title="Colleges"
           action={
             <CDropdown alignment="end">
@@ -109,10 +115,7 @@ const WidgetsDropdown = (props) => {
                 <CIcon icon={cilOptions} />
               </CDropdownToggle>
               <CDropdownMenu>
-                <CDropdownItem>Action</CDropdownItem>
-                <CDropdownItem>Another action</CDropdownItem>
-                <CDropdownItem>Something else here...</CDropdownItem>
-                <CDropdownItem disabled>Disabled action</CDropdownItem>
+                <CDropdownItem>View Colleges</CDropdownItem>
               </CDropdownMenu>
             </CDropdown>
           }
@@ -164,8 +167,8 @@ const WidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="warning"
-          value="50"
-          title="Jobs"
+          value={counts.interships}
+          title="interships"
           action={
             <CDropdown alignment="end">
               <CDropdownToggle color="transparent" caret={false} className="text-white p-0">
@@ -173,8 +176,6 @@ const WidgetsDropdown = (props) => {
               </CDropdownToggle>
               <CDropdownMenu>
                 <CDropdownItem>View Jobs</CDropdownItem>
-                <CDropdownItem>Manage Jobs</CDropdownItem>
-                <CDropdownItem>Job Settings</CDropdownItem>
               </CDropdownMenu>
             </CDropdown>
           }
@@ -222,7 +223,7 @@ const WidgetsDropdown = (props) => {
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="success"
-          value="8"
+          value={counts.companies}
           title="Companies"
           action={
             <CDropdown alignment="end">
@@ -230,10 +231,7 @@ const WidgetsDropdown = (props) => {
                 <CIcon icon={cilOptions} />
               </CDropdownToggle>
               <CDropdownMenu>
-                <CDropdownItem>Action</CDropdownItem>
-                <CDropdownItem>Another action</CDropdownItem>
-                <CDropdownItem>Something else here...</CDropdownItem>
-                <CDropdownItem disabled>Disabled action</CDropdownItem>
+                <CDropdownItem>View Companies</CDropdownItem>
               </CDropdownMenu>
             </CDropdown>
           }
@@ -277,11 +275,11 @@ const WidgetsDropdown = (props) => {
         />
       </CCol>
 
-      {/* Assessment Widget */}
+      {/* Assessments Widget */}
       <CCol sm={8} lg={4}>
         <CWidgetStatsA
           color="danger"
-          value="20"
+          value={counts.assessments}
           title="Assessments"
           action={
             <CDropdown alignment="end">
@@ -290,8 +288,6 @@ const WidgetsDropdown = (props) => {
               </CDropdownToggle>
               <CDropdownMenu>
                 <CDropdownItem>View Assessments</CDropdownItem>
-                <CDropdownItem>Manage Assessments</CDropdownItem>
-                <CDropdownItem>Assessment Settings</CDropdownItem>
               </CDropdownMenu>
             </CDropdown>
           }
@@ -334,69 +330,8 @@ const WidgetsDropdown = (props) => {
           }
         />
       </CCol>
-
-      {/* Courses Widget */}
-      <CCol sm={8} lg={4}>
-        <CWidgetStatsA
-          color="dark"
-          value="30"
-          title="Courses"
-          action={
-            <CDropdown alignment="end">
-              <CDropdownToggle color="transparent" caret={false} className="text-white p-0">
-                <CIcon icon={cilOptions} />
-              </CDropdownToggle>
-              <CDropdownMenu>
-                <CDropdownItem>View Courses</CDropdownItem>
-                <CDropdownItem>Manage Courses</CDropdownItem>
-              </CDropdownMenu>
-            </CDropdown>
-          }
-          chart={
-            <CChartBar
-              className="mt-3 mx-3"
-              style={{ height: '90px' }}
-              data={{
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                datasets: [
-                  {
-                    label: 'Course Count',
-                    backgroundColor: 'rgba(255,255,255,.2)',
-                    borderColor: 'rgba(255,255,255,.55)',
-                    data: [20, 25, 30, 35, 40, 45],
-                    barPercentage: 0.6,
-                  },
-                ],
-              }}
-              options={{
-                maintainAspectRatio: false,
-                plugins: {
-                  legend: {
-                    display: false,
-                  },
-                },
-                scales: {
-                  x: {
-                    grid: { display: false, drawTicks: false },
-                    ticks: { display: false },
-                  },
-                  y: {
-                    border: { display: false },
-                    grid: { display: false, drawBorder: false },
-                    ticks: { display: false },
-                  },
-                },
-              }}
-            />
-          }
-        />
-      </CCol>
     </CRow>
   )
-}
-
-WidgetsDropdown.propTypes = {
-  className: PropTypes.string,
 }
 
 export default WidgetsDropdown

@@ -35,19 +35,35 @@ export const AuthProvider = ({ children }) => {
       const response = await axiosInstance.post('api/users/token/', credentials);
       const { access, refresh, role } = response.data;
       const decodedUser = jwtDecode(access);
-
+  
       const updatedUser = { ...decodedUser, role };
       setAuthTokens({ access, refresh, role });
       setUser(updatedUser);
       localStorage.setItem('authTokens', JSON.stringify({ access, refresh, role }));
-
+  
       notify('Logged in successfully.');
-      navigate('/dashboard');
+  
+      // Navigate based on role
+      switch (role) {
+        case 'SUPER_ADMIN':
+          navigate('/admindashboard');
+          break;
+        case 'PLACEMENT_OFFICER':
+          navigate('/tpodashboard');
+          break;
+        case 'RECRUITER':
+          navigate('/recruiterdashboard');
+          break;
+        default:
+          notify('Invalid role. Contact admin.', 'error');
+          navigate('/');
+      }
     } catch (error) {
       const errorMsg = error.response?.data?.detail || 'Login failed. Please try again.';
       notify(errorMsg, 'error');
     }
   };
+  
 
   // Logout
   const logoutUser = () => {

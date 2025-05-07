@@ -20,7 +20,7 @@ import logging
 logger = logging.getLogger(__name__)
 from datetime import datetime,timedelta
 from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated,AllowAny
 from assessments.models import AssessmentAttempt
 from .serializers import AssessmentAttemptSerializer
 from django.utils import timezone
@@ -32,7 +32,7 @@ from users.models import User
 class StudentRecordViewSet(viewsets.ModelViewSet):
     parser_classes = [JSONParser, MultiPartParser, FormParser]
     serializer_class = StudentRecordSerializer
-    permission_classes = [IsAuthenticated]  
+    permission_classes = [AllowAny]  
     
     queryset = StudentRecord.objects.all()
 
@@ -127,9 +127,10 @@ class StudentListView(APIView):
         serializer = StudentRecordSerializer(students, many=True)
         return Response(serializer.data)
 
+
 class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = StudentAssessmentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
     def get_queryset(self):
         user = self.request.user
@@ -165,6 +166,7 @@ class StudentAssessmentViewSet(viewsets.ReadOnlyModelViewSet):
 
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
+
 
 class AssessmentAttemptViewSet(viewsets.ModelViewSet):
     serializer_class = AssessmentAttemptSerializer
@@ -444,3 +446,43 @@ def student_info(request):
         return Response(serializer.data)
     except StudentRecord.DoesNotExist:
         return Response({"detail": "Student record not found"}, status=404)
+
+
+class StudentProfileView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if request.user.user_type != User.UserType.PLATFORM:
+            return Response({"detail": "Not authorized"}, status=status.HTTP_403_FORBIDDEN)
+
+        student = getattr(request.user, 'student', None)
+        if not student:
+            return Response({"detail": "Student profile not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = StudentProfileSerializer(student)
+        data = serializer.data
+        data['profile_pic'] = request.build_absolute_uri(request.user.profile_pic.url) if request.user.profile_pic else None
+        return Response(data)
+
+    def put(self, request):
+        if request.user.user_type != User.UserType.PLATFORM:
+            return Response({"detail": "Not authorized"}, status=status.HTTP_403_FORBIDDEN)
+
+        student = getattr(request.user, 'student', None)
+        if not student:
+            return Response({"detail": "Student profile not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = StudentProfileSerializer(student, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+
+            profile_pic = request.FILES.get('profile_pic')
+            if profile_pic:
+                request.user.profile_pic = profile_pic
+                request.user.save()
+
+            data = serializer.data
+            data['profile_pic'] = request.build_absolute_uri(request.user.profile_pic.url) if request.user.profile_pic else None
+            return Response(data)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

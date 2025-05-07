@@ -120,11 +120,6 @@ const CompanyList = () => {
       sortable: true,
     },
     {
-      name: "Recruiter",
-      selector: (row) => row.recruiter,
-      sortable: true,
-    },
-    {
       name: "Actions",
       cell: (row) => (
         <>

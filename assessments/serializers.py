@@ -135,11 +135,31 @@ class CollegeUserAssessmentSerializer(serializers.ModelSerializer):
         return obj.company if obj.company else None
 
     def get_assigned_to(self, obj):
-        return [college.college for college in obj.assigned_to.all()]
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return []
+
+        try:
+            college_user = CollegeUser.objects.get(user=request.user)
+            if college_user.college in obj.assigned_to.all():
+                return [college_user.college.college]
+        except CollegeUser.DoesNotExist:
+            pass
+        return []
 
     def get_courses(self, obj):
-        return [course.name for course in obj.courses.all()]
-        
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return []
+
+        try:
+            college_user = CollegeUser.objects.get(user=request.user)
+            if college_user.college in obj.assigned_to.all():
+                return [course.name for course in obj.courses.filter(colleges=college_user.college)]
+        except CollegeUser.DoesNotExist:
+            pass
+        return []
+
 
     def to_representation(self, instance):
         request = self.context.get("request")
