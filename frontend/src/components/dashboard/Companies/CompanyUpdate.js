@@ -13,6 +13,8 @@ import {
 } from '@coreui/react';
 import { toast } from 'react-toastify';
 import axiosInstance from '../../../utils/axiosInstance';
+import ReactQuill from 'react-quill'; // Import ReactQuill
+import 'react-quill/dist/quill.snow.css'; // Import styles
 
 const notify = (message) => toast(message);
 
@@ -71,6 +73,13 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
     }));
   };
 
+  const handleQuillChange = (value) => {
+    setFormData((prevState) => ({
+      ...prevState,
+      description: value
+    }));
+  };
+
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
@@ -118,19 +127,10 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
       <CForm onSubmit={handleFormSubmit} noValidate>
         <CRow>
           {Object.keys(formData).map((field) => (
-            field !== 'logoUrl' && (
-              <CCol md={field === 'description' || field === 'address' ? 12 : 6} key={field} className="mb-3">
+            field !== 'logoUrl' && field !== 'description' && (
+              <CCol md={field === 'address' || field === 'phone' || field === 'email' ? 12 : 6} key={field} className="mb-3">
                 <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
-                {field === 'description' || field === 'address' ? (
-                  <CFormTextarea
-                    rows={3}
-                    placeholder={`Enter ${field}`}
-                    name={field}
-                    value={formData[field] || ''}
-                    onChange={handleInputChange}
-                    invalid={!!formErrors[field]}
-                  />
-                ) : field === 'logo' ? (
+                {field === 'logo' ? (
                   <>
                     {formData.logoUrl && (
                       <div className="mb-2">
@@ -155,6 +155,20 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
             )
           ))}
         </CRow>
+
+        {/* Description field using ReactQuill */}
+        <CRow>
+          <CCol md={12} className="mb-3">
+            <CFormLabel>Description</CFormLabel>
+            <ReactQuill
+              value={formData.description}
+              onChange={handleQuillChange}
+              placeholder="Enter company description"
+            />
+            {formErrors.description && <CFormFeedback invalid>{formErrors.description}</CFormFeedback>}
+          </CCol>
+        </CRow>
+
         <CButton type="submit" color="info" className="w-100" disabled={isLoading}>
           {isLoading ? <CSpinner size="sm" /> : 'Update Company'}
         </CButton>

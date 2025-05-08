@@ -4,7 +4,6 @@ import {
   CFormInput,
   CButton,
   CFormFeedback,
-  CFormTextarea,
   CContainer,
   CSpinner,
   CFormLabel,
@@ -16,6 +15,8 @@ import { toast } from 'react-toastify';
 import axiosInstance from '../../../utils/axiosInstance';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import Select from 'react-select';
+
 
 const notify = (message) => toast(message);
 
@@ -26,8 +27,8 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     affiliation: '',
     university: '',
     startedin: '',
-    logo: null,  
-    logoUrl: '', // URL for existing logo
+    logo: null,
+    logoUrl: '',
     brief: '',
     head: '',
     address: '',
@@ -39,6 +40,7 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     courses: []
   });
 
+  const [selectedCourses, setSelectedCourses] = useState([]);
   const [courseList, setCourseList] = useState([]);
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -50,9 +52,10 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
         const { logo, id, date, ...filteredData } = response.data;
         setFormData({
           ...filteredData,
-          logoUrl: logo, // Store existing logo URL
-          logo: null // Reset file input
+          logoUrl: logo,
+          logo: null
         });
+        setSelectedCourses(filteredData.courses || []);
       } catch (err) {
         notify('Error fetching college data.');
       }
@@ -85,53 +88,54 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     const file = event.target.files[0];
     setFormData((prevState) => ({
       ...prevState,
-      logo: file, // Store the new file
-      logoUrl: file ? URL.createObjectURL(file) : prevState.logoUrl // Preview the new file
+      logo: file,
+      logoUrl: file ? URL.createObjectURL(file) : prevState.logoUrl
     }));
   };
 
-  const handleCourseChange = (event) => {
-    const selectedOptions = Array.from(event.target.selectedOptions, (option) => option.value);
+  const handleCourseChange = (selectedOptions) => {
+    const selectedIds = selectedOptions.map(option => option.value);
+    setSelectedCourses(selectedIds);
     setFormData((prevState) => ({
       ...prevState,
-      courses: selectedOptions,
+      courses: selectedIds,
     }));
   };
 
   const handleFormSubmit = async (event) => {
     event.preventDefault();
-  
+
     let isValid = true;
     const errors = {};
-  
+
     Object.keys(formData).forEach((field) => {
       if (!formData[field] && field !== 'logo' && field !== 'logoUrl') {
         errors[field] = `Please provide a valid ${field}.`;
         isValid = false;
       }
     });
-  
+
     setFormErrors(errors);
     if (!isValid) return;
-  
+
     setIsLoading(true);
-  
+
     try {
       const formDataToSend = new FormData();
       Object.keys(formData).forEach((key) => {
         if (key === 'courses') {
           formData[key].forEach((course) => formDataToSend.append('courses', course));
         } else if (key === 'logo' && formData[key] instanceof File) {
-          formDataToSend.append('logo', formData[key]); // Only send if a new file is selected
+          formDataToSend.append('logo', formData[key]);
         } else if (key !== 'logoUrl' && key !== 'logo') {
           formDataToSend.append(key, formData[key]);
         }
       });
-  
+
       const response = await axiosInstance.put(`/api/instutions/colleges/${collegeId}/`, formDataToSend, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-  
+
       notify('College updated successfully!');
       if (onCollegeUpdated) onCollegeUpdated(response.data);
       if (onClose) onClose();
@@ -147,27 +151,13 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
       <CForm onSubmit={handleFormSubmit} noValidate>
         <CRow>
           {Object.keys(formData).map((field) => (
-            field !== 'courses' && field !== 'logoUrl' && (
+            field !== 'courses' &&
+            field !== 'logoUrl' &&
+            field !== 'brief' &&
+            field !== 'address' && ( // removed address as rich text
               <CCol md="6" key={field} className="mb-3">
                 <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
-                {field === 'brief' || field === 'address' ? (
-                <div>
-                  <ReactQuill
-                    theme="snow"
-                    value={formData[field] || ''}
-                    onChange={(value) =>
-                      setFormData((prevState) => ({
-                        ...prevState,
-                        [field]: value,
-                      }))
-                    }
-                  />
-                  {formErrors[field] && (
-                    <div className="invalid-feedback d-block">{formErrors[field]}</div>
-                  )}
-                </div>
-              ) :
-              field === 'logo' ? (
+                {field === 'logo' ? (
                   <>
                     {formData.logoUrl && (
                       <div className="mb-2">
@@ -192,16 +182,58 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
             )
           ))}
 
-          {/* Course Selection */}
+          {/* Address field as plain text input */}
           <CCol md="6" className="mb-3">
+            <CFormLabel>Address</CFormLabel>
+            <CFormInput
+              type="text"
+              placeholder="Enter address"
+              name="address"
+              value={formData.address || ''}
+              onChange={handleInputChange}
+              invalid={!!formErrors.address}
+              required
+            />
+            <CFormFeedback invalid>{formErrors.address}</CFormFeedback>
+          </CCol>
+
+          {/* Course Selection using react-select */}
+          <CCol md={12}>
             <CFormLabel>Courses</CFormLabel>
-            <CFormSelect multiple name="courses" value={formData.courses} onChange={handleCourseChange} required>
-              {courseList.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.name}
-                </option>
-              ))}
-            </CFormSelect>
+            <div className="mb-3">
+              <Select
+                id="courses"
+                isMulti
+                options={courseList.map((course) => ({
+                  value: course.id,
+                  label: course.name,
+                }))}
+                onChange={handleCourseChange}
+                placeholder="Select Courses"
+                value={selectedCourses.map((id) => ({
+                  value: id,
+                  label: courseList.find((c) => c.id === id)?.name || 'Unknown',
+                }))}
+              />
+            </div>
+          </CCol>
+
+          {/* Brief at the bottom */}
+          <CCol md="12" className="mb-3">
+            <CFormLabel>Brief</CFormLabel>
+            <ReactQuill
+              theme="snow"
+              value={formData.brief || ''}
+              onChange={(value) =>
+                setFormData((prevState) => ({
+                  ...prevState,
+                  brief: value,
+                }))
+              }
+            />
+            {formErrors.brief && (
+              <div className="invalid-feedback d-block">{formErrors.brief}</div>
+            )}
           </CCol>
         </CRow>
 

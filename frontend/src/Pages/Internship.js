@@ -112,6 +112,7 @@ const InternshipList = () => {
               <h4 className="text-dark mb-3">{selectedInternship.job_title}</h4>
               <p><strong>Company:</strong> {selectedInternship.company_detail?.company}</p>
               <p><strong>Qualification:</strong> {selectedInternship.qualification}</p>
+              <p><strong>Salary:</strong> {selectedInternship.salary}</p>
               <p><strong>Skills:</strong> {selectedInternship.skills}</p>
               <p><strong>Experience:</strong> {selectedInternship.experience} years</p>
               <p><strong>Positions:</strong> {selectedInternship.positions}</p>

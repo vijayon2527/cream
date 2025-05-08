@@ -10,6 +10,8 @@ import {
 } from "@coreui/react";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../utils/axiosInstance";
+import ReactQuill from "react-quill";
+import "react-quill/dist/quill.snow.css"; // Import ReactQuill styles
 
 const notify = (message) => toast.success(message);
 
@@ -26,6 +28,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
     mobile: "",
     recruiter_email: "",
     logo: null,
+    description: "",  // Added description field
   });
 
   const [errors, setErrors] = useState({});
@@ -45,6 +48,10 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
 
   const handleFileChange = (e) => {
     setCompany({ ...company, logo: e.target.files[0] });
+  };
+
+  const handleDescriptionChange = (value) => {
+    setCompany({ ...company, description: value });
   };
 
   const validateForm = () => {
@@ -97,6 +104,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
         mobile: "",
         recruiter_email: "",
         logo: null,
+        description: "", // Reset description field
       });
 
       setValidated(false);
@@ -151,6 +159,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
               </div>
             ))}
             <div className="mb-3">
+            <label className="form-label">Company Logo</label>
               <CFormInput type="file" name="logo" onChange={handleFileChange} />
               {company.logo && (
                 <div className="mt-2">
@@ -161,6 +170,20 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
                   />
                 </div>
               )}
+            </div>
+          </CCol>
+        </CRow>
+        <CRow>
+          <CCol md={12}>
+            <div className="mb-3">
+              <label className="form-label">Description</label>
+              <ReactQuill
+                value={company.description}
+                onChange={handleDescriptionChange}
+                placeholder="Enter company description"
+                required
+              />
+              {validated && errors.description && <div className="text-danger">{errors.description}</div>}
             </div>
           </CCol>
         </CRow>
