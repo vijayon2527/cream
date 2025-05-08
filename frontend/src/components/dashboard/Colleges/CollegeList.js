@@ -1,12 +1,13 @@
+import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import {
   CContainer,
   CTooltip,
-  CSpinner,
   CButton,
   CFormInput,
   CRow,
   CCol,
+  CSpinner,
 } from "@coreui/react";
 import CIcon from "@coreui/icons-react";
 import { cilUserPlus, cilPen, cilTrash, cilPrint, cilDescription } from "@coreui/icons";
@@ -21,6 +22,7 @@ import axiosInstance from "../../../utils/axiosInstance";
 import Modal from "../../common/AGPModal";
 import DataTable from "react-data-table-component";
 
+
 const CollegeList = () => {
   const [colleges, setColleges] = useState([]);
   const [filteredColleges, setFilteredColleges] = useState([]);
@@ -34,6 +36,7 @@ const CollegeList = () => {
       setLoading(true);
       try {
         const response = await axiosInstance.get("api/instutions/colleges/");
+        const sortedColleges = response.data.sort((a, b) => b.id - a.id);
         setColleges(response.data);
         setFilteredColleges(response.data);
       } catch (error) {
@@ -54,7 +57,6 @@ const CollegeList = () => {
     );
     setFilteredColleges(filtered);
   }, [search, colleges]);
-  
 
   const handleCollegeCreated = (newCollege) => {
     const updated = [newCollege, ...colleges];
@@ -68,7 +70,6 @@ const CollegeList = () => {
     XLSX.utils.book_append_sheet(workbook, worksheet, "Colleges");
     XLSX.writeFile(workbook, "college_list.xlsx");
   };
-
 
   const handleCollegeUpdated = (updatedCollege) => {
     const updated = colleges.map((college) =>
@@ -102,7 +103,15 @@ const CollegeList = () => {
     },
     {
       name: "Name",
-      selector: (row) => row.college,
+      selector: (row) => (
+        <Link
+          to={`/dashboard/colleges-details/${row.id}`} // Correct route to college profile
+          className="text-decoration-none text-primary"
+          style={{ cursor: "pointer" }}
+        >
+          {row.college}
+        </Link>
+      ),
       sortable: true,
       wrap: true,
       style: {
@@ -218,7 +227,7 @@ const CollegeList = () => {
           </CButton>
           <CButton color="danger" onClick={exportPDF}>
             <CIcon icon={cilDescription} className="me-1" />
-             PDF
+            PDF
           </CButton>
           <CButton color="secondary" onClick={printTable}>
             <CIcon icon={cilPrint} className="me-1" />
@@ -232,11 +241,6 @@ const CollegeList = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <CTooltip content="Add a College" placement="top">
-            <CButton color="primary" onClick={() => openModal("create")} className="mb-3 float-end">
-              <CIcon icon={cilUserPlus} />
-            </CButton>
-          </CTooltip>
         </CCol>
       </CRow>
 
@@ -266,13 +270,11 @@ const CollegeList = () => {
           update: "Update College",
           delete: "Delete College",
         }[modalAction]}
-        size={modalAction === "create" || modalAction === "update" ? "lg" : ""}
       >
         {modalAction === "create" && (
           <CreateCollege
             onCollegeCreated={handleCollegeCreated}
             onClose={closeModal}
-            colleges={colleges}
           />
         )}
         {modalAction === "update" && (
@@ -280,7 +282,6 @@ const CollegeList = () => {
             collegeId={selectedCollege?.id}
             onClose={closeModal}
             onCollegeUpdated={handleCollegeUpdated}
-            colleges={colleges}
           />
         )}
         {modalAction === "delete" && (
