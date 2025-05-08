@@ -49,7 +49,7 @@ const UserList = () => {
       const formattedUsers = res.data.map((user) => ({
         ...user,
         name: `${user.first_name} ${user.last_name}`,
-      }));
+      })).sort((a, b) => b.id - a.id);
       setUsers(formattedUsers);
       setFilteredUsers(formattedUsers);
     } catch (error) {
