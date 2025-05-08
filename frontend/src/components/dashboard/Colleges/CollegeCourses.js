@@ -5,13 +5,12 @@ import {
   CButton,
   CRow,
   CCol,
+  CInputGroup,
+  CInputGroupText,
+  CFormInput,
 } from "@coreui/react";
 import CIcon from "@coreui/icons-react";
-import {
-  cilDescription,
-  cilPrint,
-  cilSpreadsheet,
-} from "@coreui/icons";
+import { cilDescription, cilPrint, cilSpreadsheet } from "@coreui/icons";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -31,10 +30,10 @@ const CollegeCourses = () => {
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const response = await axiosInstance.get("/api/instutions/college/courses/");
-        setCourses(response.data.courses);
+        const res = await axiosInstance.get("/api/instutions/college/courses/");
+        setCourses(res.data.courses);
       } catch (error) {
-        console.error("Error fetching courses:", error);
+        console.error("Failed to fetch courses:", error);
       } finally {
         setLoadingCourses(false);
       }
@@ -45,79 +44,71 @@ const CollegeCourses = () => {
   const fetchStudentsByCourse = async (course) => {
     setSelectedCourse(course);
     setStudents([]);
-    setStudentSearch(""); // Reset student search
+    setStudentSearch("");
     setLoadingStudents(true);
     try {
-      const response = await axiosInstance.get(`/api/students/courses/${course.id}/`);
-      setStudents(response.data.students || []);
+      const res = await axiosInstance.get(`/api/students/courses/${course.id}/`);
+      setStudents(res.data.students || []);
     } catch (error) {
-      console.error("Error fetching students:", error);
+      console.error("Failed to fetch students:", error);
     } finally {
       setLoadingStudents(false);
     }
   };
 
-  const exportStudentsToExcel = () => {
+  const handleBack = () => {
+    setSelectedCourse(null);
+    setStudents([]);
+  };
+
+  const exportToExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(students);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Students");
-    XLSX.writeFile(workbook, `${selectedCourse?.name || "students"}_list.xlsx`);
+    XLSX.writeFile(workbook, `${selectedCourse?.name || "students"}.xlsx`);
   };
 
-  const exportStudentsToCSV = () => {
-    if (students.length === 0) return;
-
-    const csvData = students.map((student, index) => ({
-      "#": index + 1,
-      "Reg Number": student.regnumber || "-",
-      "Name": `${student.first_name || ""} ${student.last_name || ""}`,
-      "Email": student.email || "-",
-      "Mobile": student.mobile || "-",
+  const exportToCSV = () => {
+    const csvData = students.map((s, i) => ({
+      "#": i + 1,
+      "Reg Number": s.regnumber || "-",
+      "Name": `${s.first_name || ""} ${s.last_name || ""}`,
+      "Email": s.email || "-",
+      "Mobile": s.mobile || "-",
     }));
-
-    const blob = new Blob([
-      new Uint8Array([0xef, 0xbb, 0xbf]),
-      new Blob([Papa.unparse(csvData)], { type: "text/csv;charset=utf-8;" })
-    ], { type: "text/csv;charset=utf-8;" });
-
+    const blob = new Blob([new Uint8Array([0xef, 0xbb, 0xbf]), Papa.unparse(csvData)], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.setAttribute("download", `${selectedCourse?.name || "students"}_list.csv`);
+    link.setAttribute("download", `${selectedCourse?.name || "students"}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  const exportStudentsToPDF = () => {
+  const exportToPDF = () => {
     const doc = new jsPDF();
     doc.text(`Students - ${selectedCourse?.name || ""}`, 14, 10);
-
-    const tableRows = students.map((student, index) => [
-      index + 1,
-      student.regnumber || "-",
-      `${student.first_name || ""} ${student.last_name || ""}`,
-      student.email || "-",
-      student.mobile || "-",
-    ]);
-
     autoTable(doc, {
       head: [["#", "Reg Number", "Name", "Email", "Mobile"]],
-      body: tableRows,
+      body: students.map((s, i) => [
+        i + 1,
+        s.regnumber || "-",
+        `${s.first_name || ""} ${s.last_name || ""}`,
+        s.email || "-",
+        s.mobile || "-",
+      ]),
       startY: 20,
     });
-
     doc.save(`${selectedCourse?.name || "students"}.pdf`);
   };
 
   const printStudents = () => {
-    const printWindow = window.open("", "_blank");
-    const content = `
+    const win = window.open("", "_blank");
+    win.document.write(`
       <html>
-        <head>
-          <title>Print - ${selectedCourse?.name || "Students"}</title>
-        </head>
+        <head><title>Print - ${selectedCourse?.name}</title></head>
         <body>
-          <h2>Students - ${selectedCourse?.name || ""}</h2>
+          <h2>Students - ${selectedCourse?.name}</h2>
           <table border="1" cellpadding="5" cellspacing="0">
             <thead>
               <tr>
@@ -132,95 +123,76 @@ const CollegeCourses = () => {
               ${students.map((s, i) => `
                 <tr>
                   <td>${i + 1}</td>
-                  <td>${s.regnumber || "-"}</td>
-                  <td>${s.first_name || ""} ${s.last_name || ""}</td>
-                  <td>${s.email || "-"}</td>
-                  <td>${s.mobile || "-"}</td>
-                </tr>
-              `).join("")}
+                  <td>${s.regnumber}</td>
+                  <td>${s.first_name} ${s.last_name}</td>
+                  <td>${s.email}</td>
+                  <td>${s.mobile}</td>
+                </tr>`).join("")}
             </tbody>
           </table>
         </body>
       </html>
-    `;
-    printWindow.document.write(content);
-    printWindow.document.close();
-    printWindow.print();
+    `);
+    win.document.close();
+    win.print();
   };
 
   const courseColumns = [
-    {
-      name: "#",
-      selector: (_, index) => index + 1,
-      width: "60px",
-    },
+    { name: "#", selector: (_, i) => i + 1, width: "60px" },
     {
       name: "Course Name",
-      selector: (row) => row.name,
+      cell: (row) => (
+        <a
+          href="#!"
+          onClick={() => fetchStudentsByCourse(row)}
+          style={{ color: "#0d6efd", cursor: "pointer" }}
+        >
+          {row.name}
+        </a>
+      ),
       sortable: true,
     },
-    {
-      name: "Code",
-      selector: (row) => row.code,
-    },
-    {
-      name: "Highlights",
-      selector: (row) => row.highlights,
-      wrap: true,
-    },
+    
+    { name: "Code", selector: (row) => row.code },
+    { name: "Highlights", selector: (row) => row.highlights, wrap: true },
   ];
 
   const studentColumns = [
-    {
-      name: "#",
-      selector: (_, index) => index + 1,
-      width: "60px",
-    },
-    {
-      name: "Reg Number",
-      selector: (row) => row.regnumber,
-      sortable: true,
-    },
-    {
-      name: "Name",
-      selector: (row) => `${row.first_name} ${row.last_name}`,
-      sortable: true,
-    },
-    {
-      name: "Email",
-      selector: (row) => row.email,
-    },
-    {
-      name: "Mobile",
-      selector: (row) => row.mobile,
-    },
+    { name: "#", selector: (_, i) => i + 1, width: "60px" },
+    { name: "Reg Number", selector: (row) => row.regnumber, sortable: true },
+    { name: "Name", selector: (row) => `${row.first_name} ${row.last_name}`, sortable: true },
+    { name: "Email", selector: (row) => row.email },
+    { name: "Mobile", selector: (row) => row.mobile },
   ];
 
-  const filteredCourses = courses.filter((course) =>
-    course.name.toLowerCase().includes(courseSearch.toLowerCase())
+  const filteredCourses = courses.filter((c) =>
+    c.name.toLowerCase().includes(courseSearch.toLowerCase())
   );
-
-  const filteredStudents = students.filter((student) =>
-    `${student.first_name} ${student.last_name}`.toLowerCase().includes(studentSearch.toLowerCase())
+  const filteredStudents = students.filter((s) =>
+    `${s.first_name} ${s.last_name}`.toLowerCase().includes(studentSearch.toLowerCase())
   );
 
   return (
-    <CContainer fluid className="p-3 bg-light">
-      <h4 className="mb-3">College Courses</h4>
+    <CContainer fluid className="py-4 px-3 bg-light">
+  {!selectedCourse ? (
+    <>
+      {/* Header and Search in One Row */}
+      <CRow className="mb-3 align-items-center">
+        <CCol>
+          <h4 className="fw-bold mb-0">College Courses</h4>
+        </CCol>
+        <CCol className="d-flex justify-content-end">
+          <CInputGroup className="w-50">
+            <CFormInput
+              placeholder="Search Courses..."
+              value={courseSearch}
+              onChange={(e) => setCourseSearch(e.target.value)}
+            />
+          </CInputGroup>
+        </CCol>
+      </CRow>
 
-      {!loadingCourses && (
-        <input
-          type="text"
-          placeholder="Search Courses..."
-          className="form-control form-control-sm mb-3 w-50"
-          value={courseSearch}
-          onChange={(e) => setCourseSearch(e.target.value)}
-        />
-      )}
-
-      {loadingCourses ? (
-        <CSpinner color="primary" />
-      ) : (
+      {!loadingCourses ? (
         <DataTable
           columns={courseColumns}
           data={filteredCourses}
@@ -230,43 +202,52 @@ const CollegeCourses = () => {
           pointerOnHover
           onRowClicked={fetchStudentsByCourse}
         />
+      ) : (
+        <CSpinner color="primary" />
       )}
-
-      {selectedCourse && (
+    </>
+      ) : (
         <>
-          <CRow className="mt-4 mb-2">
-            <CCol>
-              <h5>Students Enrolled in {selectedCourse.name}</h5>
-            </CCol>
-            <CCol className="d-flex flex-wrap justify-content-end gap-2">
-              <CButton color="info" size="sm" onClick={exportStudentsToExcel}>
-                <CIcon icon={cilSpreadsheet} className="me-1" />
-                Excel
-              </CButton>
-              <CButton color="success" size="sm" onClick={exportStudentsToCSV}>
-                <CIcon icon={cilDescription} className="me-1" />
-                CSV
-              </CButton>
-              <CButton color="danger" size="sm" onClick={exportStudentsToPDF}>
-                <CIcon icon={cilPrint} className="me-1" />
-                PDF
-              </CButton>
-              <CButton color="secondary" size="sm" onClick={printStudents}>
-                <CIcon icon={cilPrint} className="me-1" />
-                Print
-              </CButton>
-            </CCol>
-          </CRow>
+         <CRow className="mb-3 align-items-center">
+              <CCol xs="auto">
+                <CButton color="dark" size="sm" onClick={handleBack}>
+                  ⬅ Back to Courses
+                </CButton>
+              </CCol>
+              
+            </CRow>
 
-          {!loadingStudents && (
-            <input
-              type="text"
-              placeholder="Search Students..."
-              className="form-control form-control-sm mb-3 w-50"
-              value={studentSearch}
-              onChange={(e) => setStudentSearch(e.target.value)}
-            />
-          )}
+            <CRow className="mb-3 align-items-center">
+              <CCol className="d-flex gap-2">
+                <CButton size="sm" color="info" onClick={exportToExcel}>
+                  <CIcon icon={cilSpreadsheet} className="me-1" /> Excel
+                </CButton>
+                <CButton size="sm" color="success" onClick={exportToCSV}>
+                  <CIcon icon={cilDescription} className="me-1" /> CSV
+                </CButton>
+                <CButton size="sm" color="danger" onClick={exportToPDF}>
+                  <CIcon icon={cilPrint} className="me-1" /> PDF
+                </CButton>
+                <CButton size="sm" color="secondary" onClick={printStudents}>
+                  <CIcon icon={cilPrint} className="me-1" /> Print
+                </CButton>
+              </CCol>
+              <CCol className="d-flex justify-content-end">
+                <CInputGroup className="w-50">
+                  {/* <CInputGroupText>
+                    <CIcon icon={cilSpreadsheet} />
+                  </CInputGroupText> */}
+                  <CFormInput
+                    placeholder="Search Students..."
+                    value={studentSearch}
+                    onChange={(e) => setStudentSearch(e.target.value)}
+                  />
+                </CInputGroup>
+              </CCol>
+            </CRow>
+            <CCol>
+                <h5 className="ms-3 mb-0 text-center">Students Enrolled in {selectedCourse.name}</h5>
+              </CCol>
 
           {loadingStudents ? (
             <CSpinner color="secondary" />

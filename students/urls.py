@@ -9,7 +9,9 @@ from .views import (
     AssessmentAttemptViewSet,
     SuperAdminAssessmentResultsViewSet,
     TpoAssessmentResultViewSet,
-    RecruiterAssessmentResultsViewSet
+    RecruiterAssessmentResultsViewSet,
+    StudentProfileView,
+    student_info
     )
 
 router = routers.DefaultRouter()
@@ -29,6 +31,11 @@ urlpatterns = [
     path('college-assessment-results/assessment/<int:assessment_id>/',SuperAdminAssessmentResultsViewSet.as_view({'get': 'assessment_results'}),name='college-assessment-results-detail'),
     path('recruiter-assessment-results/assessment/<int:assessment_id>/',RecruiterAssessmentResultsViewSet.as_view({'get': 'assessment_results'}),name='college-assessment-results-detail'),
     path('recruiter-assessment-results/',  RecruiterAssessmentResultsViewSet.as_view({'get': 'list'}), name='college-assessment-results'),
+
+
+
+    path('student-info/', student_info,name='student_info'),
+    path('student/profile/', StudentProfileView.as_view(), name='student-profile'),
     
 
 ]

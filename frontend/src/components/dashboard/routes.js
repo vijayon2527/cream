@@ -4,7 +4,16 @@ import Roles from '../common/Roles'
 import CollegeProfile from './Colleges/CollegeProfile'
 import StudentsList from './Students/StudentsList';
 import CompanyCollegeList from './Companies/CompanyCollegeList';
+<<<<<<< HEAD
+=======
+import Applications from '../Internships/Applications';
+import TopInternships from './Colleges/TpoInternShipsList';
+import CompanyProfileUpdate from './Companies/CompanyProfileUpdate';
+
+>>>>>>> fb0bb8e8c22600a2c6af4e79c29665c628dd6bf0
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
+const TpoDashboard = React.lazy(() => import('../Institutions/TpoDashboard'))
+const RecruiterDashboard = React.lazy(() => import('../Companies/CompanyDashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
 const CollegeCourses = React.lazy(() => import('./Colleges/CollegeCourses'));
@@ -15,6 +24,13 @@ const ChangePassword = React.lazy(() => import('../pages/ChangePassword'));
 const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
 const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssessment'));
 const CollegeCourseStudentResults = React.lazy(() => import('../Results/AdminResults'));
+const CollegeDetail = React.lazy(() => import('./Colleges/CollegeDetails'));
+const CollegeProfileUpdate = React.lazy(() => import('./Colleges/CollegeProfile'));
+const InternShipsList = React.lazy(() => import('./Colleges/TpoInternShipsList'));
+const InternshipList = React.lazy(() => import('../Internships/InternshipList'));
+const ApplicantDetail = React.lazy(() => import('../Internships/ApplicantDetail'));
+const StudentProfile = React.lazy(() => import('../Assessments/StudentProfile'));
+
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
 const CompanyList = React.lazy(() => import('./Companies/CompanyList'));
@@ -31,7 +47,9 @@ const StudentUpdate = React.lazy(() => import('./Students/StudentUpdate'));
 
 const routes = [
   { path: '/', exact: true, name: 'Home' },
-  { path: '/dashboard', name: 'Dashboard', element: Dashboard },
+  { path: '/admindashboard', name: 'Dashboard', element: Dashboard },
+  { path: '/tpodashboard', name: 'TpoDashboard', element: TpoDashboard },
+  { path: '/recruiterdashboard', name: 'CompanyDashboard', element: RecruiterDashboard },
   { 
     path: '/dashboard/users-list/', 
     name: 'UserList', 
@@ -68,6 +86,14 @@ const routes = [
     path: '/dashboard/companies-profile', 
     name: 'companies profile', 
     element: CompanyProfile, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  { 
+    path: '/dashboard/companies-profile-update', 
+    name: 'companies-profile', 
+    element: CompanyProfileUpdate, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 
@@ -116,7 +142,15 @@ const routes = [
   { 
     path: '/dashboard/college-profile', 
     name: 'college profile', 
-    element: CollegeProfile, 
+    element: CollegeDetail, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  { 
+    path: '/dashboard/college-profile-update', 
+    name: 'college profile', 
+    element: CollegeProfileUpdate, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 
@@ -142,6 +176,38 @@ const routes = [
   path: '/dashboard/assessment', 
   name: 'Assessment', 
   element:Assessments, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/internships', 
+  name: 'Internship', 
+  element:InternshipList, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/tpo-internships', 
+  name: 'Internship', 
+  element:TopInternships, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/applications', 
+  name: 'Applications', 
+  element:Applications, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/applicant-details/:id', 
+  name: 'Applicant Detail', 
+  element:ApplicantDetail, 
   requiredRoles: [
     Roles.VIEW_ROLE,
   ] 
@@ -190,8 +256,16 @@ const routes = [
 
 {
   path: '/dashboard/student-assessment',
-  name: 'Student Assessment',
+  name: 'Assessment',
   element: StudentAssessments,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+},
+{
+  path: '/dashboard/student-profile',
+  name: 'Profile',
+  element: StudentProfile,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]
@@ -211,6 +285,15 @@ const routes = [
   path: '/dashboard/adminstudentresults',
   name: 'Admin Results',
   element: CollegeCourseStudentResults,
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ]
+},
+
+{
+  path: '/dashboard/internships',
+  name: 'InternShips',
+  element: InternShipsList,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]

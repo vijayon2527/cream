@@ -177,6 +177,7 @@ class OptionSerializer(serializers.ModelSerializer):
         model = Option
         fields = ['id', 'text', 'is_correct']
 
+
 class QuestionSerializer(serializers.ModelSerializer):
     options = OptionSerializer(many=True, read_only=True)
 
@@ -205,7 +206,6 @@ class StudentAssessmentSerializer(serializers.ModelSerializer):
         if student and student.college in obj.assigned_to.all():
             return [student.college.college]  # show only that one college
         return []
-
 
 
     def get_is_confirmed(self, obj):
@@ -295,16 +295,24 @@ class CollegeResultsSerializer(serializers.Serializer):
     results = AssessmentResultSerializer(many=True)
 
 
+class StudentProfileSerializer(serializers.ModelSerializer):
+    user = serializers.StringRelatedField(read_only=True)
+    college = serializers.CharField(source='college.college', read_only=True)
+    course_name = serializers.CharField(source='course.name', read_only=True)
+    profile_pic = serializers.ImageField(required=False)  # Writable
 
-
-
-        
-# class AssessmentResultSerializer(serializers.Serializer):
-#     student_email = serializers.EmailField()
-#     student_name = serializers.CharField()
-#     assessment_title = serializers.CharField()
-#     score = serializers.IntegerField()
-#     percentage = serializers.FloatField()
-#     company = serializers.CharField(allow_null=True)
-#     college = serializers.CharField()
-#     course = serializers.CharField()
+    class Meta:
+        model = StudentRecord
+        fields = [
+            'id', 'user', 'first_name', 'last_name', 'regnumber', 'email',
+            'mobile', 'aadhar', 'date_of_birth', 'gender',
+            'collegeid', 'college', 'courseid', 'course_name', 'profile_pic'
+        ]
+        extra_kwargs = {
+            field: {'required': False, 'allow_null': True}
+            for field in [
+                'first_name', 'last_name', 'regnumber', 'email',
+                'mobile', 'aadhar', 'date_of_birth', 'gender',
+                'collegeid', 'courseid', 'profile_pic'
+            ]
+        }

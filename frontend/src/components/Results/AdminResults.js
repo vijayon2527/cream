@@ -13,12 +13,20 @@ const AssessmentResults = () => {
     axiosInstance
       .get("/api/students/college-assessment-results/")
       .then((res) => {
-        setAssessments(res.data);
+        const assessmentsData = res.data;
+        setAssessments(assessmentsData);
+  
+        if (assessmentsData.length > 0) {
+          const latestAssessment = assessmentsData[0]; // Assuming first one is the latest
+          setSelectedAssessmentId(latestAssessment.id);
+          fetchAssessmentResults(latestAssessment.id);
+        }
       })
       .catch((err) => {
         console.error("Error fetching assessments", err);
       });
   }, []);
+  
 
   const fetchAssessmentResults = (assessmentId) => {
     setLoading(true);
@@ -83,7 +91,7 @@ const AssessmentResults = () => {
                 <th className="py-2 px-4 border">#</th>
                 <th className="border px-4 py-2 text-left">Reg. No</th>
                 <th className="py-2 px-4 border">Student Name</th>
-                <th className="py-2 px-4 border">Email</th>
+                {/* <th className="py-2 px-4 border">Email</th> */}
                 <th className="py-2 px-4 border">Company Name</th>
                 <th className="py-2 px-4 border">College Name</th>
                 <th className="py-2 px-4 border">Course</th>
@@ -98,7 +106,7 @@ const AssessmentResults = () => {
                   <td className="py-2 px-4 border">{index + 1}</td>
                   <td className="border px-4 py-2">{result.regnumber}</td>
                   <td className="py-2 px-4 border">{result.student_name}</td>
-                  <td className="py-2 px-4 border">{result.student_email}</td>
+                  {/* <td className="py-2 px-4 border">{result.student_email}</td> */}
                   <td className="py-2 px-4 border">{result.company || "-"}</td>
                   <td className="py-2 px-4 border">{result.college || "-"}</td>
                   <td className="py-2 px-4 border">{result.course || "-"}</td>

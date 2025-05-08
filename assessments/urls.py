@@ -20,4 +20,6 @@ urlpatterns = [
     path('notification',NotificationViewSet.as_view,name='notification'),
     path('notifications/tpo/', TpoNotificationListView.as_view()),
     path('notifications/<int:pk>/mark-read/', MarkNotificationAsReadView.as_view()),
+
+    path('dashboard/counts/', DashboardCountsView.as_view(), name='dashboard-counts'),
 ]
