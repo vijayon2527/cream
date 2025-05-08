@@ -4,7 +4,6 @@ import Roles from '../common/Roles'
 import CollegeProfile from './Colleges/CollegeProfile'
 import StudentsList from './Students/StudentsList';
 import CompanyCollegeList from './Companies/CompanyCollegeList';
-
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
@@ -16,7 +15,6 @@ const ChangePassword = React.lazy(() => import('../pages/ChangePassword'));
 const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
 const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssessment'));
 const CollegeCourseStudentResults = React.lazy(() => import('../Results/AdminResults'));
-
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
 const CompanyList = React.lazy(() => import('./Companies/CompanyList'));
@@ -26,6 +24,9 @@ const QuestionPaper = React.lazy(() => import('../Assessments/QuestionPaper'));
 const Results = React.lazy(() => import('../Assessments/Results'));
 const TpoAssessment = React.lazy(() => import('../Assessments/TpoAssessment'));
 const RecruiterAssessmentResults = React.lazy(() => import('../Results/CompanyResult'));
+const AdminCollegeDetails = React.lazy(() => import('./Colleges/AdminCollegeDetails'));
+const StudentUpdate = React.lazy(() => import('./Students/StudentUpdate'));
+
 
 
 const routes = [
@@ -46,10 +47,17 @@ const routes = [
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 
-  },
-  
+  },  
   { 
-    path: '/dashboard/company-colleges', 
+    path: '/dashboard/student-update', 
+    name: 'StudentUpdate', 
+    element: StudentUpdate, 
+    requiredRoles: [
+      Roles.VIEW_ROLE,
+    ] 
+  },
+  { 
+    path: '/dashboard/student-update', 
     name: 'company companies', 
     element: CompanyCollegeList, 
     requiredRoles: [
@@ -76,6 +84,14 @@ const routes = [
     path: '/dashboard/colleges-list', 
     name: 'course category list', 
     element:CollegeList, 
+    requiredRoles: [
+      Roles.VIEW_ROLE,
+    ] 
+  },
+  { 
+    path: '/dashboard/colleges-details/:collegeId', 
+    name: 'course college details', 
+    element:AdminCollegeDetails, 
     requiredRoles: [
       Roles.VIEW_ROLE,
     ] 
