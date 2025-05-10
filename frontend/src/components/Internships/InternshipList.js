@@ -106,7 +106,7 @@ const InternshipList = () => {
       sortable: true,
       wrap: true,
       style: {
-        minWidth: "200px",
+        minWidth: "100px",
         whiteSpace: "normal",
         wordBreak: "break-word",
       },
@@ -121,11 +121,7 @@ const InternshipList = () => {
       selector: (row) => row.job_location,
       sortable: true,
     },
-    {
-      name: "Qualification",
-      selector: (row) => row.qualification,
-      sortable: true,
-    },
+    
     {
       name: "Salary",
       selector: (row) => row.salary,

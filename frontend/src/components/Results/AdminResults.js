@@ -1,6 +1,24 @@
 import React, { useEffect, useState } from "react";
+import {
+  CContainer,
+  CTooltip,
+  CSpinner,
+  CButton,
+  CFormInput,
+  CRow,
+  CCol,
+} from "@coreui/react";
+import CIcon from "@coreui/icons-react";
+import {
+  cilPrint,
+  cilDescription,
+} from "@coreui/icons";
+import { CSVLink } from "react-csv";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import DataTable from "react-data-table-component";
+import * as XLSX from "xlsx";
 import axiosInstance from "../../utils/axiosInstance";
-import { ChevronDown } from "lucide-react";
 
 const AssessmentResults = () => {
   const [assessments, setAssessments] = useState([]);
@@ -8,42 +26,32 @@ const AssessmentResults = () => {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Fetch list of assessments on mount
   useEffect(() => {
     axiosInstance
       .get("/api/students/college-assessment-results/")
       .then((res) => {
-        const assessmentsData = res.data;
-        setAssessments(assessmentsData);
-  
-        if (assessmentsData.length > 0) {
-          const latestAssessment = assessmentsData[0]; // Assuming first one is the latest
-          setSelectedAssessmentId(latestAssessment.id);
-          fetchAssessmentResults(latestAssessment.id);
+        setAssessments(res.data);
+        if (res.data.length > 0) {
+          setSelectedAssessmentId(res.data[0].id);
+          fetchAssessmentResults(res.data[0].id);
         }
       })
-      .catch((err) => {
-        console.error("Error fetching assessments", err);
-      });
+      .catch((err) => console.error("Error fetching assessments", err));
   }, []);
-  
 
   const fetchAssessmentResults = (assessmentId) => {
     setLoading(true);
     axiosInstance
       .get(`/api/students/college-assessment-results/assessment/${assessmentId}/`)
       .then((res) => {
-        setResults(Array.isArray(res.data) ? res.data : []);
+        setResults(res.data);
         setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching results", err);
-        setResults([]);
         setLoading(false);
       });
   };
-  console.log(results);
-  
 
   const handleSelectChange = (e) => {
     const id = e.target.value;
@@ -52,79 +60,94 @@ const AssessmentResults = () => {
     else setResults([]);
   };
 
+  const exportPDF = () => {
+    const doc = new jsPDF();
+    doc.text("Assessment Results", 14, 10);
+    const tableColumn = ["#", "Reg. No", "Student Name", "Company", "College", "Course", "Score", "Percentage"];
+    const tableRows = results.map((result, index) => [
+      index + 1,
+      result.regnumber,
+      result.student_name,
+      result.company || "-",
+      result.college || "-",
+      result.course || "-",
+      result.score,
+      result.percentage + "%"
+    ]);
+    autoTable(doc, {
+      head: [tableColumn],
+      body: tableRows,
+      startY: 20,
+    });
+    doc.save("assessment_results.pdf");
+  };
+
+  const exportToExcel = () => {
+    const worksheet = XLSX.utils.json_to_sheet(results);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Assessment Results");
+    XLSX.writeFile(workbook, "assessment_results.xlsx");
+  };
+
+  const columns = [
+    { name: "#", selector: (row, index) => index + 1, width: "60px" },
+    { name: "Reg. No", selector: (row) => row.regnumber, sortable: true },
+    { name: "Student Name", selector: (row) => row.student_name, sortable: true },
+    { name: "Company", selector: (row) => row.company || "-", sortable: true },
+    { name: "College", selector: (row) => row.college || "-", sortable: true },
+    { name: "Course", selector: (row) => row.course || "-", sortable: true },
+    { name: "Score", selector: (row) => row.score, sortable: true },
+    { name: "Percentage", selector: (row) => row.percentage + "%", sortable: true },
+  ];
+
   return (
-    <div className="container mx-auto p-4">
-      <h2 className="text-2xl font-semibold mb-4">Assessment Results</h2>
+    <CContainer fluid className="p-3 bg-light">
+      <CRow className="mb-3">
+        <CCol md={4}>
+          <select
+            value={selectedAssessmentId}
+            onChange={handleSelectChange}
+            className="form-select"
+          >
+            <option value="">-- Select Assessment --</option>
+            {assessments.map((assessment) => (
+              <option key={assessment.id} value={assessment.id}>
+                {assessment.title}
+              </option>
+            ))}
+          </select>
+        </CCol>
+        <CCol md={8} className="d-flex gap-2 justify-content-end">
+          <CSVLink data={results} filename={"assessment_results.csv"} className="btn btn-success">
+            CSV
+          </CSVLink>
+          <CButton color="info" onClick={exportToExcel}>Excel</CButton>
+          <CButton color="danger" onClick={exportPDF}>
+            <CIcon icon={cilDescription} className="me-1" />
+            PDF
+          </CButton>
+          <CButton color="secondary" onClick={() => window.print()}>
+            <CIcon icon={cilPrint} className="me-1" />
+            Print
+          </CButton>
+        </CCol>
+      </CRow>
 
-    
-<div className="mb-6 max-w-md">
-  <label className="block mb-2 text-lg font-semibold text-gray-800">
-    Select Assessment
-  </label>
-  <div className="relative">
-    <select
-      value={selectedAssessmentId}
-      onChange={handleSelectChange}
-      className="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-4 py-3 pr-10 text-gray-700 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-    >
-      <option value="">-- Select Assessment --</option>
-      {assessments.map((assessment) => (
-        <option key={assessment.id} value={assessment.id}>
-          {assessment.title}
-        </option>
-      ))}
-    </select>
-    <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-      <ChevronDown size={20} />
-    </div>
-  </div>
-</div>
-
-
-      {loading && <p>Loading results...</p>}
-
-      {!loading && results.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="py-2 px-4 border">#</th>
-                <th className="border px-4 py-2 text-left">Reg. No</th>
-                <th className="py-2 px-4 border">Student Name</th>
-                {/* <th className="py-2 px-4 border">Email</th> */}
-                <th className="py-2 px-4 border">Company Name</th>
-                <th className="py-2 px-4 border">College Name</th>
-                <th className="py-2 px-4 border">Course</th>
-                
-                <th className="py-2 px-4 border">Score</th>
-                <th className="py-2 px-4 border">Percentage</th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.map((result, index) => (
-                <tr key={index} className="text-center">
-                  <td className="py-2 px-4 border">{index + 1}</td>
-                  <td className="border px-4 py-2">{result.regnumber}</td>
-                  <td className="py-2 px-4 border">{result.student_name}</td>
-                  {/* <td className="py-2 px-4 border">{result.student_email}</td> */}
-                  <td className="py-2 px-4 border">{result.company || "-"}</td>
-                  <td className="py-2 px-4 border">{result.college || "-"}</td>
-                  <td className="py-2 px-4 border">{result.course || "-"}</td>
-                  <td className="py-2 px-4 border">{result.score}</td>
-                  <td className="py-2 px-4 border">{result.percentage}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {loading ? (
+        <div className="d-flex justify-content-center p-4">
+          <CSpinner color="primary" />
         </div>
+      ) : (
+        <DataTable
+          columns={columns}
+          data={results}
+          highlightOnHover
+          striped
+          responsive
+          pagination
+        />
       )}
-
-      {!loading && selectedAssessmentId && results.length === 0 && (
-        <p className="text-gray-500 mt-4">
-          No results found for this assessment.
-        </p>
-      )}
-    </div>
+    </CContainer>
   );
 };
 

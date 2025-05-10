@@ -19,6 +19,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
     companyid: "",
     company_type: "",
     business: "",
+    description: "", // added description
     address: "",
     city: "",
     state: "",
@@ -90,6 +91,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
         companyid: "",
         company_type: "",
         business: "",
+        description: "",
         address: "",
         city: "",
         state: "",
@@ -133,7 +135,24 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
                 />
               </div>
             ))}
+
+            {/* Description field */}
+            <div className="mb-3">
+              <label htmlFor="description">Description</label>
+              <CFormInput
+                component="textarea"
+                rows={3}
+                name="description"
+                value={company.description}
+                onChange={handleChange}
+                placeholder="Enter company description"
+                required
+                feedbackInvalid="Please provide a valid description."
+                invalid={validated && !!errors.description}
+              />
+            </div>
           </CCol>
+
           <CCol md={6}>
             {["state", "recruiter", "mobile", "recruiter_email"].map((field) => (
               <div className="mb-3" key={field}>
@@ -150,6 +169,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
                 />
               </div>
             ))}
+
             <div className="mb-3">
               <CFormInput type="file" name="logo" onChange={handleFileChange} />
               {company.logo && (
