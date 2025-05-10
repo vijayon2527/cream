@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import axiosInstance from '../../utils/axiosInstance';
+import { CSVLink } from 'react-csv';
+import { CButton, CFormInput } from '@coreui/react';
+import { cilDescription, cilPrint } from '@coreui/icons';
+import CIcon from "@coreui/icons-react";
+import { jsPDF } from 'jspdf';
+import * as XLSX from 'xlsx';
 
 const RecruiterAssessmentResults = () => {
   const [assessments, setAssessments] = useState([]);
@@ -34,8 +40,6 @@ const RecruiterAssessmentResults = () => {
         setLoadingResults(false);
       });
   };
-  console.log(results);
-  
 
   const handleBack = () => {
     setSelectedAssessment(null);
@@ -48,11 +52,62 @@ const RecruiterAssessmentResults = () => {
     return combined.includes(searchTerm.toLowerCase());
   });
 
+  const exportToExcel = () => {
+    const ws = XLSX.utils.json_to_sheet(filteredResults);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Results");
+    XLSX.writeFile(wb, "results.xlsx");
+  };
+
+  const exportPDF = () => {
+    const doc = new jsPDF();
+    doc.autoTable({ html: '#assessment-results-table' });
+    doc.save('results.pdf');
+  };
+
+  const printTable = () => {
+    const printWindow = window.open('', '', 'height=600,width=800');
+    printWindow.document.write('<html><head><title>Print Results</title></head><body>');
+    printWindow.document.write(document.getElementById('assessment-results-table').outerHTML);
+    printWindow.document.write('</body></html>');
+    printWindow.document.close();
+    printWindow.print();
+  };
+
   return (
     <div className="p-6 max-w-6xl mx-auto">
+      <div className="d-flex justify-content-between mb-4 align-items-center">
+        <div className="d-flex gap-3">
+          <CSVLink
+            data={filteredResults}
+            filename={"results.csv"}
+            className="btn btn-success"
+          >
+            CSV
+          </CSVLink>
+          <CButton color="info" onClick={exportToExcel}>
+            Excel
+          </CButton>
+          <CButton color="danger" onClick={exportPDF}>
+            <CIcon icon={cilDescription} className="me-2" />
+            PDF
+          </CButton>
+          <CButton color="secondary" onClick={printTable}>
+            <CIcon icon={cilPrint} className="me-2" />
+            Print
+          </CButton>
+        </div>
+        <CFormInput
+          type="text"
+          placeholder="Search by student, email, college, course, or score"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-50"
+        />
+      </div>
+
       {!selectedAssessment ? (
         <>
-          <h2 className="text-2xl font-bold mb-6 text-gray-800">Recruiter Assessments Results</h2>
           <table className="w-full border border-gray-300 shadow-sm rounded-lg overflow-hidden">
             <thead className="bg-gray-100">
               <tr>
@@ -85,37 +140,19 @@ const RecruiterAssessmentResults = () => {
         </>
       ) : (
         <>
-          {/* Back Link */}
           <div className="mb-2">
-            <button className="btn btn-secondary mb-4" onClick={() => setSelectedAssessment(null)}>
-                      ⬅ Back to Assessments
-                    </button>
+            <button className="btn btn-secondary mb-4" onClick={handleBack}>
+              ⬅ Back to Assessments
+            </button>
           </div>
-
-          {/* Header and Search */}
-          <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-4 gap-3">
-            <h3 className="text-xl font-semibold text-gray-800">
-              Students Who Attempted: <span className="text-blue-700">{selectedAssessmentTitle}</span>
-            </h3>
-
-            <input
-              type="text"
-              placeholder="Search by student, email, college, course, or score"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="border px-3 py-2 rounded shadow-sm focus:ring-2 focus:ring-blue-200 w-full md:w-96"
-            />
-          </div>
-
-          {/* Results Table */}
           {loadingResults ? (
             <p>Loading results...</p>
           ) : results.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="w-full border border-gray-300 shadow-sm rounded">
+              <table className="w-full border border-gray-300 shadow-sm rounded" id="assessment-results-table">
                 <thead className="bg-gray-100">
                   <tr>
-                  <th className="border px-4 py-2 text-left">Reg. No</th>
+                    <th className="border px-4 py-2 text-left">Reg. No</th>
                     <th className="border px-4 py-2 text-left">Student</th>
                     <th className="border px-4 py-2 text-left">Email</th>
                     <th className="border px-4 py-2 text-left">College</th>
@@ -128,7 +165,7 @@ const RecruiterAssessmentResults = () => {
                   {filteredResults.map((result, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="border px-4 py-2">{result.regnumber}</td>
-                        <td className="border px-4 py-2">{result.student_name}</td>
+                      <td className="border px-4 py-2">{result.student_name}</td>
                       <td className="border px-4 py-2">{result.student_email}</td>
                       <td className="border px-4 py-2">{result.college}</td>
                       <td className="border px-4 py-2">{result.course}</td>

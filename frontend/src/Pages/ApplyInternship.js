@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axiosInstance from '../utils/axiosInstance';
 import { toast } from 'react-toastify';
 
-const notify = (msg) => toast(msg);
+const notify = (msg) => toast.error(msg);  // Show error as toast
 
 const ApplyInternship = () => {
   const { internshipId } = useParams();
@@ -18,11 +18,12 @@ const ApplyInternship = () => {
   });
 
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     axiosInstance
-      .get(`http://127.0.0.1:8000/api/internships/${internshipId}/`)
+      .get(`/api/internships/${internshipId}/`)
       .then((res) => setInternship(res.data))
       .catch((err) => console.error(err));
   }, [internshipId]);
@@ -88,6 +89,7 @@ const ApplyInternship = () => {
     e.preventDefault();
     if (!validateForm()) return;
 
+    setSubmitting(true);
     const submissionData = new FormData();
     for (let key in formData) {
       submissionData.append(key, formData[key]);
@@ -98,11 +100,21 @@ const ApplyInternship = () => {
       await axiosInstance.post('/api/companies/companies/applicants/', submissionData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      notify('Application submitted successfully!');
+      toast.success('Application submitted successfully!');
       navigate('/internships');
     } catch (error) {
-      alert('Error submitting application.');
-      console.error(error);
+      if (error.response && error.response.data) {
+        const backendErrors = error.response.data;
+        if (typeof backendErrors === 'string') {
+          notify(backendErrors);
+        } else {
+          Object.values(backendErrors).flat().forEach((msg) => notify(msg));
+        }
+      } else {
+        notify('Something went wrong. Please try again.');
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -110,7 +122,7 @@ const ApplyInternship = () => {
 
   return (
     <div className="container" style={{ maxWidth: '600px', marginTop: '30px' }}>
-      <h2 className="mb-4">Apply for: {internship.job_title}</h2>
+      <h2 className="mb-4">Apply for Intership: {internship.job_title}</h2>
       <form onSubmit={handleSubmit} encType="multipart/form-data">
         <div className="mb-3">
           <label>First Name</label>
@@ -184,8 +196,8 @@ const ApplyInternship = () => {
           {errors.resume && <small className="text-danger">{errors.resume}</small>}
         </div>
 
-        <button type="submit" className="btn btn-primary w-100">
-          Submit Application
+        <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
+          {submitting ? 'Submitting...' : 'Submit Application'}
         </button>
       </form>
     </div>

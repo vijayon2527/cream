@@ -18,7 +18,7 @@ import axiosInstance from "../../../utils/axiosInstance";
 import { toast } from "react-toastify";
 import DataTable from "react-data-table-component";
 
-const InternshipList = () => {
+const SuperAdminInternshipList = () => {
   const [internships, setInternships] = useState([]);
   const [filteredInternships, setFilteredInternships] = useState([]);
   const [search, setSearch] = useState("");
@@ -155,4 +155,4 @@ const InternshipList = () => {
   );
 };
 
-export default InternshipList;
+export default SuperAdminInternshipList;

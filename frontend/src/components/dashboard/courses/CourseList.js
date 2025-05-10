@@ -46,6 +46,7 @@ const CourseList = () => {
       setLoading(true);
       try {
         const response = await axiosInstance.get("/api/courses/courses/");
+        const sortedCourses = response.data.sort((a, b) => b.id - a.id);
         setCourses(response.data);
         setFilteredCourses(response.data);
       } catch (error) {
@@ -69,9 +70,9 @@ const CourseList = () => {
   }, [search, courses]);
 
   const handleCourseCreated = (newCourse) => {
-    const updated = [newCourse, ...courses];
-    setCourses(updated);
-    setFilteredCourses(updated);
+    // Add the new course at the top without sorting
+    setCourses((prevCourses) => [newCourse, ...prevCourses]);
+    setFilteredCourses((prevCourses) => [newCourse, ...prevCourses]);
   };
 
   const handleCourseUpdated = (updatedCourse) => {

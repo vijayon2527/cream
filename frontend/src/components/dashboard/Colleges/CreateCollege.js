@@ -16,6 +16,9 @@ import { cilEducation, cilPhone, cilEnvelopeOpen, cilImage, cilLocationPin } fro
 import CIcon from "@coreui/icons-react";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../utils/axiosInstance";
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
+
 
 const notify = (message) => toast(message);
 
@@ -45,6 +48,8 @@ const CreateCollege = ({ onCollegeCreated, onClose }) => {
   const [error, setError] = useState("");
   const [validated, setValidated] = useState(false);
   const [courseList, setCourseList] = useState([]); // Store available courses
+  const [errors, setErrors] = useState({});
+
 
   // ✅ Fetch courses from API
   useEffect(() => {
@@ -265,13 +270,22 @@ const CreateCollege = ({ onCollegeCreated, onClose }) => {
 
         {/* Brief */}
         <div className="mb-3">
-          <CFormTextarea
-            placeholder="Brief about the college"
-            name="brief"
+          <ReactQuill
+            theme="snow"
             value={college.brief}
-            onChange={handleChange}
-            required
+            onChange={(content) =>
+              setCollege((prev) => ({
+                ...prev,
+                brief: content,
+              }))
+            }
+            className={errors["brief"] ? "is-invalid" : ""}
           />
+          {errors["brief"] && (
+            <div className="invalid-feedback d-block">
+              {errors["brief"]}
+            </div>
+          )}
         </div>
         </CCol>
         <CCol md={6}>

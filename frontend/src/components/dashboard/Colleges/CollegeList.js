@@ -1,12 +1,13 @@
+import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import {
   CContainer,
   CTooltip,
-  CSpinner,
   CButton,
   CFormInput,
   CRow,
   CCol,
+  CSpinner,
 } from "@coreui/react";
 import CIcon from "@coreui/icons-react";
 import { cilUserPlus, cilPen, cilTrash, cilPrint, cilDescription } from "@coreui/icons";
@@ -34,6 +35,7 @@ const CollegeList = () => {
       setLoading(true);
       try {
         const response = await axiosInstance.get("api/instutions/colleges/");
+        const sortedColleges = response.data.sort((a, b) => b.id - a.id);
         setColleges(response.data);
         setFilteredColleges(response.data);
       } catch (error) {
@@ -54,7 +56,6 @@ const CollegeList = () => {
     );
     setFilteredColleges(filtered);
   }, [search, colleges]);
-  
 
   const handleCollegeCreated = (newCollege) => {
     const updated = [newCollege, ...colleges];
@@ -68,7 +69,6 @@ const CollegeList = () => {
     XLSX.utils.book_append_sheet(workbook, worksheet, "Colleges");
     XLSX.writeFile(workbook, "college_list.xlsx");
   };
-
 
   const handleCollegeUpdated = (updatedCollege) => {
     const updated = colleges.map((college) =>
@@ -101,8 +101,28 @@ const CollegeList = () => {
       width: "60px",
     },
     {
+      name: "Logo",
+      selector: (row) => (
+        <img
+          src={row.logo} // Assuming the college logo is stored in 'logo' field
+          alt={`${row.college} logo`}
+          style={{ width: "40px", height: "40px", objectFit: "cover", borderRadius: "4px" }}
+        />
+      ),
+      width: "70px",
+      center: true,
+    },
+    {
       name: "Name",
-      selector: (row) => row.college,
+      selector: (row) => (
+        <Link
+          to={`/dashboard/colleges-details/${row.id}`} // Correct route to college profile
+          className="text-decoration-none text-primary"
+          style={{ cursor: "pointer" }}
+        >
+          {row.college}
+        </Link>
+      ),
       sortable: true,
       wrap: true,
       style: {
@@ -164,9 +184,10 @@ const CollegeList = () => {
     const doc = new jsPDF();
     doc.text("College List", 14, 10);
 
-    const tableColumn = ["#", "Name", "College ID", "Type", "University", "City", "District"];
+    const tableColumn = ["#", "Logo", "Name", "College ID", "Type", "University", "City", "District"];
     const tableRows = filteredColleges.map((college, i) => [
       i + 1,
+      college.logo,
       college.college,
       college.collegeid,
       college.collegetype,
@@ -218,7 +239,7 @@ const CollegeList = () => {
           </CButton>
           <CButton color="danger" onClick={exportPDF}>
             <CIcon icon={cilDescription} className="me-1" />
-             PDF
+            PDF
           </CButton>
           <CButton color="secondary" onClick={printTable}>
             <CIcon icon={cilPrint} className="me-1" />
@@ -232,11 +253,6 @@ const CollegeList = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <CTooltip content="Add a College" placement="top">
-            <CButton color="primary" onClick={() => openModal("create")} className="mb-3 float-end">
-              <CIcon icon={cilUserPlus} />
-            </CButton>
-          </CTooltip>
         </CCol>
       </CRow>
 
@@ -266,28 +282,25 @@ const CollegeList = () => {
           update: "Update College",
           delete: "Delete College",
         }[modalAction]}
-        size={modalAction === "create" || modalAction === "update" ? "lg" : ""}
       >
         {modalAction === "create" && (
           <CreateCollege
             onCollegeCreated={handleCollegeCreated}
-            onClose={closeModal}
-            colleges={colleges}
+            closeModal={closeModal}
           />
         )}
         {modalAction === "update" && (
           <CollegeUpdate
-            collegeId={selectedCollege?.id}
-            onClose={closeModal}
+            college={selectedCollege}
             onCollegeUpdated={handleCollegeUpdated}
-            colleges={colleges}
+            closeModal={closeModal}
           />
         )}
         {modalAction === "delete" && (
           <CollegeDeleteConfirm
             college={selectedCollege}
-            onClose={closeModal}
-            removeCollege={handleCollegeDeleted}
+            onCollegeDeleted={handleCollegeDeleted}
+            closeModal={closeModal}
           />
         )}
       </Modal>

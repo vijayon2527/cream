@@ -1,10 +1,7 @@
 // import { element } from 'prop-types'
 import React from 'react'
 import Roles from '../common/Roles'
-import CollegeProfile from './Colleges/CollegeProfile'
-import StudentsList from './Students/StudentsList';
-import CompanyCollegeList from './Companies/CompanyCollegeList';
-import Applications from '../Internships/Applications';
+
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const TpoDashboard = React.lazy(() => import('../Institutions/TpoDashboard'))
@@ -19,11 +16,13 @@ const ChangePassword = React.lazy(() => import('../pages/ChangePassword'));
 const NotificationsPage = React.lazy(() => import('../Assessments/NotificationPage'));
 const StudentAssessments = React.lazy(() => import('../Assessments/StudentAssessment'));
 const CollegeCourseStudentResults = React.lazy(() => import('../Results/AdminResults'));
-const SuperAdminCompanyDetail = React.lazy(() => import('./Companies/SuperAdminCompanyDetail'));
 const CollegeDetail = React.lazy(() => import('./Colleges/CollegeDetails'));
 const CollegeProfileUpdate = React.lazy(() => import('./Colleges/CollegeProfile'));
-const InternShipsList = React.lazy(() => import('./Colleges/InternShipsList'));
+const InternShipsList = React.lazy(() => import('./Colleges/TpoInternShipsList'));
 const InternshipList = React.lazy(() => import('../Internships/InternshipList'));
+const ApplicantDetail = React.lazy(() => import('../Internships/ApplicantDetail'));
+const StudentProfile = React.lazy(() => import('../Assessments/StudentProfile'));
+const SuperCompanyDetails = React.lazy(() => import('./Companies/SuperAdminCompanyDetail'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -34,15 +33,24 @@ const QuestionPaper = React.lazy(() => import('../Assessments/QuestionPaper'));
 const Results = React.lazy(() => import('../Assessments/Results'));
 const TpoAssessment = React.lazy(() => import('../Assessments/TpoAssessment'));
 const RecruiterAssessmentResults = React.lazy(() => import('../Results/CompanyResult'));
-const SuperAdminInternship = React.lazy(() => import ( './Companies/SuperAdminInternship'))
-const SuperAdminApplications = React.lazy(() => import ( './Companies/SuperAdminApplications'))
+const AdminCollegeDetails = React.lazy(() => import('./Colleges/AdminCollegeDetails'));
+const StudentsList = React.lazy(() => import('./Students/StudentsList'));
+const CompanyCollegeList = React.lazy(() => import('./Companies/CompanyCollegeList'));
+const Applications = React.lazy(() => import('../Internships/Applications'));
+const TopInternships = React.lazy(() => import('./Colleges/TpoInternShipsList'));
+const CompanyProfileUpdate = React.lazy(() => import('./Companies/CompanyProfileUpdate'));
+const CompanyDetails = React.lazy(() => import('./Companies/SuperAdminCompanyDetail'));
+const AdminApplicantList = React.lazy(() => import('./Companies/SuperAdminApplications'));
+const SuperAdminInternshipList = React.lazy(() => import('./Companies/SuperAdminInternship'));
+const StudentUpdate = React.lazy(() => import('./Students/StudentUpdate'));
+
 
 
 const routes = [
   { path: '/', exact: true, name: 'Home' },
-  { path: '/dashboard', name: 'Dashboard', element: Dashboard },
-  { path: '/tpodashboard', name: 'Dashboard', element: TpoDashboard },
-  { path: '/recruiterdashboard', name: 'Dashboard', element: RecruiterDashboard },
+  { path: '/admindashboard', name: 'Dashboard', element: Dashboard },
+  { path: '/tpodashboard', name: 'TpoDashboard', element: TpoDashboard },
+  { path: '/recruiterdashboard', name: 'CompanyDashboard', element: RecruiterDashboard },
   { 
     path: '/dashboard/users-list/', 
     name: 'UserList', 
@@ -60,24 +68,23 @@ const routes = [
     ] 
   },
   { 
-    path: '/dashboard/Superadminapplications', 
-    name: 'SuperAdmin Applications', 
-    element: SuperAdminApplications, 
+    path: '/dashboard/company-details/:companyId', 
+    name: 'companies list', 
+    element: SuperCompanyDetails, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 
-  },
+  },  
   { 
-    path: '/dashboard/superadmininternship', 
-    name: 'Super Admin Internship', 
-    element:SuperAdminInternship, 
+    path: '/dashboard/student-update', 
+    name: 'StudentUpdate', 
+    element: StudentUpdate, 
     requiredRoles: [
-      Roles.VIEW_DEPARTMENT,
+      Roles.VIEW_ROLE,
     ] 
   },
-  
   { 
-    path: '/dashboard/company-colleges', 
+    path: '/dashboard/student-update', 
     name: 'company companies', 
     element: CompanyCollegeList, 
     requiredRoles: [
@@ -88,6 +95,14 @@ const routes = [
     path: '/dashboard/companies-profile', 
     name: 'companies profile', 
     element: CompanyProfile, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  { 
+    path: '/dashboard/companies-profile-update', 
+    name: 'companies-profile', 
+    element: CompanyProfileUpdate, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 
@@ -104,6 +119,14 @@ const routes = [
     path: '/dashboard/colleges-list', 
     name: 'course category list', 
     element:CollegeList, 
+    requiredRoles: [
+      Roles.VIEW_ROLE,
+    ] 
+  },
+  { 
+    path: '/dashboard/colleges-details/:collegeId', 
+    name: 'course college details', 
+    element:AdminCollegeDetails, 
     requiredRoles: [
       Roles.VIEW_ROLE,
     ] 
@@ -175,9 +198,57 @@ const routes = [
   ] 
 },
 {
+  path: '/dashboard/tpo-internships', 
+  name: 'Internship', 
+  element:TopInternships, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
   path: '/dashboard/applications', 
   name: 'Applications', 
   element:Applications, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/company-colleges', 
+  name: 'Applications', 
+  element:CompanyCollegeList, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: 'dashboard/company-details/:id', 
+  name: 'company details', 
+  element:CompanyDetails, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/applicant-details/:id', 
+  name: 'Applicant Detail', 
+  element:ApplicantDetail, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/superadmin-applicants', 
+  name: 'Superadmin Applicants', 
+  element:AdminApplicantList, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/superadmin-internships', 
+  name: 'internships', 
+  element:SuperAdminInternshipList, 
   requiredRoles: [
     Roles.VIEW_ROLE,
   ] 
@@ -226,16 +297,16 @@ const routes = [
 
 {
   path: '/dashboard/student-assessment',
-  name: 'Student Assessment',
+  name: 'Assessment',
   element: StudentAssessments,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]
 },
 {
-  path: '/dashboard/company-details/:companyId',
-  name: 'Company Detail',
-  element: SuperAdminCompanyDetail,
+  path: '/dashboard/student-profile',
+  name: 'Profile',
+  element: StudentProfile,
   requiredRoles: [
     Roles.VIEW_ROLE,
   ]

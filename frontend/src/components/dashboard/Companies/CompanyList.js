@@ -42,6 +42,7 @@ const CompanyList = () => {
       setLoading(true);
       try {
         const response = await axiosInstance.get("/api/companies/");
+        const sortedCompany = response.data.sort((a, b) => b.id - a.id);
         setCompanies(response.data);
       } catch (error) {
         console.error("Error fetching companies:", error);
@@ -114,6 +115,7 @@ const CompanyList = () => {
         ),
         sortable: true,
       },
+      
      
       {
         name: "Company ID",
