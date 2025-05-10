@@ -22,7 +22,6 @@ import axiosInstance from "../../../utils/axiosInstance";
 import Modal from "../../common/AGPModal";
 import DataTable from "react-data-table-component";
 
-
 const CollegeList = () => {
   const [colleges, setColleges] = useState([]);
   const [filteredColleges, setFilteredColleges] = useState([]);
@@ -102,6 +101,18 @@ const CollegeList = () => {
       width: "60px",
     },
     {
+      name: "Logo",
+      selector: (row) => (
+        <img
+          src={row.logo} // Assuming the college logo is stored in 'logo' field
+          alt={`${row.college} logo`}
+          style={{ width: "40px", height: "40px", objectFit: "cover", borderRadius: "4px" }}
+        />
+      ),
+      width: "70px",
+      center: true,
+    },
+    {
       name: "Name",
       selector: (row) => (
         <Link
@@ -173,9 +184,10 @@ const CollegeList = () => {
     const doc = new jsPDF();
     doc.text("College List", 14, 10);
 
-    const tableColumn = ["#", "Name", "College ID", "Type", "University", "City", "District"];
+    const tableColumn = ["#", "Logo", "Name", "College ID", "Type", "University", "City", "District"];
     const tableRows = filteredColleges.map((college, i) => [
       i + 1,
+      college.logo,
       college.college,
       college.collegeid,
       college.collegetype,
@@ -274,21 +286,21 @@ const CollegeList = () => {
         {modalAction === "create" && (
           <CreateCollege
             onCollegeCreated={handleCollegeCreated}
-            onClose={closeModal}
+            closeModal={closeModal}
           />
         )}
         {modalAction === "update" && (
           <CollegeUpdate
-            collegeId={selectedCollege?.id}
-            onClose={closeModal}
+            college={selectedCollege}
             onCollegeUpdated={handleCollegeUpdated}
+            closeModal={closeModal}
           />
         )}
         {modalAction === "delete" && (
           <CollegeDeleteConfirm
             college={selectedCollege}
-            onClose={closeModal}
-            removeCollege={handleCollegeDeleted}
+            onCollegeDeleted={handleCollegeDeleted}
+            closeModal={closeModal}
           />
         )}
       </Modal>

@@ -28,14 +28,8 @@ const AppHeaderDropdown = () => {
       </CDropdownToggle>
       <CDropdownMenu className="pt-0" placement="bottom-end">
         <CDropdownHeader className="bg-body-secondary fw-semibold mb-2">Account</CDropdownHeader>
-        <CDropdownItem>
-          <Link to="/dashboard/users-profile" style={{ textDecoration: 'none', color: 'black' }}>
-            <CIcon icon={cilUser} className="me-2" />
-            Profile
-          </Link>
-        </CDropdownItem>
         <CDropdownDivider />
-        <CDropdownItem href="dashboard/change-password/">
+        <CDropdownItem href="/dashboard/changepassword">
           <CIcon icon={cilLockLocked} className="me-2" />
           Change Password
         </CDropdownItem>

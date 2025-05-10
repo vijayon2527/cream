@@ -24,7 +24,7 @@ const CompanyProfileDetail = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchCompanyData = async () => {
+    const fetchCompanyDetails = async () => {
       try {
         const response = await axiosInstance.get("api/companies/companies/profile/");
         if (response.data) {
@@ -35,7 +35,7 @@ const CompanyProfileDetail = () => {
       }
     };
 
-    fetchCompanyData();
+    fetchCompanyDetails();
   }, []);
 
   return (

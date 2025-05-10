@@ -4,14 +4,14 @@ import {
   CFormInput,
   CButton,
   CFormFeedback,
-  CFormTextarea,
   CContainer,
   CSpinner,
   CFormLabel,
 } from '@coreui/react';
 import { toast } from 'react-toastify';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 import axiosInstance from '../../../utils/axiosInstance';
-
 
 const notify = (message) => toast(message);
 
@@ -38,7 +38,7 @@ const CourseUpdate = ({ onCourseUpdated, courseId, onClose }) => {
           setFormData({
             courseName: response.data.name,
             courseCode: response.data.code,
-            courseHighlights: response.data.highlights,
+            courseHighlights: response.data.highlights || '',
             courseDate: response.data.date,
           });
         } catch (err) {
@@ -59,6 +59,13 @@ const CourseUpdate = ({ onCourseUpdated, courseId, onClose }) => {
     setFormErrors((prevState) => ({
       ...prevState,
       [name]: '',
+    }));
+  };
+
+  const handleQuillChange = (value) => {
+    setFormData((prevState) => ({
+      ...prevState,
+      courseHighlights: value,
     }));
   };
 
@@ -147,14 +154,14 @@ const CourseUpdate = ({ onCourseUpdated, courseId, onClose }) => {
 
         <div className="mb-3">
           <CFormLabel>Course Highlights</CFormLabel>
-          <CFormTextarea
-            rows={3}
-            placeholder="Enter course highlights"
-            name="courseHighlights"
+          <ReactQuill
+            theme="snow"
             value={formData.courseHighlights}
-            onChange={handleInputChange}
+            onChange={handleQuillChange}
+            placeholder="Enter course highlights"
           />
         </div>
+
         <CButton type="submit" color="info" className="w-100" disabled={isLoading}>
           {isLoading ? <CSpinner size="sm" /> : 'Update Course'}
         </CButton>

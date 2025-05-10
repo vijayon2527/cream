@@ -1,16 +1,8 @@
 // import { element } from 'prop-types'
 import React from 'react'
 import Roles from '../common/Roles'
-import CollegeProfile from './Colleges/CollegeProfile'
-import StudentsList from './Students/StudentsList';
-import CompanyCollegeList from './Companies/CompanyCollegeList';
-<<<<<<< HEAD
-=======
-import Applications from '../Internships/Applications';
-import TopInternships from './Colleges/TpoInternShipsList';
-import CompanyProfileUpdate from './Companies/CompanyProfileUpdate';
 
->>>>>>> fb0bb8e8c22600a2c6af4e79c29665c628dd6bf0
+
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const TpoDashboard = React.lazy(() => import('../Institutions/TpoDashboard'))
 const RecruiterDashboard = React.lazy(() => import('../Companies/CompanyDashboard'))
@@ -30,6 +22,7 @@ const InternShipsList = React.lazy(() => import('./Colleges/TpoInternShipsList')
 const InternshipList = React.lazy(() => import('../Internships/InternshipList'));
 const ApplicantDetail = React.lazy(() => import('../Internships/ApplicantDetail'));
 const StudentProfile = React.lazy(() => import('../Assessments/StudentProfile'));
+const SuperCompanyDetails = React.lazy(() => import('./Companies/SuperAdminCompanyDetail'));
 
 const CollegeList = React.lazy(() => import('./Colleges/CollegeList'));
 const CourseList = React.lazy(() => import('./courses/CourseList'));
@@ -41,6 +34,14 @@ const Results = React.lazy(() => import('../Assessments/Results'));
 const TpoAssessment = React.lazy(() => import('../Assessments/TpoAssessment'));
 const RecruiterAssessmentResults = React.lazy(() => import('../Results/CompanyResult'));
 const AdminCollegeDetails = React.lazy(() => import('./Colleges/AdminCollegeDetails'));
+const StudentsList = React.lazy(() => import('./Students/StudentsList'));
+const CompanyCollegeList = React.lazy(() => import('./Companies/CompanyCollegeList'));
+const Applications = React.lazy(() => import('../Internships/Applications'));
+const TopInternships = React.lazy(() => import('./Colleges/TpoInternShipsList'));
+const CompanyProfileUpdate = React.lazy(() => import('./Companies/CompanyProfileUpdate'));
+const CompanyDetails = React.lazy(() => import('./Companies/SuperAdminCompanyDetail'));
+const AdminApplicantList = React.lazy(() => import('./Companies/SuperAdminApplications'));
+const SuperAdminInternshipList = React.lazy(() => import('./Companies/SuperAdminInternship'));
 const StudentUpdate = React.lazy(() => import('./Students/StudentUpdate'));
 
 
@@ -62,6 +63,14 @@ const routes = [
     path: '/dashboard/companies-list', 
     name: 'companies list', 
     element: CompanyList, 
+    requiredRoles: [
+      Roles.VIEW_DEPARTMENT,
+    ] 
+  },
+  { 
+    path: '/dashboard/company-details/:companyId', 
+    name: 'companies list', 
+    element: SuperCompanyDetails, 
     requiredRoles: [
       Roles.VIEW_DEPARTMENT,
     ] 
@@ -205,9 +214,41 @@ const routes = [
   ] 
 },
 {
+  path: '/dashboard/company-colleges', 
+  name: 'Applications', 
+  element:CompanyCollegeList, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: 'dashboard/company-details/:id', 
+  name: 'company details', 
+  element:CompanyDetails, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
   path: '/dashboard/applicant-details/:id', 
   name: 'Applicant Detail', 
   element:ApplicantDetail, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/superadmin-applicants', 
+  name: 'Superadmin Applicants', 
+  element:AdminApplicantList, 
+  requiredRoles: [
+    Roles.VIEW_ROLE,
+  ] 
+},
+{
+  path: '/dashboard/superadmin-internships', 
+  name: 'internships', 
+  element:SuperAdminInternshipList, 
   requiredRoles: [
     Roles.VIEW_ROLE,
   ] 

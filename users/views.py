@@ -274,11 +274,11 @@ class ProfilePictureView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
 
-class PasswordChangeView(APIView):
+    
+class PasswordChangeView(APIView):  
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
-        print("DEBUG: Reached PasswordChangeView POST")
         serializer = PasswordChangeSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             user = request.user

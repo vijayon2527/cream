@@ -64,7 +64,7 @@ const Navbar = () => {
             <NavLink to="/internships" className="nav-item nav-link" activeClassName="active">Internship</NavLink>
             <NavLink to="/contact" className="nav-item nav-link" activeClassName="active">Contact Us</NavLink>
           </div>
-          <NavLink className="btn btn-primary py-2 px-4 ml-auto d-none d-lg-block" to="/registration">
+          <NavLink className="btn btn-primary py-2 px-4 me-3 d-none d-lg-block" to="/registration">
             Login
           </NavLink>
         </div>
