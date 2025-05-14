@@ -145,29 +145,12 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
   return (
     <CContainer>
       <CForm onSubmit={handleFormSubmit} noValidate>
-        <CRow>
+       <CRow>
           {Object.keys(formData).map((field) => (
-            field !== 'courses' && field !== 'logoUrl' && (
+            field !== 'courses' && field !== 'logoUrl' && field !== 'brief' && (
               <CCol md="6" key={field} className="mb-3">
                 <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
-                {field === 'brief' || field === 'address' ? (
-                <div>
-                  <ReactQuill
-                    theme="snow"
-                    value={formData[field] || ''}
-                    onChange={(value) =>
-                      setFormData((prevState) => ({
-                        ...prevState,
-                        [field]: value,
-                      }))
-                    }
-                  />
-                  {formErrors[field] && (
-                    <div className="invalid-feedback d-block">{formErrors[field]}</div>
-                  )}
-                </div>
-              ) :
-              field === 'logo' ? (
+                {field === 'logo' ? (
                   <>
                     {formData.logoUrl && (
                       <div className="mb-2">
@@ -192,16 +175,22 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
             )
           ))}
 
-          {/* Course Selection */}
-          <CCol md="6" className="mb-3">
-            <CFormLabel>Courses</CFormLabel>
-            <CFormSelect multiple name="courses" value={formData.courses} onChange={handleCourseChange} required>
-              {courseList.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.name}
-                </option>
-              ))}
-            </CFormSelect>
+          {/* Brief Field - Displayed Separately */}
+          <CCol md="12" className="mb-3">
+            <CFormLabel>Brief</CFormLabel>
+            <ReactQuill
+              theme="snow"
+              value={formData.brief}
+              onChange={(value) =>
+                setFormData((prevState) => ({
+                  ...prevState,
+                  brief: value,
+                }))
+              }
+            />
+            {formErrors.brief && (
+              <div className="invalid-feedback d-block">{formErrors.brief}</div>
+            )}
           </CCol>
         </CRow>
 

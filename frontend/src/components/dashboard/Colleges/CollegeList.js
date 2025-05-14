@@ -94,100 +94,104 @@ const CollegeList = () => {
     setSelectedCollege(null);
   };
 
-  const columns = [
-    {
-      name: "#",
-      selector: (_, index) => index + 1,
-      width: "60px",
-    },
-    {
-      name: "Logo",
-      selector: (row) => (
+ const columns = [
+  {
+    name: "#",
+    selector: (_, index) => index + 1,
+    width: "60px",
+  },
+  {
+    name: "Logo",
+    selector: (row) => (
+      row.logo ? (
         <img
-          src={row.logo} // Assuming the college logo is stored in 'logo' field
-          alt={`${row.college} logo`}
-          style={{ width: "40px", height: "40px", objectFit: "cover", borderRadius: "4px" }}
+          src={row.logo}
+          alt={row.college}
+          style={{ width: "50px", height: "50px", borderRadius: "5px" }}
         />
-      ),
-      width: "70px",
-      center: true,
+      ) : (
+        <span>No Logo</span>
+      )
+    ),
+    sortable: false,
+    width: "70px",
+  },
+  {
+    name: "Name",
+    selector: (row) => (
+      <Link
+        to={`/dashboard/colleges-details/${row.id}`}
+        className="text-decoration-none text-primary"
+        style={{ cursor: "pointer" }}
+      >
+        {row.college}
+      </Link>
+    ),
+    sortable: true,
+    wrap: true,
+    style: {
+      minWidth: "200px",
+      whiteSpace: "normal",
+      wordBreak: "break-word",
     },
-    {
-      name: "Name",
-      selector: (row) => (
-        <Link
-          to={`/dashboard/colleges-details/${row.id}`} // Correct route to college profile
-          className="text-decoration-none text-primary"
-          style={{ cursor: "pointer" }}
-        >
-          {row.college}
-        </Link>
-      ),
-      sortable: true,
-      wrap: true,
-      style: {
-        minWidth: "200px",
-        whiteSpace: "normal",
-        wordBreak: "break-word",
-      },
-    },
-    {
-      name: "College ID",
-      selector: (row) => row.collegeid,
-      sortable: true,
-    },
-    {
-      name: "Type",
-      selector: (row) => row.collegetype,
-      sortable: true,
-    },
-    {
-      name: "University",
-      selector: (row) => row.university,
-      sortable: true,
-    },
-    {
-      name: "City",
-      selector: (row) => row.city,
-      sortable: true,
-    },
-    {
-      name: "District",
-      selector: (row) => row.district,
-      sortable: true,
-    },
-    {
-      name: "Actions",
-      cell: (row) => (
-        <>
-          <CIcon
-            icon={cilPen}
-            onClick={() => openModal("update", row)}
-            className="text-primary cursor-pointer me-2"
-            title="Update"
-          />
-          <CIcon
-            icon={cilTrash}
-            onClick={() => openModal("delete", row)}
-            className="text-danger cursor-pointer"
-            title="Delete"
-          />
-        </>
-      ),
-      ignoreRowClick: true,
-      allowOverflow: true,
-      button: true,
-    },
-  ];
+  },
+  {
+    name: "College ID",
+    selector: (row) => row.collegeid,
+    sortable: true,
+  },
+  {
+    name: "Type",
+    selector: (row) => row.collegetype,
+    sortable: true,
+  },
+  {
+    name: "University",
+    selector: (row) => row.university,
+    sortable: true,
+  },
+  {
+    name: "City",
+    selector: (row) => row.city,
+    sortable: true,
+  },
+  {
+    name: "District",
+    selector: (row) => row.district,
+    sortable: true,
+  },
+  {
+    name: "Actions",
+    cell: (row) => (
+      <>
+        <CIcon
+          icon={cilPen}
+          onClick={() => openModal("update", row)}
+          className="text-primary cursor-pointer me-2"
+          title="Update"
+        />
+        <CIcon
+          icon={cilTrash}
+          onClick={() => openModal("delete", row)}
+          className="text-danger cursor-pointer"
+          title="Delete"
+        />
+      </>
+    ),
+    ignoreRowClick: true,
+    allowOverflow: true,
+    button: true,
+  },
+];
+
 
   const exportPDF = () => {
     const doc = new jsPDF();
     doc.text("College List", 14, 10);
 
-    const tableColumn = ["#", "Logo", "Name", "College ID", "Type", "University", "City", "District"];
+    const tableColumn = ["#", "Name", "College ID", "Type", "University", "City", "District"];
     const tableRows = filteredColleges.map((college, i) => [
       i + 1,
-      college.logo,
       college.college,
       college.collegeid,
       college.collegetype,
@@ -208,7 +212,7 @@ const CollegeList = () => {
   const printTable = () => {
     const printContent = document.getElementById("printable-area").innerHTML;
     const win = window.open();
-    win.document.write(`<html><head><title>Print</title></head><body>${printContent}</body></html>`);
+    win.document.write(<html><head><title>Print</title></head><body>${printContent}</body></html>);
     win.document.close();
     win.print();
   };
@@ -253,6 +257,11 @@ const CollegeList = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+          <CTooltip content="Add a College" placement="top">
+            <CButton color="primary" onClick={() => openModal("create")}>
+              <CIcon icon={cilUserPlus} />
+            </CButton>
+          </CTooltip>
         </CCol>
       </CRow>
 
@@ -282,25 +291,26 @@ const CollegeList = () => {
           update: "Update College",
           delete: "Delete College",
         }[modalAction]}
+        size={modalAction === "create" || modalAction === "update" ? "lg" : ""}
       >
         {modalAction === "create" && (
           <CreateCollege
             onCollegeCreated={handleCollegeCreated}
-            closeModal={closeModal}
+            onClose={closeModal}
           />
         )}
         {modalAction === "update" && (
           <CollegeUpdate
-            college={selectedCollege}
+            collegeId={selectedCollege?.id}
+            onClose={closeModal}
             onCollegeUpdated={handleCollegeUpdated}
-            closeModal={closeModal}
           />
         )}
         {modalAction === "delete" && (
           <CollegeDeleteConfirm
             college={selectedCollege}
-            onCollegeDeleted={handleCollegeDeleted}
-            closeModal={closeModal}
+            onClose={closeModal}
+            removeCollege={handleCollegeDeleted}
           />
         )}
       </Modal>

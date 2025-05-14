@@ -189,7 +189,7 @@ const SuperCompanyDetails = () => {
                 </CCol>
               </CRow>
               <p>
-                <strong>Description:</strong>{" "}
+                <strong></strong>{" "}
                 <span
                   dangerouslySetInnerHTML={{ __html: company.description }}
                 />
