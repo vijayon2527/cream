@@ -11,7 +11,7 @@ import {
 import { toast } from "react-toastify";
 import axiosInstance from "../../../utils/axiosInstance";
 import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css"; // Import ReactQuill styles
+import "react-quill/dist/quill.snow.css";
 
 const notify = (message) => toast.success(message);
 
@@ -21,7 +21,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
     companyid: "",
     company_type: "",
     business: "",
-    description: "", // added description
+    description: "",
     address: "",
     city: "",
     state: "",
@@ -52,13 +52,16 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
   };
 
   const handleDescriptionChange = (value) => {
-    setCompany({ ...company, description: value });
+    setCompany((prevState) => ({
+      ...prevState,
+      description: value,
+    }));
   };
 
   const validateForm = () => {
     let newErrors = {};
     Object.keys(company).forEach((key) => {
-      if (!company[key] && key !== "logo") {
+      if (!company[key] && key !== "logo" && key !== "description") {
         newErrors[key] = "This field is required";
       }
     });
@@ -93,6 +96,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
       onCompanyCreated(newCompany);
       onClose();
 
+      // Reset form fields
       setCompany({
         company: "",
         companyid: "",
@@ -144,20 +148,18 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
               </div>
             ))}
 
-            {/* Description field */}
+            {/* Description field using ReactQuill */}
             <div className="mb-3">
               <label htmlFor="description">Description</label>
-              <CFormInput
-                component="textarea"
-                rows={3}
-                name="description"
+              <ReactQuill
+                theme="snow"
                 value={company.description}
-                onChange={handleChange}
-                placeholder="Enter company description"
-                required
-                feedbackInvalid="Please provide a valid description."
-                invalid={validated && !!errors.description}
+                onChange={handleDescriptionChange}
+                style={{  width: "200%", marginBottom: "20px" }} 
               />
+              {errors.description && (
+                <div className="invalid-feedback d-block">{errors.description}</div>
+              )}
             </div>
           </CCol>
 
@@ -190,20 +192,6 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
                   />
                 </div>
               )}
-            </div>
-          </CCol>
-        </CRow>
-        <CRow>
-          <CCol md={12}>
-            <div className="mb-3">
-              <label className="form-label">Description</label>
-              <ReactQuill
-                value={company.description}
-                onChange={handleDescriptionChange}
-                placeholder="Enter company description"
-                required
-              />
-              {validated && errors.description && <div className="text-danger">{errors.description}</div>}
             </div>
           </CCol>
         </CRow>

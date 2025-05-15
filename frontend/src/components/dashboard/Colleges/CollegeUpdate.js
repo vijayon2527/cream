@@ -149,12 +149,9 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
   return (
     <CContainer>
       <CForm onSubmit={handleFormSubmit} noValidate>
-        <CRow>
+       <CRow>
           {Object.keys(formData).map((field) => (
-            field !== 'courses' &&
-            field !== 'logoUrl' &&
-            field !== 'brief' &&
-            field !== 'address' && ( // removed address as rich text
+            field !== 'courses' && field !== 'logoUrl' && field !== 'brief' && (
               <CCol md="6" key={field} className="mb-3">
                 <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
                 {field === 'logo' ? (
@@ -182,48 +179,12 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
             )
           ))}
 
-          {/* Address field as plain text input */}
-          <CCol md="6" className="mb-3">
-            <CFormLabel>Address</CFormLabel>
-            <CFormInput
-              type="text"
-              placeholder="Enter address"
-              name="address"
-              value={formData.address || ''}
-              onChange={handleInputChange}
-              invalid={!!formErrors.address}
-              required
-            />
-            <CFormFeedback invalid>{formErrors.address}</CFormFeedback>
-          </CCol>
-
-          {/* Course Selection using react-select */}
-          <CCol md={12}>
-            <CFormLabel>Courses</CFormLabel>
-            <div className="mb-3">
-              <Select
-                id="courses"
-                isMulti
-                options={courseList.map((course) => ({
-                  value: course.id,
-                  label: course.name,
-                }))}
-                onChange={handleCourseChange}
-                placeholder="Select Courses"
-                value={selectedCourses.map((id) => ({
-                  value: id,
-                  label: courseList.find((c) => c.id === id)?.name || 'Unknown',
-                }))}
-              />
-            </div>
-          </CCol>
-
-          {/* Brief at the bottom */}
+          {/* Brief Field - Displayed Separately */}
           <CCol md="12" className="mb-3">
             <CFormLabel>Brief</CFormLabel>
             <ReactQuill
               theme="snow"
-              value={formData.brief || ''}
+              value={formData.brief}
               onChange={(value) =>
                 setFormData((prevState) => ({
                   ...prevState,

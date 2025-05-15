@@ -4,17 +4,16 @@ import {
   CFormInput,
   CButton,
   CFormFeedback,
-  CFormTextarea,
   CContainer,
   CSpinner,
   CFormLabel,
   CRow,
-  CCol
+  CCol,
 } from '@coreui/react';
 import { toast } from 'react-toastify';
 import axiosInstance from '../../../utils/axiosInstance';
-import ReactQuill from 'react-quill'; // Import ReactQuill
-import 'react-quill/dist/quill.snow.css'; // Import styles
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 const notify = (message) => toast(message);
 
@@ -30,21 +29,22 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
     description: '',
     address: '',
     phone: '',
-    email: ''
+    email: '',
   });
 
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
 
+  // Fetch company data when the component mounts
   useEffect(() => {
     const fetchCompanyData = async () => {
       try {
         const response = await axiosInstance.get(`/api/companies/${companyId}/`);
-        const { logo, id, date, courses, ...filteredData } = response.data;
+        const { logo, id, date, ...filteredData } = response.data;
         setFormData({
           ...filteredData,
           logoUrl: logo,
-          logo: null
+          logo: null,
         });
       } catch (err) {
         notify('Error fetching company data.');
@@ -69,7 +69,14 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
     setFormData((prevState) => ({
       ...prevState,
       logo: file,
-      logoUrl: file ? URL.createObjectURL(file) : prevState.logoUrl
+      logoUrl: file ? URL.createObjectURL(file) : prevState.logoUrl,
+    }));
+  };
+
+  const handleDescriptionChange = (value) => {
+    setFormData((prevState) => ({
+      ...prevState,
+      description: value,
     }));
   };
 
@@ -109,7 +116,7 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
       });
 
       const response = await axiosInstance.put(`/api/companies/${companyId}/`, formDataToSend, {
-        // headers: { 'Content-Type': 'multipart/form-data' },
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       notify('Company updated successfully!');
@@ -128,7 +135,7 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
         <CRow>
           {Object.keys(formData).map((field) => (
             field !== 'logoUrl' && field !== 'description' && (
-              <CCol md={field === 'address' || field === 'phone' || field === 'email' ? 12 : 6} key={field} className="mb-3">
+              <CCol md="6" key={field} className="mb-3">
                 <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
                 {field === 'logo' ? (
                   <>
@@ -154,6 +161,19 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
               </CCol>
             )
           ))}
+
+    
+          <CCol md="12" className="mb-3">
+            <CFormLabel>Description</CFormLabel>
+            <ReactQuill
+              theme="snow"
+              value={formData.description}
+              onChange={handleDescriptionChange}
+            />
+            {formErrors.description && (
+              <div className="invalid-feedback d-block">{formErrors.description}</div>
+            )}
+          </CCol>
         </CRow>
 
         {/* Description field using ReactQuill */}
