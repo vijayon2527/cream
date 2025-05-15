@@ -53,13 +53,19 @@ const SuperAdminInternshipList = () => {
   }, [search, internships]);
 
   const columns = [
-    { name: "Job Title", selector: row => row.job_title, sortable: true, wrap: true },
-    { name: "Company", selector: row => row.company_detail?.company || "N/A", sortable: true },
-    { name: "Location", selector: row => row.job_location, sortable: true },
-    { name: "Last Date", selector: row => row.last_date, sortable: true },
-    { name: "Salary", selector: row => row.salary, sortable: true },
-    { name: "Qualification", selector: row => row.qualification, sortable: true },
-    { name: "Positions", selector: row => row.positions, sortable: true },
+    {
+      name: "#",
+      selector: (row, index) => index + 1,
+      sortable: false,
+      width: "60px",
+    },
+    { name: "Job Title", selector: (row) => row.job_title, sortable: true, wrap: true },
+    { name: "Company", selector: (row) => row.company_detail?.company || "N/A", sortable: true },
+    { name: "Location", selector: (row) => row.job_location, sortable: true },
+    { name: "Last Date", selector: (row) => row.last_date, sortable: true },
+    { name: "Salary", selector: (row) => row.salary, sortable: true },
+    { name: "Qualification", selector: (row) => row.qualification, sortable: true },
+    { name: "Positions", selector: (row) => row.positions, sortable: true },
   ];
 
   const exportToExcel = () => {
@@ -72,8 +78,10 @@ const SuperAdminInternshipList = () => {
   const exportPDF = () => {
     const doc = new jsPDF();
     doc.text("Internship List", 14, 10);
-    const tableColumn = ["Job Title", "Company", "Location", "Last Date", "Salary", "Qualification", "Positions"];
-    const tableRows = filteredInternships.map((i) => [
+    const tableColumn = ["#", "Job Title", "Company", "Location", "Last Date", "Salary", "Qualification", "Positions"];
+    
+    const tableRows = filteredInternships.map((i, index) => [
+      index + 1,
       i.job_title,
       i.company_detail?.company || "N/A",
       i.job_location,
@@ -82,6 +90,7 @@ const SuperAdminInternshipList = () => {
       i.qualification,
       i.positions,
     ]);
+
     autoTable(doc, { head: [tableColumn], body: tableRows, startY: 20 });
     doc.save("internships.pdf");
   };
@@ -109,7 +118,6 @@ const SuperAdminInternshipList = () => {
       <h4 className="mb-3"> SuperAdmin Internship List</h4>
 
       <CRow className="mb-3">
-       
         <CCol className="d-flex gap-2">
           <CSVLink data={filteredInternships} headers={csvHeaders} filename={"internship_list.csv"}>
             <CButton color="info">Export CSV</CButton>
