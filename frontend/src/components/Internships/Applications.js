@@ -141,7 +141,7 @@ const ApplicantList = () => {
       cell: (row) =>
         row.resume ? (
           <a
-            href={`http://localhost:8000${row.resume}`}
+            href={row.resume}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-sm btn-outline-primary"

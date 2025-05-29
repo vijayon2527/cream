@@ -1,10 +1,13 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   CContainer,
   CCard,
   CCardBody,
-  CSpinner
+  CSpinner,
+  CButton,
+  navigate
 } from "@coreui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera } from "@fortawesome/free-solid-svg-icons";
@@ -16,6 +19,10 @@ const CollegeDetails = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [logoPreview, setLogoPreview] = useState(null);
   const [isEditing, setIsEditing] = useState(false); 
+
+  const BASE_URL = "http://127.0.0.1:8000";
+    const navigate = useNavigate();
+  
 
   useEffect(() => {
     const fetchCollegeDetails = async () => {
@@ -51,6 +58,12 @@ const CollegeDetails = () => {
 
   return (
         <CContainer>
+          <div className="d-flex justify-content-between align-items-center shadow-sm mb-3">
+            <h2>College Details</h2>
+            <CButton color="secondary" onClick={() => navigate("/dashboard/colleges-list")}>
+              Back
+            </CButton>
+          </div>
           <div className="row">
             {/* Left - Logo, Name, Address */}
             <div className="col-lg-4 col-md-5">

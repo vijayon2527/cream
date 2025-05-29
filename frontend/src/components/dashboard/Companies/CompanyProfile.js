@@ -53,7 +53,7 @@ const CompanyProfileDetail = () => {
             <CCardBody className="text-center">
               <div className="mb-4">
                 <img
-                  src={formData.logo ? `${BASE_URL}${formData.logo}` : "/default-logo.png"}
+                  src={formData.logo || "/default-logo.png"}
                   className="rounded-circle"
                   alt="Company Logo"
                   style={{ width: "150px", height: "150px", objectFit: "cover", border: "2px solid #ddd" }}

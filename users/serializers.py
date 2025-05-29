@@ -57,9 +57,15 @@ class AGPTokenObtainPairSerializer(TokenObtainPairSerializer):
             role = user.college_user.role
         elif user.user_type == user.UserType.PLATFORM and hasattr(user, 'platform_user'):
             role = user.platform_user.role
+        elif user.user_type == user.UserType.STUDENT:
+            role = None
+        elif user.user_type == user.UserType.GENERIC:
+            role = None
+
         # STUDENT and GENERIC have no role, so role remains None
 
         data['role'] = role
+        data['user_type'] = user.user_type
         return data
 
 class AGPTokenRefreshSerializer(TokenRefreshSerializer):

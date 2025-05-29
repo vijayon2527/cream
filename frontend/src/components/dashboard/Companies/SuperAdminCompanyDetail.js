@@ -98,7 +98,7 @@ const SuperCompanyDetails = () => {
   return (
     <CContainer fluid className="py-4">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h5>Super Admin Dashboard</h5>
+        <h2>Company Profile</h2>
 
         {/* Back Button aligned to the right */}
         <CButton
@@ -115,7 +115,7 @@ const SuperCompanyDetails = () => {
             <CCardBody className="text-center">
               <div style={{ position: "relative", width: "120px", margin: "0 auto" }}>
                 <img
-                  src={logoUrl}
+                  src={company.logo}
                   alt="Company Logo"
                   style={{
                     width: "120px",
@@ -168,28 +168,23 @@ const SuperCompanyDetails = () => {
             <CCardBody>
               <CRow className="mb-3">
                 <CCol md={3}>
-                  <p>
-                    <strong>Recruiter:</strong> {company.recruiter}
+                    <strong>Recruiter:</strong><p className="text-muted"> {company.recruiter}
                   </p>
                 </CCol>
                 <CCol md={3}>
-                  <p>
-                    <strong>Mobile:</strong> {company.mobile}
+                    <strong>Mobile:</strong><p className="text-muted"> {company.mobile}
                   </p>
                 </CCol>
                 <CCol md={3}>
-                  <p>
-                    <strong>Email:</strong> {company.recruiter_email}
+                    <strong>Email:</strong><p className="text-muted"> {company.recruiter_email}
                   </p>
                 </CCol>
                 <CCol md={3}>
-                  <p>
-                    <strong>Address:</strong> {company.address}
-                  </p>
+                  <strong>Location</strong><p className="text-muted">{formData.address?.split(",").pop() || "N/A"}                  </p>
                 </CCol>
               </CRow>
               <p>
-                <strong>Description:</strong>{" "}
+                <strong></strong>{" "}
                 <span
                   dangerouslySetInnerHTML={{ __html: company.description }}
                 />

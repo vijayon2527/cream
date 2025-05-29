@@ -1,3 +1,5 @@
+
+
 import { createContext, useState, useEffect } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
@@ -21,7 +23,13 @@ export const AuthProvider = ({ children }) => {
   const [authTokens, setAuthTokens] = useState(getStoredTokens);
   const [user, setUser] = useState(() => {
     const tokens = getStoredTokens();
-    return tokens ? { ...jwtDecode(tokens.access), role: tokens.role } : null;
+    if (!tokens) return null;
+    try {
+      const decoded = jwtDecode(tokens.access);
+      return { ...decoded, role: tokens.role || decoded.user_type };
+    } catch (err) {
+      return null;
+    }
   });
   const [loading, setLoading] = useState(true);
 
@@ -30,42 +38,55 @@ export const AuthProvider = ({ children }) => {
     type === 'error' ? toast.error(msg) : toast.success(msg);
 
   // Login
-  const loginUser = async (credentials) => {
-    try {
-      const response = await axiosInstance.post('api/users/token/', credentials);
-      const { access, refresh, role } = response.data;
-      const decodedUser = jwtDecode(access);
-  
-      const updatedUser = { ...decodedUser, role };
-      setAuthTokens({ access, refresh, role });
-      setUser(updatedUser);
-      localStorage.setItem('authTokens', JSON.stringify({ access, refresh, role }));
-  
-      notify('Logged in successfully.');
-  
-      // Navigate based on role
-      switch (role) {
-        case 'SUPER_ADMIN':
-          navigate('/admindashboard');
-          break;
-        case 'PLACEMENT_OFFICER':
-          navigate('/tpodashboard');
-          break;
-        case 'RECRUITER':
-          navigate('/recruiterdashboard');
-          break;
-        default:
-          notify('Invalid role. Contact admin.', 'error');
-          navigate('/');
-      }
-    } catch (error) {
-      const errorMsg = error.response?.data?.detail || 'Login failed. Please try again.';
-      notify(errorMsg, 'error');
+ const loginUser = async (credentials) => {
+  try {
+    const response = await axiosInstance.post('api/users/token/', credentials);
+    console.log('Login response:', response.data);
+
+    const { access, refresh, role, user_type } = response.data;  // <-- get user_type here
+    const decodedUser = jwtDecode(access);
+    const finalRole = role || user_type || decodedUser.role;
+
+    if (!finalRole) {
+      notify('User role is missing. Contact admin.', 'error');
+      navigate('/');
+      return;
     }
-  };
+
+    const updatedUser = { ...decodedUser, role: finalRole };
+    const tokenData = { access, refresh, role: finalRole };
+
+    setAuthTokens(tokenData);
+    setUser(updatedUser);
+    localStorage.setItem('authTokens', JSON.stringify(tokenData));
+
+    notify('Logged in successfully.');
+
+    switch (finalRole) {
+      case 'SUPER_ADMIN':
+        navigate('/admindashboard');
+        break;
+      case 'PLACEMENT_OFFICER':
+        navigate('/tpodashboard');
+        break;
+      case 'RECRUITER':
+        navigate('/recruiterdashboard');
+        break;
+      case 'STUDENT':
+        navigate('/studentdashboard');
+        break;
+      default:
+        notify(`Unknown role: ${finalRole}. Contact admin.`, 'error');
+        navigate('/');
+    }
+  } catch (error) {
+    const errorMsg = error.response?.data?.detail || 'Login failed. Please try again.';
+    notify(errorMsg, 'error');
+  }
+};
   
 
-  // Logout
+ // Logout
   const logoutUser = () => {
     setAuthTokens(null);
     setUser(null);

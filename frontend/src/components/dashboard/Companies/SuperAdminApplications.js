@@ -54,6 +54,11 @@ const AdminApplicantList = () => {
   }, [search, applicants]);
 
   const columns = [
+    {
+        name: "#",
+        selector: (row, index) => index + 1,
+        width: "60px",
+      },
     { name: "First Name", selector: row => row.first_name, sortable: true },
     { name: "Last Name", selector: row => row.last_name, sortable: true },
     { name: "Email", selector: row => row.email, sortable: true },

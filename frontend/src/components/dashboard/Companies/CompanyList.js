@@ -27,6 +27,7 @@ import CompanyDeleteConfirm from "./CompanyDeleteConfirm";
 import Modal from "../../common/AGPModal";
 import axiosInstance from "../../../utils/axiosInstance";
 import { useNavigate } from "react-router-dom"; // ✅ added
+import { Link } from "react-router-dom";
 
 const CompanyList = () => {
   const [companies, setCompanies] = useState([]);
@@ -94,11 +95,18 @@ const CompanyList = () => {
       {
         name: "Logo",
         selector: (row) => (
-          <img
-            src={row.logo}
-            alt={`${row.logo} logo`}
-            style={{ width: "40px", height: "40px", objectFit: "cover", borderRadius: "4px" }}
-          />
+          <Link to={`/dashboard/company-details/${row.id}`}>
+            <img
+              src={row.logo}
+              alt={`${row.company} logo`}
+              style={{
+                width: "40px",
+                height: "40px",
+                objectFit: "cover",
+                borderRadius: "4px",
+              }}
+            />
+          </Link>
         ),
         width: "70px",
         center: true,
@@ -125,11 +133,6 @@ const CompanyList = () => {
       {
         name: "Type",
         selector: (row) => row.company_type,
-        sortable: true,
-      },
-      {
-        name: "Business",
-        selector: (row) => row.business,
         sortable: true,
       },
       {

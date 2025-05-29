@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom'; // import useNavigate
 import axiosInstance from '../../utils/axiosInstance';
 import {
-  CCard, CCardBody, CCardHeader, CRow, CCol, CSpinner, CAlert,
+  CCard, CCardBody, CCardHeader, CRow, CCol, CSpinner, CAlert, CButton,
 } from '@coreui/react';
 
 // Reusable row display component
@@ -16,6 +16,7 @@ const InfoRow = ({ label, value }) => (
 
 const ApplicantDetail = () => {
   const { id } = useParams(); // expects route /applicants/:id
+  const navigate = useNavigate(); // initialize navigate
   const [applicant, setApplicant] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -33,7 +34,11 @@ const ApplicantDetail = () => {
 
   return (
     <CCard className="p-3">
-      <CCardHeader><h5>Applicant Details</h5></CCardHeader>
+      <CCardHeader className="d-flex justify-content-between align-items-center">
+        <h5 className="mb-0">Applicant Details</h5>
+        <CButton color="secondary" onClick={() => navigate(-1)}>← Back</CButton>
+        {/* OR use navigate('/dashboard/applications') for explicit path */}
+      </CCardHeader>
       <CCardBody>
         <InfoRow label="Full Name" value={`${applicant.first_name} ${applicant.last_name}`} />
         <InfoRow label="Email" value={applicant.email} />

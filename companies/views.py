@@ -40,6 +40,7 @@ class CompanyProfileView(generics.RetrieveUpdateAPIView):  # Allows GET, PUT, PA
             raise NotFound({"error": "Company profile not found"})
 
         return company
+   
     
 class InternshipViewSet(ModelViewSet):
     queryset = Internships.objects.all()

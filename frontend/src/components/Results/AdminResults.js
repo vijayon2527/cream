@@ -95,7 +95,6 @@ const AssessmentResults = () => {
     { name: "Student Name", selector: (row) => row.student_name, sortable: true },
     { name: "Company", selector: (row) => row.company || "-", sortable: true },
     { name: "College", selector: (row) => row.college || "-", sortable: true },
-    { name: "Course", selector: (row) => row.course || "-", sortable: true },
     { name: "Score", selector: (row) => row.score, sortable: true },
     { name: "Percentage", selector: (row) => row.percentage + "%", sortable: true },
   ];

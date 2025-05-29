@@ -6,6 +6,7 @@ import Roles from '../common/Roles'
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const TpoDashboard = React.lazy(() => import('../Institutions/TpoDashboard'))
 const RecruiterDashboard = React.lazy(() => import('../Companies/CompanyDashboard'))
+const StudentDashboard = React.lazy(() => import('../Student/StudentDashboard'))
 const RoleList =React.lazy(() => import('../users/RoleList'))
 const UserList = React.lazy(() => import('../users/UserList'));
 const CollegeCourses = React.lazy(() => import('./Colleges/CollegeCourses'));
@@ -51,6 +52,7 @@ const routes = [
   { path: '/admindashboard', name: 'Dashboard', element: Dashboard },
   { path: '/tpodashboard', name: 'TpoDashboard', element: TpoDashboard },
   { path: '/recruiterdashboard', name: 'CompanyDashboard', element: RecruiterDashboard },
+  { path: '/studentdashboard', name: 'StudentDashboard', element: StudentDashboard },
   { 
     path: '/dashboard/users-list/', 
     name: 'UserList', 

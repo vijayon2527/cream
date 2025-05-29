@@ -103,11 +103,18 @@ const CollegeList = () => {
     {
       name: "Logo",
       selector: (row) => (
-        <img
-          src={row.logo} // Assuming the college logo is stored in 'logo' field
-          alt={`${row.college} logo`}
-          style={{ width: "40px", height: "40px", objectFit: "cover", borderRadius: "4px" }}
-        />
+        <Link to={`/dashboard/colleges-details/${row.id}`}>
+          <img
+            src={row.logo}
+            alt={`${row.college} logo`}
+            style={{
+              width: "40px",
+              height: "40px",
+              objectFit: "cover",
+              borderRadius: "4px",
+            }}
+          />
+        </Link>
       ),
       width: "70px",
       center: true,
@@ -126,7 +133,7 @@ const CollegeList = () => {
       sortable: true,
       wrap: true,
       style: {
-        minWidth: "200px",
+        minWidth: "150px",
         whiteSpace: "normal",
         wordBreak: "break-word",
       },
