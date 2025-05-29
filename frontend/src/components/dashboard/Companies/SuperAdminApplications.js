@@ -53,6 +53,7 @@ const AdminApplicantList = () => {
     setFilteredApplicants(filtered);
   }, [search, applicants]);
 
+  // 👉 Added numbering column here
   const columns = [
     {
         name: "#",
@@ -67,12 +68,18 @@ const AdminApplicantList = () => {
     { name: "Applied On", selector: row => new Date(row.applied_on).toLocaleString(), sortable: true },
     {
       name: "Resume",
-      cell: row => (
-        row.resume ? <a href={row.resume} target="_blank" rel="noopener noreferrer">View</a> : "N/A"
-      )
-    }
+      cell: (row) =>
+        row.resume ? (
+          <a href={row.resume} target="_blank" rel="noopener noreferrer">
+            View
+          </a>
+        ) : (
+          "N/A"
+        ),
+    },
   ];
 
+  // Export to Excel
   const exportToExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(filteredApplicants);
     const workbook = XLSX.utils.book_new();
@@ -80,22 +87,27 @@ const AdminApplicantList = () => {
     XLSX.writeFile(workbook, "applicants_list.xlsx");
   };
 
+  // Export to PDF
   const exportPDF = () => {
     const doc = new jsPDF();
     doc.text("Applicant List", 14, 10);
-    const tableColumn = ["First Name", "Last Name", "Email", "Phone", "Internship", "Applied On"];
-    const tableRows = filteredApplicants.map((a) => [
+    const tableColumn = ["#", "First Name", "Last Name", "Email", "Phone", "Internship", "Applied On"];
+    
+    const tableRows = filteredApplicants.map((a, index) => [
+      index + 1,
       a.first_name,
       a.last_name,
       a.email,
       a.phone_number,
       a.internship_name,
-      new Date(a.applied_on).toLocaleString()
+      new Date(a.applied_on).toLocaleString(),
     ]);
+
     autoTable(doc, { head: [tableColumn], body: tableRows, startY: 20 });
     doc.save("applicants.pdf");
   };
 
+  // Print Table
   const printTable = () => {
     const printableContent = document.getElementById("printable-area").innerHTML;
     const win = window.open("", "", "width=900,height=700");
@@ -105,6 +117,7 @@ const AdminApplicantList = () => {
   };
 
   const csvHeaders = [
+    { label: "#", key: "index" },
     { label: "First Name", key: "first_name" },
     { label: "Last Name", key: "last_name" },
     { label: "Email", key: "email" },

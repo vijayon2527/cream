@@ -217,35 +217,52 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
   return (
     <CContainer>
       <CForm onSubmit={handleFormSubmit} noValidate>
-        <CRow>
-          {Object.keys(formData).map(
-            (field) =>
-              field !== 'courses' &&
-              field !== 'logoUrl' && (
-                <CCol md="6" key={field} className="mb-3">
-                  {renderField(field)}
-                </CCol>
-              )
-          )}
+       <CRow>
+          {Object.keys(formData).map((field) => (
+            field !== 'courses' && field !== 'logoUrl' && field !== 'brief' && (
+              <CCol md="6" key={field} className="mb-3">
+                <CFormLabel>{field.charAt(0).toUpperCase() + field.slice(1)}</CFormLabel>
+                {field === 'logo' ? (
+                  <>
+                    {formData.logoUrl && (
+                      <div className="mb-2">
+                        <img src={formData.logoUrl} alt="Current Logo" width="100" />
+                      </div>
+                    )}
+                    <CFormInput type="file" name={field} onChange={handleFileChange} />
+                  </>
+                ) : (
+                  <CFormInput
+                    type={field === 'phone' ? 'tel' : field.includes('email') ? 'email' : 'text'}
+                    placeholder={`Enter ${field}`}
+                    name={field}
+                    value={formData[field] || ''}
+                    onChange={handleInputChange}
+                    invalid={!!formErrors[field]}
+                    required
+                  />
+                )}
+                <CFormFeedback invalid>{formErrors[field]}</CFormFeedback>
+              </CCol>
+            )
+          ))}
 
-          {/* Courses Field */}
-          <CCol md="6" className="mb-3">
-            <CFormLabel>Courses</CFormLabel>
-            <CFormSelect
-              multiple
-              name="courses"
-              value={formData.courses}
-              onChange={handleCourseChange}
-              required
-              invalid={!!formErrors.courses}
-            >
-              {courseList.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.name}
-                </option>
-              ))}
-            </CFormSelect>
-            <CFormFeedback invalid>{formErrors.courses}</CFormFeedback>
+          {/* Brief Field - Displayed Separately */}
+          <CCol md="12" className="mb-3">
+            <CFormLabel>Brief</CFormLabel>
+            <ReactQuill
+              theme="snow"
+              value={formData.brief}
+              onChange={(value) =>
+                setFormData((prevState) => ({
+                  ...prevState,
+                  brief: value,
+                }))
+              }
+            />
+            {formErrors.brief && (
+              <div className="invalid-feedback d-block">{formErrors.brief}</div>
+            )}
           </CCol>
         </CRow>
 

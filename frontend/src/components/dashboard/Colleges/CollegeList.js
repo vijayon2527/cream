@@ -191,10 +191,9 @@ const CollegeList = () => {
     const doc = new jsPDF();
     doc.text("College List", 14, 10);
 
-    const tableColumn = ["#", "Logo", "Name", "College ID", "Type", "University", "City", "District"];
+    const tableColumn = ["#", "Name", "College ID", "Type", "University", "City", "District"];
     const tableRows = filteredColleges.map((college, i) => [
       i + 1,
-      college.logo,
       college.college,
       college.collegeid,
       college.collegetype,
@@ -215,7 +214,7 @@ const CollegeList = () => {
   const printTable = () => {
     const printContent = document.getElementById("printable-area").innerHTML;
     const win = window.open();
-    win.document.write(`<html><head><title>Print</title></head><body>${printContent}</body></html>`);
+    win.document.write(<html><head><title>Print</title></head><body>${printContent}</body></html>);
     win.document.close();
     win.print();
   };
@@ -260,6 +259,11 @@ const CollegeList = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+          <CTooltip content="Add a College" placement="top">
+            <CButton color="primary" onClick={() => openModal("create")}>
+              <CIcon icon={cilUserPlus} />
+            </CButton>
+          </CTooltip>
         </CCol>
       </CRow>
 
@@ -289,25 +293,26 @@ const CollegeList = () => {
           update: "Update College",
           delete: "Delete College",
         }[modalAction]}
+        size={modalAction === "create" || modalAction === "update" ? "lg" : ""}
       >
         {modalAction === "create" && (
           <CreateCollege
             onCollegeCreated={handleCollegeCreated}
-            closeModal={closeModal}
+            onClose={closeModal}
           />
         )}
         {modalAction === "update" && (
           <CollegeUpdate
-            college={selectedCollege}
+            collegeId={selectedCollege?.id}
+            onClose={closeModal}
             onCollegeUpdated={handleCollegeUpdated}
-            closeModal={closeModal}
           />
         )}
         {modalAction === "delete" && (
           <CollegeDeleteConfirm
             college={selectedCollege}
-            onCollegeDeleted={handleCollegeDeleted}
-            closeModal={closeModal}
+            onClose={closeModal}
+            removeCollege={handleCollegeDeleted}
           />
         )}
       </Modal>

@@ -10,6 +10,8 @@ import {
 } from "@coreui/react";
 import { toast } from "react-toastify";
 import axiosInstance from "../../../utils/axiosInstance";
+import ReactQuill from "react-quill";
+import "react-quill/dist/quill.snow.css";
 
 const notify = (message) => toast.success(message);
 
@@ -19,7 +21,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
     companyid: "",
     company_type: "",
     business: "",
-    description: "", // added description
+    description: "",
     address: "",
     city: "",
     state: "",
@@ -48,10 +50,17 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
     setCompany({ ...company, logo: e.target.files[0] });
   };
 
+  const handleDescriptionChange = (value) => {
+    setCompany((prevState) => ({
+      ...prevState,
+      description: value,
+    }));
+  };
+
   const validateForm = () => {
     let newErrors = {};
     Object.keys(company).forEach((key) => {
-      if (!company[key] && key !== "logo") {
+      if (!company[key] && key !== "logo" && key !== "description") {
         newErrors[key] = "This field is required";
       }
     });
@@ -86,6 +95,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
       onCompanyCreated(newCompany);
       onClose();
 
+      // Reset form fields
       setCompany({
         company: "",
         companyid: "",
@@ -136,20 +146,18 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
               </div>
             ))}
 
-            {/* Description field */}
+            {/* Description field using ReactQuill */}
             <div className="mb-3">
               <label htmlFor="description">Description</label>
-              <CFormInput
-                component="textarea"
-                rows={3}
-                name="description"
+              <ReactQuill
+                theme="snow"
                 value={company.description}
-                onChange={handleChange}
-                placeholder="Enter company description"
-                required
-                feedbackInvalid="Please provide a valid description."
-                invalid={validated && !!errors.description}
+                onChange={handleDescriptionChange}
+                style={{  width: "200%", marginBottom: "20px" }} 
               />
+              {errors.description && (
+                <div className="invalid-feedback d-block">{errors.description}</div>
+              )}
             </div>
           </CCol>
 
