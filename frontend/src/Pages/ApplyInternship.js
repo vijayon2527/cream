@@ -38,7 +38,7 @@ const ApplyInternship = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    const nameRegex = /^[a-zA-Z]+$/;
+    const nameRegex = /^[a-zA-Z\s]+$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const phoneRegex = /^[0-9]{10}$/;
     const allowedFileTypes = [
@@ -50,13 +50,13 @@ const ApplyInternship = () => {
     if (!formData.first_name.trim()) {
       newErrors.first_name = 'First name is required.';
     } else if (!nameRegex.test(formData.first_name)) {
-      newErrors.first_name = 'Only letters allowed in First name.';
+      newErrors.first_name = 'Only letters  and spaces allowed in First name.';
     }
 
     if (!formData.last_name.trim()) {
       newErrors.last_name = 'Last name is required.';
     } else if (!nameRegex.test(formData.last_name)) {
-      newErrors.last_name = 'Only letters allowed in Last name.';
+      newErrors.last_name = 'Only letters  and spaces allowed in Last name.';
     }
 
     if (!formData.email.trim()) {

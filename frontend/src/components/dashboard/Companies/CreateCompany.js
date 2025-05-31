@@ -29,6 +29,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
     mobile: "",
     recruiter_email: "",
     logo: null,
+    description: "",  // Added description field
   });
 
   const [errors, setErrors] = useState({});
@@ -109,6 +110,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
         mobile: "",
         recruiter_email: "",
         logo: null,
+        description: "", // Reset description field
       });
 
       setValidated(false);
@@ -179,6 +181,7 @@ const CreateCompany = ({ onCompanyCreated, onClose }) => {
             ))}
 
             <div className="mb-3">
+            <label className="form-label">Company Logo</label>
               <CFormInput type="file" name="logo" onChange={handleFileChange} />
               {company.logo && (
                 <div className="mt-2">
