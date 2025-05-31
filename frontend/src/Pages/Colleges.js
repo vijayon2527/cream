@@ -41,7 +41,7 @@ const CollegeList = () => {
                 >
                   <img
                     src={college.logo}
-                    className="img-fluid"
+                    className="img-fluid zoom-logo"
                     alt={`${college.college} logo`}
                     style={{ height: '150px', objectFit: 'contain' }}
                   />

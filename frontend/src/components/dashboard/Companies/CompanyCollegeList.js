@@ -104,15 +104,30 @@ const CompanyCollegeList = () => {
         {view === "colleges" && (
                 <div className="row row-cols-1 row-cols-md-3 g-4">
                   {filteredColleges.map((college) => (
-                    <div key={college.id} className="col">
-                      <div className="card shadow-lg border-0 p-3 text-center d-flex align-items-center justify-content-center position-relative" 
-                          onClick={() => fetchCourses(college)} 
-                          style={{ cursor: "pointer", borderRadius: "15px", height: "250px", width: "250px", backgroundImage: `url(${college.logo || "placeholder.jpg"})`, backgroundSize: "cover", backgroundPosition: "center", border: "none" }}>
-                        <div className="position-absolute bottom-0 start-50 translate-middle-x p-1 text-white">
-                          <strong>{college.college}</strong>
-                        </div>
-                      </div>
-                    </div>
+                    <div
+  key={college.id}
+  className="col"
+>
+  <div
+    className="card shadow-lg border-0 p-3 text-center d-flex align-items-center justify-content-center position-relative college-card" // <-- Added college-card here
+    onClick={() => fetchCourses(college)}
+    style={{
+      cursor: "pointer",
+      borderRadius: "15px",
+      height: "250px",
+      width: "250px",
+      backgroundImage: `url(${college.logo || "placeholder.jpg"})`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      border: "none",
+    }}
+  >
+    <div className="position-absolute bottom-0 start-50 translate-middle-x p-1 text-white">
+      <strong>{college.college}</strong>
+    </div>
+  </div>
+</div>
+
                   ))}
                 </div>
               )}

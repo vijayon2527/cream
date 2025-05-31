@@ -30,7 +30,7 @@ const CompanyList = () => {
                 {/* Company Logo */}
                 <img
                   src={company.logo}
-                  className="card-img-top"
+                  className="card-img-top zoom-logo"
                   alt={`${company.company} logo`}
                   style={{ height: '200px', objectFit: 'cover' }}
                 />

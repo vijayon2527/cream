@@ -9982,3 +9982,20 @@ h6,
   padding: 10px;
   font-size: 14px;
 }
+.college-card {
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  transform: scale(1); /* Initial scale */
+}
+
+.college-card:hover {
+  transform: scale(1.1); /* Zoom out effect */
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  z-index: 1;
+}
+.zoom-logo {
+  transition: transform 0.3s ease-in-out;
+}
+
+.zoom-logo:hover {
+  transform: scale(1.1);
+}
