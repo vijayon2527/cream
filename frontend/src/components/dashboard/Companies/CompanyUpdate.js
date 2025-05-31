@@ -80,6 +80,13 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
     }));
   };
 
+  const handleQuillChange = (value) => {
+    setFormData((prevState) => ({
+      ...prevState,
+      description: value
+    }));
+  };
+
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
@@ -168,6 +175,20 @@ const CompanyUpdate = ({ onCompanyUpdated, companyId, onClose }) => {
             )}
           </CCol>
         </CRow>
+
+        {/* Description field using ReactQuill */}
+        <CRow>
+          <CCol md={12} className="mb-3">
+            <CFormLabel>Description</CFormLabel>
+            <ReactQuill
+              value={formData.description}
+              onChange={handleQuillChange}
+              placeholder="Enter company description"
+            />
+            {formErrors.description && <CFormFeedback invalid>{formErrors.description}</CFormFeedback>}
+          </CCol>
+        </CRow>
+
         <CButton type="submit" color="info" className="w-100" disabled={isLoading}>
           {isLoading ? <CSpinner size="sm" /> : 'Update Company'}
         </CButton>

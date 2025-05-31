@@ -4,7 +4,6 @@ import {
   CFormInput,
   CButton,
   CFormFeedback,
-  CFormTextarea,
   CContainer,
   CSpinner,
   CFormLabel,
@@ -16,6 +15,8 @@ import { toast } from 'react-toastify';
 import axiosInstance from '../../../utils/axiosInstance';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import Select from 'react-select';
+
 
 const notify = (message) => toast(message);
 
@@ -26,8 +27,8 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     affiliation: '',
     university: '',
     startedin: '',
-    logo: null,  
-    logoUrl: '', // URL for existing logo
+    logo: null,
+    logoUrl: '',
     brief: '',
     head: '',
     address: '',
@@ -39,6 +40,7 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     courses: []
   });
 
+  const [selectedCourses, setSelectedCourses] = useState([]);
   const [courseList, setCourseList] = useState([]);
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -50,9 +52,10 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
         const { logo, id, date, ...filteredData } = response.data;
         setFormData({
           ...filteredData,
-          logoUrl: logo, // Store existing logo URL
-          logo: null // Reset file input
+          logoUrl: logo,
+          logo: null
         });
+        setSelectedCourses(filteredData.courses || []);
       } catch (err) {
         notify('Error fetching college data.');
       }
@@ -85,53 +88,54 @@ const CollegeUpdate = ({ onCollegeUpdated, collegeId, onClose }) => {
     const file = event.target.files[0];
     setFormData((prevState) => ({
       ...prevState,
-      logo: file, // Store the new file
-      logoUrl: file ? URL.createObjectURL(file) : prevState.logoUrl // Preview the new file
+      logo: file,
+      logoUrl: file ? URL.createObjectURL(file) : prevState.logoUrl
     }));
   };
 
-  const handleCourseChange = (event) => {
-    const selectedOptions = Array.from(event.target.selectedOptions, (option) => option.value);
+  const handleCourseChange = (selectedOptions) => {
+    const selectedIds = selectedOptions.map(option => option.value);
+    setSelectedCourses(selectedIds);
     setFormData((prevState) => ({
       ...prevState,
-      courses: selectedOptions,
+      courses: selectedIds,
     }));
   };
 
   const handleFormSubmit = async (event) => {
     event.preventDefault();
-  
+
     let isValid = true;
     const errors = {};
-  
+
     Object.keys(formData).forEach((field) => {
       if (!formData[field] && field !== 'logo' && field !== 'logoUrl') {
         errors[field] = `Please provide a valid ${field}.`;
         isValid = false;
       }
     });
-  
+
     setFormErrors(errors);
     if (!isValid) return;
-  
+
     setIsLoading(true);
-  
+
     try {
       const formDataToSend = new FormData();
       Object.keys(formData).forEach((key) => {
         if (key === 'courses') {
           formData[key].forEach((course) => formDataToSend.append('courses', course));
         } else if (key === 'logo' && formData[key] instanceof File) {
-          formDataToSend.append('logo', formData[key]); // Only send if a new file is selected
+          formDataToSend.append('logo', formData[key]);
         } else if (key !== 'logoUrl' && key !== 'logo') {
           formDataToSend.append(key, formData[key]);
         }
       });
-  
+
       const response = await axiosInstance.put(`/api/instutions/colleges/${collegeId}/`, formDataToSend, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-  
+
       notify('College updated successfully!');
       if (onCollegeUpdated) onCollegeUpdated(response.data);
       if (onClose) onClose();
